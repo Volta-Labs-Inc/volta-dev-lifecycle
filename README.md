@@ -82,9 +82,10 @@ Change `~/.claude/skills/` to your tool's folder from the table above. If you do
 ```bash
 bash skills/scope/scripts/contract.test.sh
 bash skills/ship-it/campsite.test.sh
+node --test skills/scope/scripts/card-check.test.mjs
 ```
 
-Both run offline, against a stand-in for GitHub and throwaway local repositories, and should report 0 failed.
+All three run offline, against a stand-in for GitHub and throwaway local repositories, and should report 0 failed.
 
 ## Changing a skill
 

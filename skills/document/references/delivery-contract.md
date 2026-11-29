@@ -187,6 +187,33 @@ repeat or broaden them only for changed content, a failure, or a specific unreso
 - [ ] Where access changed, both halves are proven: the declared audience reaches the data, and the roles it excludes cannot. Intentionally public access has an explicit audience declaration and a positive public-read check; negative checks target excluded operations, objects, or roles.
 ```
 
+## Assistant cards (card work only)
+
+Add this section when the product contract has an `## Assistant cards` section. One `### Card · <name>` per card
+in the product contract, with a non-empty proof for each of the five assistants. Place it
+anywhere except between `## Requirement-to-proof matrix` and its table. Follow
+[the Assistant cards standard](../../scope/references/assistant-cards-standard.md).
+
+```markdown
+## Assistant cards
+
+Compared with: Assistant cards standard v1.0
+
+### Card · [Name]
+
+| Assistant | Proof |
+|---|---|
+| Claude web/desktop | [Live check as a custom connector: card inline, Open, full view; screenshots] |
+| Claude mobile | [Card full width and the full view inside safe areas, or the reason it is checked by text] |
+| ChatGPT | [Live check as a custom connector: card inline and full screen; screenshots] |
+| Claude Code | [Record of what the assistant received: the text answer and card data's answer field] |
+| GrokBot | [The text answer and website link the assistant received] |
+```
+
+Local proof for each card also names the card check (`../scope/scripts/card-check.mjs`) run from
+the project's tests, and screenshots of each mode from ext-apps `basic-host` or the MCP
+Inspector's review mode.
+
 ## Epic guidance
 
 An epic summarizes the shared outcome, cross-cutting constraints, dependency graph, and

@@ -1,6 +1,6 @@
 ---
 name: start-work
-version: 1.0.0
+version: 1.1.0
 description: "Start and complete work on a GitHub delivery issue end to end. Use when the user invokes /start-work or when an /orchestrate worker runs it; route a general request to implement an approved issue to /orchestrate. It will: preserve existing work, load the issue's product contract (or the legacy Linear scope it links), confirm the delivery contract is current against it, prepare or resume the issue branch, implement each requirement test-first where behavior changes, run the defined frontend, backend, data, and runtime proof, and confirm the result locally."
 ---
 
@@ -482,6 +482,12 @@ When the project uses Supabase, this class also requires the shared standard in 
 **4. Behaviour** — business rules, handlers, logic. Proof: a test observed failing for the right reason, then passing. For a behavior-preserving refactor the honest proof is the suite green at the Step 7 baseline and green after; do not write a ceremonial test for a change designed to change nothing.
 
 **5. Everything else** — documentation, formatting, and developer tooling that cannot change program behavior. Proof: the universal floor only. A CLI flag, a test fixture, or a build script that changes what the program does or what the tests measure does not belong in this class.
+
+**Assistant cards** — the diff adds or changes a card shown inside an AI assistant (an MCP App), or the delivery contract has an `## Assistant cards` section. Proof, per card:
+
+- The card check from the scope skill (`../scope/scripts/card-check.mjs`) runs in the project's tests against the real server and passes: at most two inline buttons, no inline navigation, a complete text answer with a matching `answer` field, click-only tools hidden from the assistant, no secrets, results under 100,000 characters. Pass the card's own drawing to it (`render`), or it only sees the undrawn page.
+- Screenshots of each mode (inline and full view) from ext-apps `basic-host` or the MCP Inspector's review mode, at chat width and at 320px.
+- The live checks in Claude and ChatGPT and the Claude Code record are `/ship-it`'s; mark them UNMET here, not proven.
 
 **6. The open clause** — when the diff creates a risk none of the five proofs addresses, derive the missing obligation yourself and add it to the table. The classes are the floor of coverage, never its ceiling.
 

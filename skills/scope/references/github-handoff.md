@@ -146,7 +146,7 @@ body, stamp, and (for a new issue) title, labels, and parent. Its exit codes:
 | 0 | `CREATED`, `WRITTEN`, or `ALREADY_CURRENT` | Record the issue URL, version, and fingerprint. |
 | 10 | `stale`: the section or body on GitHub is not the one that was read, or the text is not the approved text | Read it again, reconcile, re-approve. |
 | 11 | the write landed but the read-back differs | Inspect the issue (the message names it) before any retry; report what GitHub holds. |
-| 1 | error (gh, git, malformed section) | Fix the cause; nothing was verified. |
+| 1 | error (gh, git, malformed section), or `card check:` an incomplete Assistant cards section | Fix the cause; nothing was written or verified. A card check lists every missing field, button or proof row. |
 | 2 | usage error | Fix the command line. |
 
 A `WRITTEN` result that notes the delivery contract was planned against an earlier version is

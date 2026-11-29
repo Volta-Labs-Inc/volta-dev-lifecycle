@@ -17,7 +17,10 @@ skill edits an issue body by hand:
   - the drift checks: contract drift (the product fingerprint moved since the
     delivery contract was planned) and code drift (what changed on the default
     branch, under the paths the delivery contract watches, since planning);
-  - a read-back after every write that verifies the body and the fingerprint.
+  - a read-back after every write that verifies the body and the fingerprint;
+  - for card work (a `## Assistant cards` heading), refusing an incomplete card
+    section in either contract before anything is written, per the Assistant
+    cards standard (../references/assistant-cards-standard.md).
 
 The script never decides anything on its own. Every write still goes through
 the skill's approval card and the user's explicit approval; the script only
@@ -244,6 +247,170 @@ def detect_kind(text: str) -> Optional[str]:
     first = text.lstrip("\n").split("\n", 1)[0]
     match = SECTION_HEADING_RE.fullmatch(first.strip())
     return match.group(1).lower() if match else None
+
+
+# --- assistant cards ------------------------------------------------------------
+# The Assistant cards standard (../references/assistant-cards-standard.md). A contract
+# that carries a `## Assistant cards` heading (outside fenced code) is card work, and
+# its card section must be complete before the script writes it. Contracts without
+# the heading are never checked.
+
+VIEW_SPEC_FIELDS = (
+    "Card name and job", "Show tool", "Inline facts", "Inline buttons", "Full view",
+    "Website fallback", "Text answer", "After each button", "States", "Per assistant", "Departures",
+)
+ASSISTANTS = (
+    ("Claude web/desktop", "claude web"), ("Claude mobile", "claude mobile"), ("ChatGPT", "chatgpt"),
+    ("Claude Code", "claude code"), ("GrokBot", "grokbot"),
+)
+MAX_INLINE_BUTTONS = 2
+STANDARD_LINE_RE = re.compile(r"^\s*\**\s*Standard\s*:?\**\s*:?\s*Assistant cards standard v\d+(?:\.\d+)*\b", re.I | re.M)
+COMPARED_LINE_RE = re.compile(r"^\s*\**\s*Compared with\s*:?\**\s*:?\s*Assistant cards standard v\d+(?:\.\d+)*\b", re.I | re.M)
+CARD_HEADING_RE = re.compile(r"^###\s+(Card\s*·\s*.+?)\s*$", re.M)
+APPROVED_BY_RE = re.compile(r"\bapproved by\s+[A-Z][\w.\'-]*", re.I)
+
+
+def unfenced(text: str) -> str:
+    """The text with fenced code blocks blanked, so a documented example is not read as a section."""
+    out: List[str] = []
+    fence: Optional[str] = None
+    for line in text.split("\n"):
+        mark = re.match(r"^\s*(```|~~~)", line)
+        if fence is None and mark:
+            fence = mark.group(1)
+            out.append("")
+        elif fence is not None:
+            if line.strip().startswith(fence):
+                fence = None
+            out.append("")
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
+def cards_section(text: str) -> Optional[str]:
+    """The `## Assistant cards` section up to the next `## ` heading, or None."""
+    plain = unfenced(text)
+    start = re.search(r"^##\s+Assistant cards\s*$", plain, re.M | re.I)
+    if not start:
+        return None
+    rest = plain[start.end():]
+    end = NEXT_H2_RE.search(rest)
+    return rest[: end.start()] if end else rest
+
+
+def card_blocks(section: str) -> List[Tuple[str, str]]:
+    """(`Card · <name>`, its text) for every card heading in a cards section."""
+    heads = list(CARD_HEADING_RE.finditer(section))
+    blocks = []
+    for index, head in enumerate(heads):
+        stop = heads[index + 1].start() if index + 1 < len(heads) else len(section)
+        body = section[head.end(): stop]
+        nested = re.search(r"^###\s", body, re.M)
+        blocks.append((re.sub(r"\s+", " ", head.group(1)), body[: nested.start()] if nested else body))
+    return blocks
+
+
+def table_rows(text: str) -> List[Tuple[str, str]]:
+    rows = []
+    for line in text.split("\n"):
+        line = line.strip()
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) < 2 or re.fullmatch(r":?-{2,}:?", cells[0] or "-"):
+            continue
+        value = " | ".join(cell for cell in cells[1:] if cell)
+        rows.append((cells[0].strip("* ").strip(), value.strip()))
+    return rows
+
+
+def card_names(text: str) -> List[str]:
+    section = cards_section(text)
+    return [name for name, _ in card_blocks(section)] if section is not None else []
+
+
+def card_problems_product(text: str) -> List[str]:
+    section = cards_section(text)
+    if section is None:
+        return []
+    problems: List[str] = []
+    if not STANDARD_LINE_RE.search(section):
+        problems.append("the Assistant cards section needs a `Standard: Assistant cards standard v<version>` line")
+    deferred = re.search(r"^###\s+Deferred cards\s*$", section, re.M | re.I)
+    deferrals: List[str] = []
+    if deferred:
+        rest = section[deferred.end():]
+        stop = re.search(r"^###\s", rest, re.M)
+        deferrals = [line.strip()[1:].strip() for line in (rest[: stop.start()] if stop else rest).split("\n") if re.match(r"^\s*[-*]\s", line)]
+    cards = card_blocks(section)
+    if not cards and not deferrals:
+        problems.append("the Assistant cards section lists no card (`### Card · <name>`) and no deferred card")
+    seen = set()
+    for name, _ in cards:
+        if name in seen:
+            problems.append(f"{name}: the card is listed more than once; give each card its own name")
+        seen.add(name)
+    for name, body in cards:
+        fields = {key.lower(): value for key, value in table_rows(body)}
+        for field in VIEW_SPEC_FIELDS:
+            value = fields.get(field.lower())
+            if value is None:
+                problems.append(f"{name}: the view spec has no `{field}` field")
+            elif not value.strip():
+                problems.append(f"{name}: the `{field}` field is empty")
+        buttons_value = fields.get("inline buttons", "").strip()
+        if buttons_value and buttons_value.lower() not in ("none", "-", "—"):
+            buttons = [item.strip() for item in re.split(r";|<br\s*/?>", buttons_value) if item.strip()]
+            if len(buttons) > MAX_INLINE_BUTTONS:
+                problems.append(f"{name}: {len(buttons)} inline buttons; the standard allows at most {MAX_INLINE_BUTTONS}, Open included")
+            for button in buttons:
+                if not re.search(r"\((?:normal|click-only)\)", button, re.I):
+                    problems.append(f"{name}: inline button `{button}` is not marked (normal) or (click-only)")
+        departures = fields.get("departures", "").strip()
+        if departures and departures.lower().rstrip(".") not in ("none",) and not APPROVED_BY_RE.search(departures):
+            problems.append(f"{name}: the departure names no approver (write `approved by <name>`)")
+    for line in deferrals:
+        label = re.match(r"(Card\s*·\s*[^:—–,(]+)", line)
+        who = label.group(1).strip() if label else line[:40]
+        if not APPROVED_BY_RE.search(line) or not re.search(r"#\d+", line):
+            problems.append(f"deferred {who}: needs `approved by <name>` and a follow-up issue (`#N`)")
+    return problems
+
+
+def card_problems_delivery(text: str, product_text: str) -> List[str]:
+    if cards_section(product_text) is None:
+        return []
+    expected = card_names(product_text)
+    section = cards_section(text)
+    if section is None:
+        return [f"the product contract has assistant cards, but the delivery contract has no `## Assistant cards` section (cards: {', '.join(expected) or 'none listed'})"]
+    problems: List[str] = []
+    if not COMPARED_LINE_RE.search(section):
+        problems.append("the Assistant cards section needs a `Compared with: Assistant cards standard v<version>` line before Deviations can be none")
+    blocks = card_blocks(section)
+    planned = dict(blocks)
+    names = [name for name, _ in blocks]
+    for name in sorted({n for n in names if names.count(n) > 1}):
+        problems.append(f"{name}: the card's proof section appears more than once")
+    for name in expected:
+        body = planned.get(name)
+        if body is None:
+            problems.append(f"{name}: no proof section (`### {name}`) in the delivery contract")
+            continue
+        rows = table_rows(body)
+        for label, key in ASSISTANTS:
+            proof = next((value for cell, value in rows if key in cell.lower()), None)
+            if proof is None:
+                problems.append(f"{name}: no proof row for {label}")
+            elif not proof.strip():
+                problems.append(f"{name}: the proof row for {label} is empty")
+    return problems
+
+
+def refuse_cards(problems: List[str]) -> None:
+    if problems:
+        raise ContractError("card check: the Assistant cards section is incomplete; nothing was written\n" + "\n".join(f"  - {p}" for p in problems))
 
 
 # --- sections -------------------------------------------------------------------
@@ -812,7 +979,7 @@ def build_product(args: argparse.Namespace, repo: str, content: str, current: Op
     return {"v": str(version), "fp": new_fp, "at": commit, "date": today()}, notes
 
 
-def build_delivery(args: argparse.Namespace, repo: str, issue: Dict[str, Any], sections: Dict[str, Section]) -> Tuple[Dict[str, str], List[str]]:
+def build_delivery(args: argparse.Namespace, repo: str, issue: Dict[str, Any], sections: Dict[str, Section], content: str = "") -> Tuple[Dict[str, str], List[str]]:
     product, product_ref, notes = product_for(repo, issue, sections, args.product_issue)
     if product is None:
         if args.product_fingerprint:
@@ -829,6 +996,7 @@ def build_delivery(args: argparse.Namespace, repo: str, issue: Dict[str, Any], s
                 EXIT_STALE,
             )
         version, fp = product.attrs.get("v", "?"), product.fingerprint
+        refuse_cards(card_problems_delivery(content, product.content))
     commit, commit_notes = planning_commit(args, repo)
     notes += commit_notes
     attrs: Dict[str, str] = {}
@@ -863,6 +1031,7 @@ def cmd_write(args: argparse.Namespace) -> int:
             attrs = {"v": str(stamp_int(current.attrs.get("v"), "product version")), "fp": current.fingerprint, "at": commit, "date": today()}
             notes.append(f"the stamp said {current.attrs.get('fp')} for text that fingerprints to {current.fingerprint}; re-stamped at the same version")
         else:
+            refuse_cards(card_problems_product(content))
             attrs, notes = build_product(args, repo, content, current)
         delivery = sections.get("delivery")
         if delivery is not None and delivery.attrs.get("fp") not in (None, attrs["fp"]):
@@ -871,7 +1040,7 @@ def cmd_write(args: argparse.Namespace) -> int:
                 "it needs /document reconciliation before anyone builds"
             )
     else:
-        attrs, notes = build_delivery(args, repo, issue, sections)
+        attrs, notes = build_delivery(args, repo, issue, sections, content)
     rendered = render_section(args.section, content, attrs)
     new_body = splice(issue["body"], args.section, rendered, sections)
     payload: Dict[str, Any] = {"number": issue["number"], "url": issue["url"], "section": args.section, "stamp": attrs, "notes": notes}
@@ -907,11 +1076,12 @@ def cmd_create(args: argparse.Namespace) -> int:
     require_approved(args, content)
     notes: List[str] = []
     if args.section == "product":
+        refuse_cards(card_problems_product(content))
         commit, notes = planning_commit(args, repo)
         attrs = {"v": "1", "fp": fingerprint(content), "at": commit, "date": today()}
     else:
         pseudo_issue = {"number": 0, "parent": {"number": args.parent} if args.parent else None}
-        attrs, notes = build_delivery(args, repo, pseudo_issue, {})
+        attrs, notes = build_delivery(args, repo, pseudo_issue, {}, content)
     body = render_section(args.section, content, attrs) + "\n"
     payload: Dict[str, Any] = {"section": args.section, "stamp": attrs, "notes": notes, "title": args.title, "repo": repo}
     if args.dry_run:

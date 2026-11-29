@@ -1,5 +1,9 @@
 # Changelog: scope
 
+## 1.1.0 (28 Nov 2026)
+
+- Adds the Assistant cards section for cards shown inside AI assistants (MCP Apps): a view spec per card, finding drawn cards by their `Card · <name>` artboards, approved deferrals and departures, and a running card as the mockup. Ships a copy of the Assistant cards standard v1.0 (`references/assistant-cards-standard.md`). `contract.py` refuses an incomplete card section in either contract, on dry runs too, and names each problem; contracts without the section are unchanged. New `scripts/card-check.mjs`: a check a project's tests call to load each card the way a host would and fail on more than two buttons, inline navigation, a missing or mismatched text answer, a visible click-only tool, an oversized result or a secret.
+
 ## 1.0.0 (19 Nov 2026)
 
 - First release in the Volta AI Development Lifecycle repository.

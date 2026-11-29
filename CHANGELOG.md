@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.0 (28 Nov 2026)
+
+- The skills enforce the Assistant cards standard (MCP Apps) v1.0 for cards shown inside Claude, ChatGPT and other assistants. `/scope` 1.1.0 writes a view spec for every card a design draws, and `/document` 1.1.0 plans a proof in each of five assistants. `/start-work` 1.1.0 and `/orchestrate` 1.1.0 require a passing card check and screenshots of each mode. `/ship-it` 1.2.0 requires live checks in Claude and ChatGPT and a record of what Claude Code's assistant received.
+- `contract.py` refuses an incomplete card section in either contract and names what is missing. Contracts without cards behave as before.
+- New card check (`skills/scope/scripts/card-check.mjs`), which a project's tests call against its own server. It needs Node 18 or later.
+
 ## v1.1.0 (26 Nov 2026)
 
 - `/ship-it` 1.1.0 reviews each pull request before merging, fixes the defects it finds and gets the checks green, and asks you about choices the scope leaves open.

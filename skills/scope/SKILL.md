@@ -1,6 +1,6 @@
 ---
 name: scope
-version: 1.0.0
+version: 1.1.0
 description: "Define or refine product scope before technical planning. Use whenever the user wants to shape a feature, write a PRD or product brief, turn feedback into a product contract on a GitHub issue, decide whether work is light or full, pressure-test a product change, or invokes /scope. Separately locks the original outcome, named milestone, user experience, adjacent behavior, and proportionate risk posture; requires an approved low- or high-fidelity artifact for material experience changes; and blocks technical planning while those decisions remain open. Use the `grill` modifier when the user asks to be challenged, invokes /feature-forge (if installed), or the work has material ambiguity or risk. Does not choose implementation details or write the delivery contract."
 ---
 
@@ -163,6 +163,35 @@ where placement, hierarchy, flow, or terminology is the material decision. Use h
 when visual density, responsive behavior, a novel interaction, or realistic content could
 change the decision. The contract remains authoritative for rules, permissions, and edge cases
 the prototype cannot show. Prototype evidence may reopen the contract before approval.
+
+### Assistant cards
+
+Use whenever the increment shows a card inside an AI assistant (an MCP App in Claude, ChatGPT or
+another host), or an approved design shows one. Read
+[references/assistant-cards-standard.md](references/assistant-cards-standard.md) and cite its
+version; the contract names it as `Standard: Assistant cards standard v<version>`.
+
+1. **Find every drawn card.** List the approved design's artboards, frames or screens with
+   whatever design tool the project uses. Every artboard titled `Card · <name>` is a card, and
+   `Card · <name> · full` is its full view. Treat any other mockup that shows a card inside an
+   assistant the same way and ask for it to be retitled.
+2. **Give each card a view spec** in the contract's `## Assistant cards` section, using the
+   template in [references/product-contract.md](references/product-contract.md): one
+   `### Card · <name>` table with every field from the standard, and at most two inline
+   buttons, Open included, each marked `(normal)` or `(click-only)`.
+3. **Defer only with approval.** A card the design shows but this release leaves out goes under
+   `### Deferred cards` with `approved by <name>` and a follow-up issue (`#N`), never silence.
+4. **A departure is a named decision.** Write `none`, or the rule broken, why, and
+   `approved by <name>`.
+5. **The mockup is a running card.** Ask for the card on sample data in the toolkit's local
+   test page (ext-apps `basic-host`) at real sizes, per
+   [references/prototype-brief.md](references/prototype-brief.md). Do not mark the experience
+   artifact approved while a drawn card has neither a view spec nor an approved deferral.
+
+`contract.py` refuses a card section with a missing or empty field, more than two inline
+buttons, an unmarked button, a departure or deferral without a named approver, or no standard
+version, and names each problem; nothing is written until it passes. Contracts without a
+`## Assistant cards` heading are not checked.
 
 Modifiers can combine: `/scope grill prototype ...`.
 
