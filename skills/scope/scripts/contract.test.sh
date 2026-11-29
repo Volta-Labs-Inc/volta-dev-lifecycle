@@ -956,6 +956,15 @@ expect_status 1 $? "an epic child is checked against its parent's cards"
 run_contract "$repo2" write 122 -R test/repo --section delivery --file "$CARD_DELIVERY" --commit abcdef1
 expect_status 0 $? "a complete epic child is written"
 
+# Review fixes: a multi-column row with empty cells is empty; duplicate card names are refused.
+python3 -c 'import sys; t=open(sys.argv[1]).read(); t=t.replace("| Assistant | Proof |\n|---|---|", "| Assistant | Proof | Status |\n|---|---|---|").replace("| GrokBot | Text answer with the website link |", "| GrokBot |  |  |"); open(sys.argv[2],"w").write(t)' "$CARD_DELIVERY" "$TMP_ROOT/card-delivery-3col.md"
+run_contract "$repo2" write "$card_issue" -R test/repo --section delivery --file "$TMP_ROOT/card-delivery-3col.md" --commit abcdef1 --dry-run
+expect_status 1 $? "a three-column proof row with only empty cells is refused"
+f="$(card_variant dup '### Deferred cards' '### Card · Status\n\n| Field | What it holds |\n|---|---|\n\n### Deferred cards')"
+run_contract "$repo2" create -R test/repo --title "x" --file "$f" --commit abcdef1 --dry-run
+expect_status 1 $? "two cards with the same name are refused"
+contains "the refusal names the duplicate" "more than once" "$OUTPUT"
+
 # The templates carry a sample that passes the checks (SR-04, SR-05).
 extract_block() { # file heading out
 	python3 - "$1" "$2" "$3" <<'EOF'

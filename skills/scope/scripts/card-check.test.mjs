@@ -113,3 +113,36 @@ test("a show entry naming a tool with no card, or a missing tool, fails", async 
   const report = await checkCards({ client: fakeClient(), show: [{ tool: "list_orders" }, { tool: "nope" }] });
   assert.deepEqual(rules(report.problems), ["no-card", "no-card"]);
 });
+
+test("review fixes: a drawn card with a script tag and no buttons is fine; undrawn script cards are flagged only without render", async () => {
+  const drawnNoButtons = "<p>Nothing is waiting on you.</p><script>boot()</script>";
+  assert.deepEqual(checkInlineHtml("show_status", drawnNoButtons, { drawn: true }), []);
+  const render = () => drawnNoButtons;
+  const report = await checkCards({ client: fakeClient(), show: [{ tool: "show_status" }], render });
+  assert.equal(report.ok, true, JSON.stringify(report.problems));
+});
+
+test("review fixes: an empty or blob-only resource is decoded or reported, never silently passed", async () => {
+  const blobHtml = goodHtml.replace("</footer>", "<button>Hide</button></footer>");
+  const blobClient = { ...fakeClient(), readResource: async ({ uri }) => ({ contents: [{ uri, blob: Buffer.from(blobHtml).toString("base64") }] }) };
+  assert.deepEqual(rules((await checkCards({ client: blobClient, show: [{ tool: "show_status" }] })).problems), ["buttons"]);
+  const emptyClient = { ...fakeClient(), readResource: async () => ({ contents: [] }) };
+  assert.deepEqual(rules((await checkCards({ client: emptyClient, show: [{ tool: "show_status" }] })).problems), ["no-card"]);
+});
+
+test("review fixes: Back is navigation only as the whole label", () => {
+  assert.deepEqual(checkInlineHtml("show_status", "<button>Back up now</button>"), []);
+  assert.deepEqual(rules(checkInlineHtml("show_status", "<button><span>←</span> Back</button>")), ["navigation"]);
+});
+
+test("review fixes: buttons hidden by style or class are not counted", () => {
+  const html = goodHtml.replace("</footer>", '<button style="display: none">A</button><button class="x hidden">B</button></footer>');
+  assert.deepEqual(checkInlineHtml("show_status", html), []);
+});
+
+test("review fixes: a global project pattern gives the same answer every time", () => {
+  const text = "see /sign/redeem/abc";
+  const result = { content: [{ type: "text", text }], structuredContent: { answer: text } };
+  const pattern = /\/sign\/redeem\//g;
+  for (let i = 0; i < 3; i++) assert.deepEqual(rules(checkResult("show_status", result, { secretPatterns: [pattern] })), ["secret"]);
+});

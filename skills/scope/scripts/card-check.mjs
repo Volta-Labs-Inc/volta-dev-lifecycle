@@ -21,7 +21,8 @@
 // `render(resourceHtml, result)` returning the inline card's HTML as the host would
 // show it (for example your card's own render function, or the DOM's innerHTML after
 // running it in jsdom or a browser). Without `render`, the resource HTML is checked
-// as it is, which only works for cards that are not drawn by script.
+// as it is, which only works for cards that are not drawn by script; an undrawn
+// script-built card is reported (`render`) rather than passed.
 //
 // Usage (vitest, node:test, jest):
 //   import { assertCards } from ".../skills/scope/scripts/card-check.mjs";
@@ -90,6 +91,7 @@ export function checkResult(tool, result, { secretPatterns } = {}) {
   if (size > MAX_RESULT_CHARS) problems.push(problem(tool, "size", `the result is ${size} characters; keep it under ${MAX_RESULT_CHARS}`));
   const visible = JSON.stringify({ content: result?.content ?? [], structuredContent: result?.structuredContent ?? null });
   for (const { name, pattern } of namedPatterns(secretPatterns)) {
+    pattern.lastIndex = 0;
     if (pattern.test(visible)) problems.push(problem(tool, "secret", `what the assistant can see contains a ${name}`));
   }
   if (SERVICE_KEY.pattern.test(JSON.stringify(result?._meta ?? {}))) {
@@ -99,11 +101,18 @@ export function checkResult(tool, result, { secretPatterns } = {}) {
 }
 
 function visibleTags(html, tagPattern) {
-  return (html.match(tagPattern) ?? []).filter((tag) => !/\shidden(?:[\s=>/]|$)/i.test(tag) && !/aria-hidden=["']true/i.test(tag));
+  return (html.match(tagPattern) ?? []).filter(
+    (tag) =>
+      !/\shidden(?:[\s=>/]|$)/i.test(tag) &&
+      !/aria-hidden\s*=\s*["']true/i.test(tag) &&
+      !/style\s*=\s*["'][^"']*display\s*:\s*none/i.test(tag) &&
+      !/class\s*=\s*["'](?:[^"']*\s)?hidden(?:\s[^"']*)?["']/i.test(tag),
+  );
 }
 
-/** The inline card's HTML as the host shows it: buttons and navigation. */
-export function checkInlineHtml(tool, html) {
+/** The inline card's HTML as the host shows it: buttons and navigation. Pass
+ *  `{ drawn: true }` when the HTML is the card after its script ran. */
+export function checkInlineHtml(tool, html, { drawn = false } = {}) {
   const problems = [];
   const source = String(html ?? "");
   const buttons =
@@ -114,9 +123,9 @@ export function checkInlineHtml(tool, html) {
   const navigation = [];
   if (/\brole\s*=\s*["']tab(?:list)?["']/i.test(source)) navigation.push("tabs");
   if (/aria-label\s*=\s*["'][^"']*breadcrumb/i.test(source) || /class\s*=\s*["'][^"']*breadcrumb/i.test(source)) navigation.push("breadcrumbs");
-  if (/<(?:button|a)\b[^>]*>\s*(?:[‹←<]|&lt;|&larr;)?\s*Back\b/i.test(source) || /<(?:button|a)\b[^>]*aria-label\s*=\s*["']Back["']/i.test(source)) navigation.push("a back button");
+  if (/<(?:button|a)\b[^>]*>(?:\s|<[^>]*>|[‹←]|&lt;|&larr;)*Back(?:\s|<\/?span[^>]*>)*<\/(?:button|a)>/i.test(source) || /<(?:button|a)\b[^>]*aria-label\s*=\s*["']Back["']/i.test(source)) navigation.push("a back button");
   if (navigation.length) problems.push(problem(tool, "navigation", `the inline card has ${navigation.join(", ")}; no navigation inline`));
-  if (buttons === 0 && /<script\b/i.test(source)) {
+  if (!drawn && buttons === 0 && /<script\b/i.test(source)) {
     problems.push(problem(tool, "render", "the card is drawn by script and was checked undrawn; pass render() returning the inline card's HTML"));
   }
   return problems;
@@ -138,9 +147,15 @@ export async function checkCards({ client, show = [], clickOnly = [], render, se
     const result = await client.callTool({ name, arguments: entry.arguments ?? {} });
     problems.push(...checkResult(name, result, { secretPatterns }));
     const resource = await client.readResource({ uri });
-    const resourceHtml = (resource?.contents ?? []).map((c) => c.text ?? "").join("");
+    const resourceHtml = (resource?.contents ?? [])
+      .map((c) => (typeof c.text === "string" ? c.text : typeof c.blob === "string" ? Buffer.from(c.blob, "base64").toString("utf8") : ""))
+      .join("");
+    if (!resourceHtml.trim()) {
+      problems.push(problem(name, "no-card", `its card (${uri}) returned no HTML`));
+      continue;
+    }
     const inline = render ? await render(resourceHtml, result, entry) : resourceHtml;
-    problems.push(...checkInlineHtml(name, inline));
+    problems.push(...checkInlineHtml(name, inline, { drawn: Boolean(render) }));
   }
   return { ok: problems.length === 0, problems };
 }

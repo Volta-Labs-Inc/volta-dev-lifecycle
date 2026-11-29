@@ -320,7 +320,8 @@ def table_rows(text: str) -> List[Tuple[str, str]]:
         cells = [cell.strip() for cell in line.strip("|").split("|")]
         if len(cells) < 2 or re.fullmatch(r":?-{2,}:?", cells[0] or "-"):
             continue
-        rows.append((cells[0].strip("* ").strip(), " | ".join(cells[1:]).strip()))
+        value = " | ".join(cell for cell in cells[1:] if cell)
+        rows.append((cells[0].strip("* ").strip(), value.strip()))
     return rows
 
 
@@ -345,6 +346,11 @@ def card_problems_product(text: str) -> List[str]:
     cards = card_blocks(section)
     if not cards and not deferrals:
         problems.append("the Assistant cards section lists no card (`### Card · <name>`) and no deferred card")
+    seen = set()
+    for name, _ in cards:
+        if name in seen:
+            problems.append(f"{name}: the card is listed more than once; give each card its own name")
+        seen.add(name)
     for name, body in cards:
         fields = {key.lower(): value for key, value in table_rows(body)}
         for field in VIEW_SPEC_FIELDS:
@@ -382,7 +388,11 @@ def card_problems_delivery(text: str, product_text: str) -> List[str]:
     problems: List[str] = []
     if not COMPARED_LINE_RE.search(section):
         problems.append("the Assistant cards section needs a `Compared with: Assistant cards standard v<version>` line before Deviations can be none")
-    planned = dict(card_blocks(section))
+    blocks = card_blocks(section)
+    planned = dict(blocks)
+    names = [name for name, _ in blocks]
+    for name in sorted({n for n in names if names.count(n) > 1}):
+        problems.append(f"{name}: the card's proof section appears more than once")
     for name in expected:
         body = planned.get(name)
         if body is None:
