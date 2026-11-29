@@ -1,4 +1,4 @@
-# Volta AI Development Lifecycle
+# AI Solution Development Lifecycle
 
 Nine agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result. This repository is the one place they are edited. Volta's own sessions use them straight from here, and builders download them from the [releases](https://github.com/Volta-Labs-Inc/volta-dev-lifecycle/releases).
 

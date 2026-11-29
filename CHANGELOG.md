@@ -4,6 +4,7 @@
 
 - New skill: `/outcome-brief` 0.1.0, the ninth. Once a solution has been in use, it writes the page a customer confirms: whether the problem was solved against the target in the Problem Brief, what that did for the business, how much the solution is used and what happens next. It needs both the Problem Brief and the Solution Brief, labels every number as a reading, an estimate or a verbal report, and lets only a reading decide the verdict. Volta-run.
 - It is a first version. It has not yet been through a full engagement and has no automatic page check, so expect it to change.
+- The guide is now titled AI Solution Development Lifecycle. Its address and the repository name are unchanged.
 
 ## v1.2.0 (28 Nov 2026)
 

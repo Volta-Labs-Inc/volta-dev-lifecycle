@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the download zips and the guide page for the Volta AI Development Lifecycle.
+"""Build the download zips and the guide page for the AI Solution Development Lifecycle.
 
 Reads each skill's name, version and description from its SKILL.md, then writes:
   dist/<skill>-<version>.zip             one per skill, the skill folder at the top level
@@ -182,7 +182,7 @@ def guide(metas: dict) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Volta AI Development Lifecycle | Guide</title>
+  <title>AI Solution Development Lifecycle | Guide</title>
   <meta name="description" content="Nine agent skills that take customer work from an agreed problem to a verified change in production and a measured result, with downloads.">
   <link rel="canonical" href="{GUIDE_URL}">
   <style>{STYLE}  </style>
@@ -195,7 +195,7 @@ def guide(metas: dict) -> str:
     </header>
     <main>
       <article aria-labelledby="doc-title">
-        <h1 id="doc-title">Volta AI Development Lifecycle</h1>
+        <h1 id="doc-title">AI Solution Development Lifecycle</h1>
         <p class="subhead">Nine agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result. Version {e(RELEASE_VERSION)}.</p>
         <div class="copy">
           <p>Each skill hands its result to the next, so use them in order: problem brief, solution brief, scope, document, orchestrate (which runs start-work for you), then ship it. Once the work has been in use, the outcome brief reports what it did. Grill me is optional: bring it in whenever you want a plan stress-tested.</p>
