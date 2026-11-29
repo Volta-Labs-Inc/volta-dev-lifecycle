@@ -1,6 +1,6 @@
 # Volta AI Development Lifecycle
 
-Eight agent skills that take a piece of customer work from an agreed problem to a verified change in production. This repository is the one place they are edited. Volta's own sessions use them straight from here, and builders download them from the [releases](https://github.com/Volta-Labs-Inc/volta-dev-lifecycle/releases).
+Nine agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result. This repository is the one place they are edited. Volta's own sessions use them straight from here, and builders download them from the [releases](https://github.com/Volta-Labs-Inc/volta-dev-lifecycle/releases).
 
 The guide, with a plain-English description, version and download link for each skill, is at https://docs.voltaeffect.com/builders/ai-development-lifecycle (built from `docs/index.html`).
 
@@ -33,6 +33,7 @@ Use them in this order. Each one hands its result to the next.
 | 5 | `/orchestrate` | Runs one or more `/start-work` builder agents, re-checks their proof independently, and is your single point of contact until the work is verified. |
 | – | `/start-work` | What each builder agent runs: builds against the contracts, test-first, and reports proof for every requirement. You rarely call it yourself. |
 | 6 | `/ship-it` | Security checks, commit, pull request, merge, branch cleanup, then confirms the change works in production. |
+| 7 | `/outcome-brief` | Writes the Outcome Brief a customer confirms once the work has been in use: whether the problem was solved against the target, what that did for the business, how much the solution is used and what happens next. Every number is labelled as a reading, an estimate or a verbal report. Volta-run. First version. |
 | Optional | `/grill-me` | Interviews you one question at a time about a plan you already have and pushes back on weak answers. Try it before `/scope` to test the solution brief's approach, before `/document` to challenge a risky technical approach, or whenever a decision feels shaky. Works in the Claude app too. |
 
 Both contracts live on the work's GitHub issue, as its first two sections. A small script that ships with the scope skill, `skills/scope/scripts/contract.py`, writes and reads them and fingerprints the product contract, so builders stop if it changed after the plan was made.

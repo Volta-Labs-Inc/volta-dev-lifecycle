@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.3.0 (29 Nov 2026)
+
+- New skill: `/outcome-brief` 0.1.0, the ninth. Once a solution has been in use, it writes the page a customer confirms: whether the problem was solved against the target in the Problem Brief, what that did for the business, how much the solution is used and what happens next. It needs both the Problem Brief and the Solution Brief, labels every number as a reading, an estimate or a verbal report, and lets only a reading decide the verdict. Volta-run.
+- It is a first version. It has not yet been through a full engagement and has no automatic page check, so expect it to change.
+
 ## v1.2.0 (28 Nov 2026)
 
 - The skills enforce the Assistant cards standard (MCP Apps) v1.0 for cards shown inside Claude, ChatGPT and other assistants. `/scope` 1.1.0 writes a view spec for every card a design draws, and `/document` 1.1.0 plans a proof in each of five assistants. `/start-work` 1.1.0 and `/orchestrate` 1.1.0 require a passing card check and screenshots of each mode. `/ship-it` 1.2.0 requires live checks in Claude and ChatGPT and a record of what Claude Code's assistant received.

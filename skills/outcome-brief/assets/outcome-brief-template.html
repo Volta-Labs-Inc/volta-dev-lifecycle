@@ -1,0 +1,167 @@
+<title>{{CUSTOMER}} Outcome Brief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Plain, unbranded style (light). Single theme. One printed page. */
+  :root { color-scheme: light; --ink: #0A0A0A; --muted: #616161; --accent: #0A0A0A; --line: #E0E0E0; --tint: #F5F5F5; --paper: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+  a { color: var(--accent); text-underline-offset: 4px; overflow-wrap: anywhere; }
+  .page { max-width: 1062.5px; margin: 0 auto; padding-block: 34px 64px; padding-left: max(36px, env(safe-area-inset-left, 0px)); padding-right: max(36px, env(safe-area-inset-right, 0px)); }
+  .masthead { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 26px; }
+  .masthead::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .document-type { font-size: 13px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+
+  article { margin-top: 30px; }
+
+  .k { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; font-weight: 650; color: var(--muted); }
+  h1 { margin: 0; font-size: clamp(30px, 4.4vw, 42px); line-height: 1.12; letter-spacing: -.035em; font-weight: 730; text-wrap: balance; }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: 22px 0 6px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .facts > div { padding: 11px 16px 11px 0; display: grid; gap: 2px; min-width: 0; }
+  .facts .v { font-size: 16px; font-weight: 650; }
+  .facts .sub { font-size: 13.5px; color: var(--muted); }
+
+  .copy { font-size: 16.5px; line-height: 1.65; }
+  .copy p { margin: 0 0 14px; }
+  .copy h2 { font-size: 21px; line-height: 1.25; letter-spacing: -.02em; font-weight: 720; margin: 30px 0 10px; }
+
+  .tbc { color: var(--accent); font-weight: 650; background: #EDEDED; padding: 0 3px; border-radius: 3px; }
+  .said { color: var(--muted); }
+
+  .rows { border-top: 2px solid var(--ink); margin: 0 0 14px; }
+  .rows > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
+  .rows b { font-weight: 650; }
+
+  .formula { display: grid; grid-template-columns: .8fr 1.5fr 1.3fr 1fr 1fr; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); margin: 0 0 8px; }
+  .formula > div { padding: 10px 14px 12px 0; display: grid; align-content: start; gap: 3px; min-width: 0; }
+  .formula .v { font-size: 17px; line-height: 1.3; font-weight: 680; letter-spacing: -.01em; }
+  .formula .sub { font-size: 13px; line-height: 1.4; color: var(--muted); }
+
+  ol.done { margin: 0 0 8px; padding: 0; list-style: none; counter-reset: c; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 26px; font-size: 15px; line-height: 1.5; }
+  ol.done li { counter-increment: c; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px; min-width: 0; }
+  ol.done li::before { content: counter(c); width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-top: 1px; }
+
+  .table-wrap { overflow-x: auto; margin: 0 0 12px; }
+  table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); }
+  thead th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 650; border-bottom: 2px solid var(--ink); }
+  tbody th { font-weight: 650; white-space: nowrap; }
+  .formula.result { grid-template-columns: .7fr 1.35fr 1fr 1fr 1fr 1.25fr; }
+  .verdict { font-weight: 730; }
+  ol.done b { font-weight: 650; }
+
+  @media (max-width: 760px) { .formula, .formula.result { grid-template-columns: 1fr 1fr; } ol.done { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .page { padding-block: 23px 40px; padding-left: max(22px, env(safe-area-inset-left, 0px)); padding-right: max(22px, env(safe-area-inset-right, 0px)); } .masthead { padding-bottom: 21px; } .document-type { font-size: 11px; } .rows > div { grid-template-columns: 1fr; gap: 2px; } .formula, .formula.result { grid-template-columns: 1fr; } }
+  @media print {
+    @page { margin: 11mm 13mm; size: letter; }
+    .page { max-width: none; padding: 0; }
+    .masthead { padding-bottom: 12px; } .document-type { font-size: 9pt; }
+    article { margin-top: 10px; }
+    h1 { font-size: 19pt; }
+    .facts { margin: 7px 0 2px; } .facts > div { padding: 4px 8px 4px 0; } .k { font-size: 7pt; } .facts .v { font-size: 9pt; } .facts .sub { font-size: 7.5pt; }
+    .copy { font-size: 9pt; line-height: 1.38; } .copy p { margin: 0 0 5px; } .copy h2 { font-size: 11pt; margin: 9px 0 3px; }
+    .rows { margin-bottom: 5px; } .rows > div { grid-template-columns: 112px minmax(0, 1fr); gap: 8px; padding: 2.5px 0; font-size: 8.3pt; line-height: 1.32; }
+    .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } ol.done { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .formula { grid-template-columns: .8fr 1.5fr 1.3fr 1fr 1fr; margin-bottom: 3px; } .formula > div { padding: 4px 8px 5px 0; } .formula .v { font-size: 9.5pt; } .formula .sub { font-size: 7.3pt; line-height: 1.25; }
+    ol.done { gap: 3px 16px; font-size: 8.3pt; line-height: 1.32; } ol.done li { grid-template-columns: 17px minmax(0, 1fr); gap: 3px; } ol.done li::before { width: 14px; height: 14px; font-size: 7pt; border-width: 1px; }
+    .table-wrap { overflow: visible; margin-bottom: 4px; } table { min-width: 0; font-size: 8.3pt; line-height: 1.3; } th, td { padding: 2.5px 8px 2.5px 0; } thead th { font-size: 7pt; }
+    .formula.result { grid-template-columns: .7fr 1.35fr 1fr 1fr 1fr 1.25fr; }
+    a { color: inherit; }
+  }
+</style>
+
+<!-- Outcome Brief template. The mirror of the Problem Brief: same people, same target, same Done means, now with what happened.
+     Replace every placeholder in double braces. For anything not yet read use <span class="tbc">[short label]</span>, or TBD for a person.
+     Keep the sections and their order. Rules:
+     1. Report nothing that had no target or criterion set before the work started. Every "From", "Before" and "Target" value is copied
+        from the problem brief or solution brief version named under "Measured against". If neither set one, show [none set].
+     2. Read every result the same way its starting value was read: same source, same definition, over the agreed period.
+     3. Every result says what kind of evidence it is and who gave it, in <span class="said">: a reading (taken from the named source),
+        the customer's estimate (on a recorded call or in writing), or verbal (told to the Volta owner, no record kept).
+        An estimate is never worded as a reading, even when the customer has confirmed it.
+     4. Verdict is one of four, decided by the numbers alone:
+        Solved = the reading meets or beats the target over the reading period.
+        Partly solved = the reading is better than From but short of the target.
+        Not solved = the reading is the same as or worse than From.
+        Not yet measured = no reading exists yet. Say what the customer estimates, labelled as an estimate.
+     5. A missed target or an unmet item stays on the page. Never drop a row because the result is poor.
+     6. Cost and use: one row per cost on the problem brief's "What it costs" line, re-measured the same way, then the In use row.
+     7. Done means: one item per Done row and one per Safe row in the solution brief's verification table, in the same order. -->
+<div class="page">
+  <header class="masthead">
+    <span class="document-type">Outcome brief</span>
+  </header>
+  <main>
+    <article aria-labelledby="doc-title">
+      <h1 id="doc-title">{{HEADLINE_THE_RESULT_IN_ONE_LINE_WITH_THE_NUMBER}}</h1>
+
+      <div class="facts">
+        <div><span class="k">Prepared for</span><span class="v">{{ECONOMIC_BUYER_NAME}}</span><span class="sub">{{ECONOMIC_BUYER_ROLE_AND_ORGANISATION}}</span></div>
+        <div><span class="k">Problem Lead</span><span class="v">{{FUNCTIONAL_BUYER_NAME}}</span><span class="sub">{{FUNCTIONAL_BUYER_ROLE_AND_ORGANISATION}}</span></div>
+        <div><span class="k">Measured against</span><span class="v">{{PROBLEM_BRIEF_LINK_AND_VERSION}}</span><span class="sub">{{SOLUTION_BRIEF_LINK_AND_VERSION}}</span></div>
+        <div><span class="k">Version</span><span class="v">{{VERSION}}</span><span class="sub">{{VERSION_DATE}}</span></div>
+      </div>
+
+      <div class="copy">
+        <h2>The result</h2>
+        <p><span class="verdict">{{VERDICT_ONE_OF_FOUR}}.</span> {{RESULT_PARAGRAPH_120_WORDS_WHAT_CHANGED_FOR_THE_PROBLEM_LEAD}}</p>
+
+        <h2>Target result</h2>
+        <div class="formula result">
+          <div><span class="k">Verb</span><span class="v">{{VERB}}</span></div>
+          <div><span class="k">Metric</span><span class="v">{{METRIC}}</span></div>
+          <div><span class="k">From</span><span class="v">{{FROM_VALUE}}</span><span class="sub">{{FROM_SOURCE}}</span></div>
+          <div><span class="k">Target</span><span class="v">{{TARGET_VALUE}}</span><span class="sub">{{TARGET_BY}}</span></div>
+          <div><span class="k">Result</span><span class="v">{{RESULT_VALUE}}</span><span class="sub">{{RESULT_READING_PERIOD_AND_SAMPLE}}</span></div>
+          <div><span class="k">Read from</span><span class="v">{{RESULT_SOURCE}}</span><span class="sub">{{RESULT_EVIDENCE_KIND_WHO_AND_DATE}}</span></div>
+        </div>
+
+        <h2>Cost and use</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">Target</th><th scope="col">Result</th><th scope="col">How it was read</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">What it costs</th><td>{{COST_BEFORE}}</td><td>{{COST_TARGET}}</td><td>{{COST_RESULT}}</td><td>{{COST_SOURCE_PERIOD_EVIDENCE_KIND_AND_WHO}}</td></tr>
+              <tr><th scope="row">In use</th><td>{{USE_BEFORE}}</td><td>{{USE_TARGET}}</td><td>{{USE_RESULT}}</td><td>{{USE_SOURCE_PERIOD_EVIDENCE_KIND_AND_WHO}}</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Done means</h2>
+        <ol class="done">
+          <li><span><b>{{MET_OR_NOT_MET}}.</b> {{DONE_1_IN_A_FEW_WORDS_AND_WHAT_SHOWS_IT}} <span class="said">{{WHO_CONFIRMED_AND_DATE}}</span></span></li>
+          <li><span><b>{{MET_OR_NOT_MET}}.</b> {{DONE_2_IN_A_FEW_WORDS_AND_WHAT_SHOWS_IT}} <span class="said">{{WHO_CONFIRMED_AND_DATE}}</span></span></li>
+          <li><span><b>{{MET_OR_NOT_MET}}.</b> {{SAFE_1_IN_A_FEW_WORDS_AND_WHAT_SHOWS_IT}} <span class="said">{{WHO_CONFIRMED_AND_DATE}}</span></span></li>
+          <!-- Each item keeps its text inside a span. Use Met, Not met or Not checked. -->
+        </ol>
+
+        <h2>What was delivered</h2>
+        <p>{{WHAT_WAS_DELIVERED_THREE_SENTENCES_PLAIN_WORDS}}</p>
+        <!-- The trail: dates only, with a link where this reader can open the page. No account of the method. -->
+        <p class="said">Problem confirmed {{DATE}} · Approach approved {{DATE}} · Live {{DATE}} · Result read {{DATE}}</p>
+
+        <h2>What didn't go to plan</h2>
+        <p>{{WHAT_DIFFERED_FROM_THE_BRIEFS_AND_WHY_OR_NOTHING_MATERIAL_WITH_THE_REASON}}</p>
+
+        <h2>What happens next</h2>
+        <div class="rows">
+          <div><b>Who runs it</b><span>{{OWNER_AT_THE_CUSTOMER_AND_WHO_THEY_CALL}}</span></div>
+          <div><b>What it costs to run</b><span>{{RUNNING_COST_PER_MONTH_AND_WHO_PAYS}}</span></div>
+          <div><b>Next decision</b><span>{{THE_DECISION_WHO_MAKES_IT_AND_BY_WHEN}}</span></div>
+        </div>
+
+        <h2>Change log</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Change</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">{{VERSION}}</th><td>{{VERSION_DATE}}</td><td>{{FIRST_CHANGE_FIRST_DRAFT_AND_ITS_SOURCES}}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+  </main>
+</div>

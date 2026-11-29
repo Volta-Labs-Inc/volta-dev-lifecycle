@@ -3,7 +3,7 @@
 
 Reads each skill's name, version and description from its SKILL.md, then writes:
   dist/<skill>-<version>.zip             one per skill, the skill folder at the top level
-  dist/volta-dev-lifecycle-<version>.zip all eight skill folders side by side
+  dist/volta-dev-lifecycle-<version>.zip all nine skill folders side by side
   docs/index.html                        the guide, linking to the GitHub release downloads
 
 Standard library only. Zips are reproducible: same files in, same bytes out.
@@ -36,6 +36,7 @@ LIFECYCLE = [
     ("orchestrate", "5 · Build", "Runs one or more builder agents on an approved issue, re-checks their proof independently, and is your single point of contact until the work is verified.", ["scope", "document", "start-work"]),
     ("start-work", "5 · Build", "What each builder agent runs: builds against the two contracts, test-first, and reports proof for every requirement. You rarely call it yourself.", ["scope", "document"]),
     ("ship-it", "6 · Ship", "Runs the security checks, commits, opens and merges the pull request, cleans up the branch, then confirms the change works in production.", ["document"]),
+    ("outcome-brief", "7 · Outcome", "Writes the Outcome Brief a customer confirms once the work has been in use: whether the problem was solved against the target in the Problem Brief, what that did for the business, how much the solution is used and what happens next. Every number is labelled as a reading, an estimate or a verbal report. Volta-run. First version: it has not yet been through a full engagement.", []),
     ("grill-me", "Optional", "Interviews you one question at a time about a plan you already have, recommends an answer for each open decision and pushes back on weak ones. Try it before /scope to test whether the solution brief's approach holds up, before /document to challenge a risky technical approach, or any time a decision feels shaky. It works in the Claude app too, with no install.", []),
 ]
 
@@ -182,7 +183,7 @@ def guide(metas: dict) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Volta AI Development Lifecycle | Guide</title>
-  <meta name="description" content="Eight agent skills that take customer work from an agreed problem to a verified change in production, with downloads.">
+  <meta name="description" content="Nine agent skills that take customer work from an agreed problem to a verified change in production and a measured result, with downloads.">
   <link rel="canonical" href="{GUIDE_URL}">
   <style>{STYLE}  </style>
 </head>
@@ -195,10 +196,10 @@ def guide(metas: dict) -> str:
     <main>
       <article aria-labelledby="doc-title">
         <h1 id="doc-title">Volta AI Development Lifecycle</h1>
-        <p class="subhead">Eight agent skills that take a piece of customer work from an agreed problem to a verified change in production. Version {e(RELEASE_VERSION)}.</p>
+        <p class="subhead">Nine agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result. Version {e(RELEASE_VERSION)}.</p>
         <div class="copy">
-          <p>Each skill hands its result to the next, so use them in order: problem brief, solution brief, scope, document, orchestrate (which runs start-work for you), then ship it. Grill me is optional: bring it in whenever you want a plan stress-tested.</p>
-          <p>{link(f"{RELEASE_URL}/{set_zip}", "Download all eight")} or browse the source on {link(REPO_URL, "GitHub")}.</p>
+          <p>Each skill hands its result to the next, so use them in order: problem brief, solution brief, scope, document, orchestrate (which runs start-work for you), then ship it. Once the work has been in use, the outcome brief reports what it did. Grill me is optional: bring it in whenever you want a plan stress-tested.</p>
+          <p>{link(f"{RELEASE_URL}/{set_zip}", "Download all nine")} or browse the source on {link(REPO_URL, "GitHub")}.</p>
 
           <h2>The skills</h2>
           <div class="table-wrap">
@@ -225,7 +226,7 @@ def guide(metas: dict) -> str:
           <div class="notice"><strong>Good to know</strong><p><code>/ship-it</code> merges the pull request itself once its checks pass. If the repository has no required reviews and you don't administer it, it tells you and asks before merging. Agree with the customer how changes get reviewed before you use it on their repository.</p></div>
 
           <h2>Install</h2>
-          <p>Download the full set and unzip it into your agent tool's skills folder, keeping the skill folders side by side. Several skills use files that ship with another one, so install all eight.</p>
+          <p>Download the full set and unzip it into your agent tool's skills folder, keeping the skill folders side by side. Several skills use files that ship with another one, so install all nine.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th scope="col">Tool</th><th scope="col">Every project</th><th scope="col">One repository</th></tr></thead>
@@ -250,7 +251,7 @@ def guide(metas: dict) -> str:
           </ul>
 
           <h2>Without Volta's systems</h2>
-          <p>Some steps use Volta's internal tools, such as its operating database, project context maps and task hub. Each of those steps says so and is skipped when the tool isn't there. Problem brief, and the set-up and review parts of solution brief, are run by Volta.</p>
+          <p>Some steps use Volta's internal tools, such as its operating database, project context maps and task hub. Each of those steps says so and is skipped when the tool isn't there. Problem brief, outcome brief, and the set-up and review parts of solution brief, are run by Volta.</p>
 
           <h2>Versions</h2>
           <p>Each skill carries its own version. What changed in each release is in the {link(f"{REPO_URL}/blob/main/CHANGELOG.md", "changelog")}, and new releases appear on the {link(f"{REPO_URL}/releases", "releases page")}.</p>

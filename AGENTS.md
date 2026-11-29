@@ -1,6 +1,6 @@
 # Volta AI Development Lifecycle: instructions for agents
 
-This repository holds eight agent skills, in `skills/`, that take a piece of customer work from an agreed problem to a verified change in production. The README explains what each skill does, and the guide at https://docs.voltaeffect.com/builders/ai-development-lifecycle is built from it.
+This repository holds nine agent skills, in `skills/`, that take a piece of customer work from an agreed problem to a verified change in production. The README explains what each skill does, and the guide at https://docs.voltaeffect.com/builders/ai-development-lifecycle is built from it.
 
 ## This repository is public
 
