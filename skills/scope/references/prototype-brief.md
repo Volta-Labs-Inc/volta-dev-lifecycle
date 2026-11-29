@@ -61,6 +61,21 @@ and enough of the current or adjacent journey to prove the primary job has not b
 - [Question that could still change the contract]
 ```
 
+## Assistant cards in the prototype
+
+When the experience includes a card inside an AI assistant, follow
+[the Assistant cards standard](assistant-cards-standard.md):
+
+- Title every artboard that shows a card `Card · <name>`, and its full view
+  `Card · <name> · full`, so `/scope` can list the design's artboards and find each one.
+- Draw each card at real sizes inside the host's frame: inline at chat width, the full view at
+  320px and at half a desktop chat. A whole website page inside a chat bubble is not a mockup.
+- The approved artifact is a running card on sample data, opened in the toolkit's local test page
+  (ext-apps `basic-host`), not only a static picture. Record the running card's version under
+  Approval.
+- Add one coverage row per card, and record a card the release leaves out as a deferral with its
+  approver and follow-up issue.
+
 Delete unused rows. Do not prototype settled behavior merely to make the artifact look complete.
 Do not hand off to `/document` while a binding experience question or the artifact approval is
 still open.

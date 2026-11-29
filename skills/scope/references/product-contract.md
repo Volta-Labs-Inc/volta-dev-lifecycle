@@ -111,6 +111,42 @@ that briefly in Scope instead and delete this section.]
 [Use `No material decisions beyond the requirements` when true.]
 ```
 
+## Assistant cards (card work only)
+
+Add this section when the increment shows a card inside an AI assistant or an approved design
+draws one. Follow [the Assistant cards standard](assistant-cards-standard.md); `contract.py`
+refuses an incomplete section and names what is missing. One `### Card · <name>` table per
+card, named after its `Card · <name>` artboard. Inline buttons are separated by `;`, at most
+two including Open, each marked `(normal)` or `(click-only)`.
+
+```markdown
+## Assistant cards
+
+Standard: Assistant cards standard v1.0
+
+### Card · [Name]
+
+| Field | What it holds |
+|---|---|
+| Card name and job | [One line: what the person came to do] |
+| Show tool | [tool name and the request that triggers it] |
+| Inline facts | [the 4–5 facts, in order] |
+| Inline buttons | [Main action] (normal); Open (normal) |
+| Full view | [What it holds, or none with the reason] |
+| Website fallback | [The exact page Open goes to] |
+| Text answer | [What the assistant receives, including ids for follow-ups] |
+| After each button | [The one line the assistant is told] |
+| States | [Loading, empty and error wording] |
+| Per assistant | [Claude web/desktop, Claude mobile, ChatGPT, Claude Code, GrokBot: what each shows] |
+| Departures | none |
+
+### Deferred cards
+
+- Card · [Name]: approved by [name], follow-up #[N]
+```
+
+Delete `### Deferred cards` when nothing is deferred.
+
 ## Full additions
 
 For full or grill work, include these sections:

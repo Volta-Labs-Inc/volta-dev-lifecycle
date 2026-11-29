@@ -733,5 +733,267 @@ run_contract "$repo2" check 99 -R founder/repo --no-code
 expect_status 1 $? "a parent link the script cannot read is an error, not a guess at the child's repository"
 contains "the error names the unreadable parent link" "ghe.example.com" "$OUTPUT"
 
+# --- Assistant cards (issue #1) ---------------------------------------------------
+echo "assistant cards"
+SKILLS_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+CARD_PRODUCT="$TMP_ROOT/card-product.md"
+cat >"$CARD_PRODUCT" <<'EOF'
+## Outcome
+
+People see an order at a glance.
+
+## Relies on
+
+- Today's order page.
+
+## Assistant cards
+
+Standard: Assistant cards standard v1.0
+
+### Card · Status
+
+| Field | What it holds |
+|---|---|
+| Card name and job | Check one order |
+| Show tool | show_status, "show me order 42" |
+| Inline facts | Status; who it waits on; last change; total |
+| Inline buttons | Send a new link (normal); Open (normal) |
+| Full view | Full history and documents |
+| Website fallback | /orders/<id> |
+| Text answer | Status, waiting-on, last change, order id |
+| After each button | "In the card, Sam sent Jane a new link." |
+| States | Skeleton; "Nothing is waiting on you."; "This couldn't load. Ask again in a moment." |
+| Per assistant | As the standard's table; Claude Code and GrokBot get text with the website link |
+| Departures | none |
+
+### Deferred cards
+
+- Card · List: approved by Sam, follow-up #12
+
+## Product requirements
+
+- **SR-01** - When asked, the product shows the order card.
+EOF
+
+card_variant() { # name python-replace-old python-replace-new
+	python3 - "$CARD_PRODUCT" "$TMP_ROOT/card-$1.md" "$2" "$3" <<'EOF'
+import sys
+src, dst, old, new = sys.argv[1:5]
+text = open(src).read()
+old = old.replace("\\n", "\n")
+assert old in text, old
+open(dst, "w").write(text.replace(old, new.replace("\\n", "\n")))
+EOF
+	printf '%s\n' "$TMP_ROOT/card-$1.md"
+}
+
+before="$(edit_calls)"
+run_contract "$repo2" create -R test/repo --title "Card ok" --file "$CARD_PRODUCT" --commit abcdef1
+expect_status 0 $? "a complete card section is created"
+card_issue="$(ls -t "$STORE"/*.json | head -1 | xargs basename | sed 's/.json//')"
+
+f="$(card_variant three 'Send a new link (normal); Open (normal)' 'Send a new link (normal); Hide (normal); Open (normal)')"
+run_contract "$repo2" create -R test/repo --title "Three buttons" --file "$f" --commit abcdef1
+expect_status 1 $? "AC-02: three inline buttons are refused"
+contains "the refusal names the card" "Card · Status" "$OUTPUT"
+contains "the refusal names the button count" "3 inline buttons" "$OUTPUT"
+run_contract "$repo2" create -R test/repo --title "Three buttons" --file "$f" --commit abcdef1 --dry-run
+expect_status 1 $? "the refusal also fires on a dry run"
+grep -q '"title": "Three buttons"' "$STORE"/*.json && no "nothing is created on refusal" || ok "nothing is created on refusal"
+
+f="$(card_variant unmarked 'Open (normal)' 'Open')"
+run_contract "$repo2" create -R test/repo --title "x" --file "$f" --commit abcdef1 --dry-run
+expect_status 1 $? "a button not marked normal or click-only is refused"
+contains "the refusal names the unmarked button" "Open" "$OUTPUT"
+
+f="$(card_variant missing '| Website fallback | /orders/<id> |\n' '')"
+run_contract "$repo2" create -R test/repo --title "x" --file "$f" --commit abcdef1 --dry-run
+expect_status 1 $? "a missing view-spec field is refused"
+contains "the refusal names the missing field" "Website fallback" "$OUTPUT"
+
+f="$(card_variant empty '| Full view | Full history and documents |' '| Full view |  |')"
+run_contract "$repo2" create -R test/repo --title "x" --file "$f" --commit abcdef1 --dry-run
+expect_status 1 $? "an empty view-spec field is refused"
+contains "the refusal names the empty field" "Full view" "$OUTPUT"
+
+f="$(card_variant departure '| Departures | none |' '| Departures | Three facts only, because the order total is private |')"
+run_contract "$repo2" create -R test/repo --title "x" --file "$f" --commit abcdef1 --dry-run
+expect_status 1 $? "a departure with no named approver is refused"
+f="$(card_variant departure-ok '| Departures | none |' '| Departures | Three facts only; approved by Sam on 1 Dec |')"
+run_contract "$repo2" create -R test/repo --title "x" --file "$f" --commit abcdef1 --dry-run
+expect_status 0 $? "a departure approved by a named person is accepted"
+
+f="$(card_variant deferral 'approved by Sam, follow-up #12' 'later')"
+run_contract "$repo2" create -R test/repo --title "x" --file "$f" --commit abcdef1 --dry-run
+expect_status 1 $? "a deferred card without an approver and follow-up issue is refused"
+contains "the refusal names the deferred card" "Card · List" "$OUTPUT"
+
+f="$(card_variant nostandard 'Standard: Assistant cards standard v1.0' '')"
+run_contract "$repo2" create -R test/repo --title "x" --file "$f" --commit abcdef1 --dry-run
+expect_status 1 $? "a card section with no standard version is refused"
+contains "the refusal names the standard line" "Standard: Assistant cards standard v" "$OUTPUT"
+
+cat >"$TMP_ROOT/card-emptysection.md" <<'EOF'
+## Outcome
+
+x
+
+## Assistant cards
+
+Standard: Assistant cards standard v1.0
+
+## Product requirements
+
+- **SR-01** - y
+EOF
+run_contract "$repo2" create -R test/repo --title "x" --file "$TMP_ROOT/card-emptysection.md" --commit abcdef1 --dry-run
+expect_status 1 $? "a card section with no card and no deferral is refused"
+
+cat >"$TMP_ROOT/card-prose.md" <<'EOF'
+## Outcome
+
+Assistant cards are out of scope; the website keeps its cards.
+
+```markdown
+## Assistant cards
+```
+
+## Product requirements
+
+- **SR-01** - The website shows order cards.
+EOF
+run_contract "$repo2" create -R test/repo --title "Prose about cards" --file "$TMP_ROOT/card-prose.md" --commit abcdef1
+expect_status 0 $? "AC-04: prose and a fenced example mentioning cards are not a card section"
+
+# An unchanged rewrite of a card section written before the check is not refused.
+seed_issue 120 "Old card issue" "$TMP_ROOT/plain.md"
+python3 - "$STORE/120.json" "$TMP_ROOT/card-three.md" "$CONTRACT" <<'EOF'
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("c", sys.argv[3]); c = importlib.util.module_from_spec(spec); spec.loader.exec_module(c)
+content = c.prepare_content("product", open(sys.argv[2]).read())
+attrs = {"v": "1", "fp": c.fingerprint(content), "at": "abcdef1", "date": "2026-11-01"}
+d = json.load(open(sys.argv[1])); d["body"] = c.render_section("product", content, attrs) + "\n"; json.dump(d, open(sys.argv[1], "w"))
+EOF
+run_contract "$repo2" write 120 -R test/repo --section product --file "$TMP_ROOT/card-three.md" --commit abcdef1
+expect_status 0 $? "an unchanged card section written before the check stays ALREADY_CURRENT"
+run_contract "$repo2" read 120 -R test/repo
+expect_status 0 $? "read never applies the card check"
+
+# Delivery contracts for card work.
+CARD_DELIVERY="$TMP_ROOT/card-delivery.md"
+cat >"$CARD_DELIVERY" <<'EOF'
+## Scope authority
+
+- **Delivery tier:** light
+
+## Scope concordance
+
+- **Deviations from approved scope or experience:** None
+
+## Assistant cards
+
+Compared with: Assistant cards standard v1.0
+
+### Card · Status
+
+| Assistant | Proof |
+|---|---|
+| Claude web/desktop | Live check, screenshot inline and full view |
+| Claude mobile | Live check on iOS |
+| ChatGPT | Live check as a custom connector |
+| Claude Code | Record of what the assistant received |
+| GrokBot | Text answer with the website link |
+
+## Requirement-to-proof matrix
+
+| Scope ID | Required behavior | Surface | Automated proof | Runtime proof | Readback or evidence |
+|---|---|---|---|---|---|
+| SR-01 | card | backend | card-check | live | screenshot |
+EOF
+run_contract "$repo2" write "$card_issue" -R test/repo --section delivery --file "$CARD_DELIVERY" --commit abcdef1
+expect_status 0 $? "a complete card delivery contract is written"
+
+python3 - "$CARD_DELIVERY" "$TMP_ROOT/card-delivery-nogrok.md" <<'EOF'
+import sys; t = open(sys.argv[1]).read(); open(sys.argv[2], "w").write(t.replace("| GrokBot | Text answer with the website link |\n", ""))
+EOF
+before="$(edit_calls)"
+run_contract "$repo2" write "$card_issue" -R test/repo --section delivery --file "$TMP_ROOT/card-delivery-nogrok.md" --commit abcdef1
+expect_status 1 $? "AC-03: a card delivery contract with no GrokBot row is refused"
+contains "the refusal names the card" "Card · Status" "$OUTPUT"
+contains "the refusal names GrokBot" "GrokBot" "$OUTPUT"
+[ "$(edit_calls)" = "$before" ] && ok "nothing is written on a delivery refusal" || no "nothing is written on a delivery refusal"
+run_contract "$repo2" write "$card_issue" -R test/repo --section delivery --file "$TMP_ROOT/card-delivery-nogrok.md" --commit abcdef1 --dry-run
+expect_status 1 $? "the delivery refusal also fires on a dry run"
+
+python3 - "$CARD_DELIVERY" "$TMP_ROOT/card-delivery-emptyrow.md" <<'EOF'
+import sys; t = open(sys.argv[1]).read(); open(sys.argv[2], "w").write(t.replace("| Claude mobile | Live check on iOS |", "| Claude mobile |  |"))
+EOF
+run_contract "$repo2" write "$card_issue" -R test/repo --section delivery --file "$TMP_ROOT/card-delivery-emptyrow.md" --commit abcdef1 --dry-run
+expect_status 1 $? "an empty proof row is refused"
+contains "the refusal names Claude mobile" "Claude mobile" "$OUTPUT"
+
+python3 - "$CARD_DELIVERY" "$TMP_ROOT/card-delivery-nocompare.md" <<'EOF'
+import sys; t = open(sys.argv[1]).read(); open(sys.argv[2], "w").write(t.replace("Compared with: Assistant cards standard v1.0\n", ""))
+EOF
+run_contract "$repo2" write "$card_issue" -R test/repo --section delivery --file "$TMP_ROOT/card-delivery-nocompare.md" --commit abcdef1 --dry-run
+expect_status 1 $? "Deviations: none without a Compared with line is refused for card work"
+contains "the refusal names the Compared with line" "Compared with: Assistant cards standard v" "$OUTPUT"
+
+python3 - "$CARD_DELIVERY" "$TMP_ROOT/card-delivery-nocards.md" <<'EOF'
+import sys, re; t = open(sys.argv[1]).read(); open(sys.argv[2], "w").write(re.sub(r"## Assistant cards.*?(?=## Requirement)", "", t, flags=re.S))
+EOF
+run_contract "$repo2" write "$card_issue" -R test/repo --section delivery --file "$TMP_ROOT/card-delivery-nocards.md" --commit abcdef1 --dry-run
+expect_status 1 $? "a card product with no Assistant cards section in the delivery is refused"
+
+seed_issue 121 "Plain product" "$TMP_ROOT/plain.md"
+run_contract "$repo2" write 121 -R test/repo --section product --file "$PRODUCT_A" --commit abcdef1
+run_contract "$repo2" write 121 -R test/repo --section delivery --file "$TMP_ROOT/card-delivery-nogrok.md" --commit abcdef1
+expect_status 0 $? "AC-03: the same delivery is written as today when the product has no cards"
+
+seed_issue 122 "Child of a card epic" "$TMP_ROOT/plain.md" "$card_issue"
+run_contract "$repo2" write 122 -R test/repo --section delivery --file "$TMP_ROOT/card-delivery-nogrok.md" --commit abcdef1
+expect_status 1 $? "an epic child is checked against its parent's cards"
+run_contract "$repo2" write 122 -R test/repo --section delivery --file "$CARD_DELIVERY" --commit abcdef1
+expect_status 0 $? "a complete epic child is written"
+
+# The templates carry a sample that passes the checks (SR-04, SR-05).
+extract_block() { # file heading out
+	python3 - "$1" "$2" "$3" <<'EOF'
+import re, sys
+text = open(sys.argv[1]).read()
+m = re.search(r"```markdown\n(%s\n.*?)```" % re.escape(sys.argv[2]), text, re.S)
+# Fill the two placeholders a check reads as values: an approver's name and an issue number.
+body = m.group(1).replace("approved by [name]", "approved by Sam").replace("#[N]", "#12") if m else ""
+open(sys.argv[3], "w").write(("## Outcome\n\nx\n\n" + body) if m else "")
+EOF
+}
+extract_block "$SKILLS_DIR/scope/references/product-contract.md" "## Assistant cards" "$TMP_ROOT/tpl-product.md"
+contains "the product template has an Assistant cards sample" "## Assistant cards" "$(cat "$TMP_ROOT/tpl-product.md")"
+run_contract "$repo2" create -R test/repo --title "Template sample" --file "$TMP_ROOT/tpl-product.md" --commit abcdef1
+expect_status 0 $? "the product template's card sample passes the product check"
+tpl_issue="$(ls -t "$STORE"/*.json | head -1 | xargs basename | sed 's/.json//')"
+extract_block "$SKILLS_DIR/document/references/delivery-contract.md" "## Assistant cards" "$TMP_ROOT/tpl-delivery.md"
+contains "the delivery template has an Assistant cards sample" "## Assistant cards" "$(cat "$TMP_ROOT/tpl-delivery.md")"
+run_contract "$repo2" write "$tpl_issue" -R test/repo --section delivery --file "$TMP_ROOT/tpl-delivery.md" --commit abcdef1 --dry-run
+expect_status 0 $? "the delivery template's card sample passes the delivery check"
+
+for pair in \
+	"scope/SKILL.md|Card · " "scope/SKILL.md|· full" "scope/SKILL.md|assistant-cards-standard.md" \
+	"scope/references/prototype-brief.md|Card · " "scope/references/prototype-brief.md|basic-host" \
+	"scope/references/product-contract.md|assistant-cards-standard.md" \
+	"document/SKILL.md|Host rules" "document/SKILL.md|assistant-cards-standard.md" \
+	"document/references/delivery-contract.md|GrokBot" \
+	"start-work/SKILL.md|card-check.mjs" "orchestrate/SKILL.md|card-check.mjs" \
+	"ship-it/SKILL.md|Claude Code's assistant received" "ship-it/SKILL.md|ChatGPT"; do
+	file="${pair%%|*}"; needle="${pair#*|}"
+	contains "$file carries \"$needle\"" "$needle" "$(cat "$SKILLS_DIR/$file" 2>/dev/null)"
+done
+
+STANDARD="$SKILLS_DIR/scope/references/assistant-cards-standard.md"
+contains "the standard copy carries its version" "**Version: 1.0**" "$(cat "$STANDARD" 2>/dev/null)"
+for banned in "claude.ai/" "Matt" "Volta Sign" "Founder OS" "Founder CRM"; do
+	lacks "the public standard copy has no \"$banned\"" "$banned" "$(cat "$STANDARD" 2>/dev/null || echo MISSING-$banned)"
+done
+
 printf '\n%d passed, %d failed\n\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

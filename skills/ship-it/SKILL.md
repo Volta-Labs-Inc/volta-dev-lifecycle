@@ -1,6 +1,6 @@
 ---
 name: ship-it
-version: 1.1.0
+version: 1.2.0
 description: "Use when the user asks to ship completed local code changes: verify branch safety, run build/tests, select the commit file scope automatically, draft the commit message, update changelog when appropriate, push the branch, create a GitHub PR, review the PR and fix the defects the scope already decides, get its checks green, automatically merge conflict-free PRs without bypassing required checks, clean up the merged branch, record live production verification on the GitHub issue, and end with an explicit verdict on whether the session is safe to archive. Do not use for reviewing or editing this skill itself."
 ---
 
@@ -618,6 +618,8 @@ Missing:   <the gate that kept this NOT_VERIFIED, or none>
 Access:    <CLEAN / INCIDENT / NOT_RUN, with the advisor comparison (Supabase projects) and the negative probes re-run; N/A when the security gate was N/A>
 Campsite:  <CAMPSITE_STATUS>
 ```
+
+**Card work.** When the issue's delivery contract has an `## Assistant cards` section, `VERIFIED` additionally requires, for each card: a live check in Claude (web or desktop) and in ChatGPT as a custom connector against this release, and a record of what Claude Code's assistant received from the show tool (its text answer and the card data's `answer` field). Name each under `Exercised`. Without all three, card identifiers go under `not covered` and the result is `NOT_VERIFIED` naming the missing check.
 
 List under `Covers` only identifiers proven on the live system in full; one proven in part or on one device of two goes under `not covered`. Where the orchestrate progress bar is installed, it reads this line and marks each covered identifier verified.
 

@@ -1,6 +1,6 @@
 ---
 name: document
-version: 1.0.0
+version: 1.1.0
 description: "Turn approved product scope or a settled technical change into an implementation-ready GitHub delivery contract. Use whenever the user says /document, asks to file or design a GitHub issue, wants an approved product contract translated for developers, needs light-versus-full delivery sizing, or wants implementation and test criteria. Locks delivery to the approved outcome, milestone, experience artifact, and risk posture; refuses to plan around unresolved product decisions; maps scope requirements to runtime proof; and creates or updates GitHub only after approval. Does not redefine product scope or implement the change."
 ---
 
@@ -242,6 +242,17 @@ and evidence rather than raw file listings.
 
 Read [references/delivery-contract.md](references/delivery-contract.md) and use its template.
 
+When the product contract has a `## Assistant cards` section, read
+[the Assistant cards standard](../scope/references/assistant-cards-standard.md) and copy each
+card's view spec into the plan: add a `## Assistant cards` section with a
+`Compared with: Assistant cards standard v<version>` line (it is what allows `Deviations: None`)
+and, for each `### Card · <name>`, one proof row each for Claude web/desktop, Claude mobile,
+ChatGPT, Claude Code and GrokBot, using the template in
+[references/delivery-contract.md](references/delivery-contract.md). Check the approved design's
+`Card · ` artboards again: a drawn card with no proof row blocks the plan. `contract.py`
+refuses a card delivery contract with a missing or empty assistant row or no `Compared with`
+line, reading the product through the epic parent where there is one.
+
 Carry every applicable `SR-*` and `AC-*` identifier into the requirement-to-proof matrix.
 Do not renumber product identifiers in GitHub.
 
@@ -354,6 +365,7 @@ For **full, epic, or explicit grill mode**, use three lenses:
 1. **Feasibility** - does the approach fit the system and its real constraints?
 2. **Coverage** - does every scope and acceptance identifier map to falsifiable automated and runtime proof?
 3. **Risk and sizing** - are security, data, rollback, operations, dependencies, or issue boundaries missing or excessive? Where data access changes, answer three specifically: who is *not* stopped from reaching the data, which consumer of this database would break, and which proof shows only that the intended role succeeds. Treat a Data-and-access N/A as a claim to disprove from the schema and the intended change, not a fact to accept.
+4. **Host rules** (card work only, at every depth) - does each card meet the Assistant cards standard: a show tool separate from data tools, at most two inline buttons and no inline navigation, a full view or website fallback, a complete text answer with a matching `answer` field, click-only actions limited to the card, and a proof row in each of the five assistants? Compare the plan with the standard, not with the existing code.
 
 All review depths also apply two product-preservation checks: the delivery matches the approved
 experience without inventing UI or capability decisions, and every added protection is the
