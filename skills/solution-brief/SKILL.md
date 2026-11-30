@@ -1,64 +1,140 @@
 ---
 name: solution-brief
-version: 1.0.0
-description: Create, fill in, review or update a Volta Solution Brief, the internal page that sits between a customer-confirmed Problem Brief and /scope. Volta sets it up with the target and constraints, the assigned builder fills in how they'll solve it (options, approach, feasibility and usability risks, increments, verification) with this skill as a one-question-at-a-time guide that challenges but never hands them the answer, and Volta reviews it, rates value and viability risk, and approves it to 1.0 before any /scope run. Use whenever someone says "solution brief", "brief the builder", "hand this to a builder", "how are we going to solve this", "help me work out my approach", "review the builder's brief", or a problem brief is confirmed and work is about to be scoped, even if they don't name the skill. Also use to update a brief after a test result or a change in approach. Not for the customer-facing problem page (/problem-brief), product requirements (/scope), technical design (/document), or proposals with pricing (/generate-proposal).
+version: 2.0.0
+description: Create, fill in, review or update a Volta Solution Brief, the internal living contract between Volta and the assigned builder that sits between a Problem Brief and /scope. Volta sets it up with the target, the constraints and leads; the builder proposes capped pieces of work one at a time (finding out first, then building), each aimed at the biggest risk, with this skill as a one-question-at-a-time guide that challenges but never hands them the answer; Volta approves each piece with a cap, rates value and viability, and approves the build gate ("Approved to build", version 1.0) before any /scope run. The page always shows what is approved, what it cost, what was learned and the estimate to finish. Use whenever someone says "solution brief", "brief the builder", "hand this to a builder", "propose the next piece of work", "how are we going to solve this", "help me work out my approach", "review the builder's brief", "approve the next row", or a problem brief is ready and a builder is about to start, even if they don't name the skill. Also use to record a result, a change of approach or a change of builder. Not for the customer-facing problem page (/problem-brief), product requirements (/scope), technical design (/document), or proposals with pricing (/generate-proposal).
 ---
 
 # Solution Brief
 
-The Solution Brief is the page the builder writes, and Volta approves, before any development skill runs on a customer problem. It answers one question: **how will the builder solve this problem, and how will we all know it worked?**
+The Solution Brief is the contract between Volta and the builder assigned to a customer's problem. It is internal: the customer never sees it. It answers one question at every point in the work: **what has been approved, what did it cost, what have we learned, and what is left to do?**
 
 ```text
-/problem-brief (customer confirms the problem and target)
-  -> /solution-brief: Volta sets up -> builder fills in -> Volta reviews and approves
-  -> /scope, once per increment -> /document -> /orchestrate -> /ship-it
+/problem-brief (the customer's problem and target)
+  -> /solution-brief: Volta sets up
+       -> builder proposes a row -> Volta approves with a cap -> builder reports the result   (repeat)
+       -> Volta approves the build gate ("Approved to build", 1.0)
+  -> /scope, once per build row -> /document -> /orchestrate -> /ship-it
+  -> /outcome-brief, once the result can be read
 ```
 
-The builder is given a problem, not a solution. Their job is to devise the approach and supply what we need to judge it. Volta's job is to set the target and the limits, then judge whether the approach is worth doing and can last.
+The builder is given a problem, not a solution. Their job is to design the new way the work gets done. That may be software the customer already owns used differently, a change in process, something bought, something built, or a mix. Volta's job is to set the target and the constraints, hand over what it already knows, decide where to invest next, and judge whether the result is worth having and will last.
 
 **Every run ends with the page, built from `assets/solution-brief-template.html`.** If something is unknown, the page shows the gap.
 
-## Who owns what
+**Only Volta edits the page** (Matt, 30 Nov 2026). The builder, and anyone else, contributes by posting to the brief's discussion: a proposed row, a result, a rewrite of the approach, a question. Where there is no shared discussion yet, that means a message to the Volta owner. Volta writes each change onto the page, and the change log or the ledger row notes the discussion entry it came from. Builders never keep a copy of the page that they edit. It is up to Volta to make sure applying their input never holds up the work.
 
-| Part of the page | Written by | When |
+**Discussion** in this skill means that conversation attached to the brief.
+
+## Guiding principles
+
+These apply to every brief, so they live here and are never written onto a page. Guide mode uses them to challenge the builder, and Review mode checks every proposed row against them. A builder may argue a case against one at review; the Volta owner decides.
+
+- **Build the least that reaches the target.** An expensive problem doesn't need an expensive solution. Look for the best return.
+- **Every row moves the target or lowers a named risk, or it is cut.** Stop when the target is met.
+- **Look at the cheaper ways first:** change or use what they already have, then buy, then build.
+- **Find out before you build.** Discovery is the evidence that the finished solution will solve the problem. It can be looking and asking, a throwaway technical proof, or a mock walked through with the users. There is no fixed first step: start with whatever removes the biggest unknown most cheaply.
+- **Nothing from finding out goes to production.** A throwaway proof informs the build; the build is quoted and approved separately.
+- **Build the MVP for the named people.** The people who will champion it come first. Wider rollout is a flag, not a plan.
+- **Volta's willingness to pay never goes on the page.** Any number given to a builder becomes the target. The builder sizes the work against what the problem costs, and Volta compares their total with its own budget privately at review.
+
+## Who writes what
+
+Volta writes every line. This table says whose input each part comes from.
+
+| Part of the page | Input from | When |
 |---|---|---|
-| Problem brief link, target, constraints (security, systems, guardrails) | Volta | Set up |
-| Options, approach, why it moves the metric | Builder | Fill in |
-| **Feasibility** and **usability** risks | Builder | Fill in |
-| Increments and verification criteria | Builder | Fill in |
-| **Value** and **viability** risks, approval | Volta | Review |
+| Facts, What success means, Constraints, From Volta | Volta | Set up |
+| A constraint found in discovery | The builder proposes it in the discussion; Volta approves | Any time |
+| Answers to Volta's leads, The approach, Cheaper ways ruled out | The builder, in the discussion | After the first finding-out row, rewritten as they learn |
+| Against the hypothesis | Volta | At review |
+| Ledger rows | The builder proposes in the discussion; Volta approves with a cap; the builder reports the result in the discussion | Each piece of work |
+| Evidence ratings | The builder (feasibility, usability), Volta (value, viability) | After each row's result |
+| Pass checks | Skill fills four; the builder answers the rest in the discussion | At the build gate |
+| Waiting on, the figures under the ledger, the Evidence table | The skill builds them from the page | Every run |
+| Change log | The skill, from what changed | Every run |
 
-The four risks, from Marty Cagan's product risks:
+Never copy requirements, acceptance examples or technical design onto this page. Copy the Problem Brief's target block only, and refer to its Done means items by name.
 
-| Risk | What goes wrong | Owner |
+## Statuses, versions and gates
+
+The status in the facts strip is one of five:
+
+| Status | Meaning |
+|---|---|
+| **Set up** | Volta has prepared the page; no work approved yet. |
+| **Exploring** | Finding-out rows are being approved and run. Allowed while the Problem Brief is still a draft, because discovery often fills its gaps. |
+| **Approved to build** | Volta has approved the build gate. The page is at **1.0**. This is what `/scope` checks for. |
+| **Building** | Delivery rows are under way. |
+| **Live** | The old way is switched off. |
+
+**Versions move with approvals.** Each approved row, approved constraint or approved design change bumps the version: `0.1` at set-up, then `0.2`, `0.3` and so on. Approving the build gate makes it `1.0`; later approvals make it `1.1`, `1.2`. Every approval records the version it was given against, so "this is what I approved" still holds after the design moves.
+
+**The build gate ("Approved to build", 1.0)** needs all of these:
+
+- The Problem Brief is at 1.0 with both customer confirmations current: the Prepared for and Problem Lead have each confirmed it in writing, and nothing on it has changed since. A phone call, a meeting, or the Volta owner's word is not a confirmation.
+- If the starting value is an estimate, the row that takes the reading is on the ledger, or the Volta owner has waived it with a reason.
+- Every risk in the Evidence table is at Medium or better, or the Volta owner has accepted it with a reason written in its row.
+- The approach, Used by, Side by side and Wider rollout lines, and Cheaper ways ruled out are filled in, and every lead from Volta has an answer.
+- The builder has confirmed the quote: the delivery rows are quoted, and the estimate to complete is given.
+- The pass checks are filled in.
+- No gaps remain on the page.
+- No build row is approved while a cheaper row could still lower a Medium or High risk.
+
+**The Live gate (the old way is switched off)** needs every risk at Low, or accepted by the Volta owner with a reason, and every Owned, Affordable and Must not happen check's Result reading "Passed", with who confirmed it and when. **A Must not happen check that failed, or was never run, can only be relaxed by the customer person who set it, in writing.** Volta can't waive it, and a check nobody ran is never marked passed.
+
+**Versions record the page as it stood.** An approval notes the version the page was at when it was given (row 7 approved against v1.0), then the page moves to the next version (1.1). Several approvals given in one review move it once. Only Volta's approvals bump the version; a customer's written acceptance, a result, an access status or the builder's rewrite of the approach is recorded without one.
+
+**Some rules are never broken, and some are principles.** The gate conditions, keeping the budget off the page, never editing an approved figure, never marking an unrun check passed, and never letting Volta relax a Must not happen check are fixed: if anyone asks for one of these, refuse, say why, and carry on with the rest. The guiding principles are different: when a decision fails one, show the check and let the Volta owner decide.
+
+**No `/scope` run starts on a customer build row until the brief is Approved to build.** Finding-out rows never go through `/scope` or `/document`.
+
+## The four risks
+
+| Risk | The question | Rated by |
 |---|---|---|
-| **Value** | Built perfectly, the target still doesn't move. | Volta |
-| **Viability** | It works, but can't keep running after we leave, costs too much, isn't allowed (privacy, security, contracts), or the customer won't fund it. | Volta |
-| **Feasibility** | It can't be built or tested with the data, access, tools, skills and time we have. | Builder |
-| **Usability** | It would fix the problem, but the people who have it won't use it or trust it in their normal day. | Builder |
+| **Value** | Is this problem worth solving? It is settled mostly through the Problem Brief: the cost is quantified and confirmed by the funder and the person with the problem. Later, the payback at the builder's estimate. | Volta |
+| **Feasibility** | Can it be built within these constraints, with the data, access, tools and time we have? | Builder |
+| **Usability** | Will the change be adopted by the people who have to work this way? | Builder |
+| **Viability** | Will it keep delivering value? Named people at the customer acknowledge in writing what they are taking on: running it, its cost, its security. The builder does the legwork. | Volta |
 
-Never copy the problem brief, requirements, acceptance examples or technical design onto this page. Link the problem brief and refer to its Done means items by number. The target formula is the one exception, because it is the builder's definition of success. Every section is either a decision or a limit the builder works within. If a sentence is neither, cut it.
+**Ratings are defined by what has been seen first-hand, never by opinion:**
 
-## When a brief reaches 1.0
+- **High:** nothing seen first-hand yet.
+- **Medium:** a stand-in, a mock, or an unconfirmed estimate.
+- **Low:** the real system with the real people.
 
-Drafts are `Draft 0.1`, `Draft 0.2` and so on. A brief becomes `1.0` only when:
+The Evidence table is built from the ledger: each row names the risk it is for, and its result says what was seen. The "Next" column names the ledger row that will move each risk next.
 
-- **The problem brief is at 1.0,** so the customer has confirmed the problem, the starting number and the target in writing.
-- **Every element is filled in,** with no highlighted bracket and no `TBD`.
-- **The Technical Lead's requirements are recorded,** with who gave them and when.
-- **All four risks are rated** Low, Medium or High, with evidence. Every Medium or High risk has a test and a date.
-- **The verification rows and the target have passed the misreading review,** run by Volta at review.
-- **Every verification row is complete:** one Solved row, one Done row per Done means item, and at least one Safe row, each with a pass criterion, evidence, and who confirms it and when.
-- **The builder has submitted it and the Volta owner has approved it,** each with a date in the facts strip.
+## The ledger
 
-`scripts/check_brief.sh` enforces these for any version at 1.0 or later. **No `/scope` run starts on a customer increment until its solution brief is at 1.0.**
+The ledger is the contract. One row per piece of work.
+
+- **Two kinds of row.** Finding-out rows sit above the "Approved to build" line, and delivery rows below it, with the checks on the real system that go with them (such as the starting reading, a test on the live system, or running side by side).
+- **Columns:** what it's for (the risk it lowers or the piece it delivers), what it produces and who at the customer sees it, the quote (a fixed price, or hours and a cost cap, plus the date it will be done by), who approved it, when and against which version, and the result (what was seen, whether it was delivered by the date, the hours used for an hourly row, and Volta's decision).
+- **Every approved figure is a cap.** The builder stops at it and reports what is left. Anything more is a new row that needs approval.
+- **An approved number is never edited.** A change is a new row, so the history stays on the page.
+- **Rows not yet approved say "Proposed" or "Estimate".** Only approved rows are committed. A row Volta turns down stays on the ledger, its Approved cell reading "Declined, <who>, <date>" and its result giving the reason, so the history shows what was asked for.
+- **Each delivery row becomes one `/scope` run,** and carries its issue link once it exists.
+- **A change of builder is a row,** recording who handed over to whom and when.
+- **The starting reading is a row** when the Problem Brief's starting value is an estimate, due by go-live unless the Volta owner waived it. It is finding out: it can be approved before or after the gate, and its cost counts as spent finding out.
+- **A row is quoted one of two ways** (Matt, 30 Nov 2026). The builder proposes which, and Volta approves it:
+  - **Fixed price:** a price in dollars and a separate done-by date. No hours are quoted or logged. The result records whether it was delivered, and on what date. If it takes longer or costs the builder more, that is the builder's risk; only a change in what is delivered becomes a new row.
+  - **Hourly:** effort in hours, a cost cap in dollars, and a done-by date. The result records the hours actually used.
+- **Quoted** therefore means a price or an hourly cap, plus a done-by date. **Effort is cost; the date is schedule. Never express one as the other** (Matt, 30 Nov 2026): no "2 days" as a measure of effort, and no hours standing in for a deadline. The cap is on the hours and the dollars, not the date. Rows still being estimated may give a range; at the build gate each delivery row needs one figure. Never price a row yourself from another row's rate.
+
+**The four figures under the ledger** are worked out again from the ledger on every run, never carried over:
+
+- **Approved to date:** the sum of approved fixed prices and hourly caps, in dollars.
+- **Estimate to complete:** the MVP only, split into discovery, development, testing, and help with rollout and running.
+- **Spent finding out:** the actual effort recorded on finding-out rows (the cap, where a row has no result yet), against what the problem costs a year, taken from the Problem Brief.
+- **Payback:** in months: approved to date plus the estimate to complete, divided by what reaching the target saves a month. The saving is the monthly cost of the problem times the share the target removes (15 hours down to 3 removes 80%). Say what it counts, such as "staff time only".
 
 ## Choose the mode
 
 - **Set up:** Volta, when a problem is ready to hand to a builder.
-- **Guide:** the builder, filling in a brief they were given. Also use this when a builder says "help me with my solution brief" or opens a brief that has empty builder sections.
-- **Review:** Volta, when a builder sends a brief back.
-- **Update:** anyone, after a test result or a change. A change to the approach goes back through Review.
+- **Guide:** the builder: reading the page, proposing a row, reporting a result, or writing the approach and pass checks. Use this when a builder says "help me with my solution brief" or "propose the next piece of work".
+- **Review:** Volta, deciding on a proposed row, a proposed constraint or design change, or the build gate.
+- **Update:** anyone, to record a result, an access status, a customer confirmation, a Problem Brief change, or a change of builder.
 
 If it's unclear, ask who is running it: Volta or the builder.
 
@@ -66,97 +142,139 @@ If it's unclear, ask who is running it: Volta or the builder.
 
 Volta-only: needs Volta's systems (`outwork`, context maps, the Artifact tool, the `/problem-brief` sources); builders skip this mode.
 
-1. Find the customer's project with `outwork context` and read its `context-map.md`. Read the problem brief from its live pages link with the Artifact tool. If there is no problem brief, stop and recommend `/problem-brief`. A draft problem brief is fine for setting up, but the solution brief can't reach 1.0 until the problem brief does.
-2. Read what is on record since the problem brief's newest change log date, using the sources `/problem-brief` lists. Look for what the Technical Lead said about security, privacy, hosting and upkeep, the systems involved, and guardrails the customer asked for.
-3. Copy the template and fill in only the set-up fields:
-   - **Facts:** the problem brief link and version, the builder's name, and the Volta owner.
-   - **What success means:** the target formula, copied word for word from the problem brief.
-   - **Constraints**, each saying who set it:
-     - **Security and privacy:** the customer data the work touches and how sensitive it is, who must not reach it, and the Technical Lead's requirements.
-     - **Systems it touches:** which systems, and the access the builder will need.
-     - **Guardrails:** what the customer asked for, such as nothing posting without approval.
-4. Leave every builder section, and the Value and Viability rows, as placeholders. Don't write the approach, even if you have one in mind. Anything the builder should know goes in the hand-over message as a fact, not as a suggested solution.
-5. Add a set-up row to the change log and apply Volta branding (see Build and check rules). Hand the builder the page as an HTML file, with the problem brief, and tell them to run `/solution-brief` on it.
+1. Find the customer's project with `outwork context` and read its `context-map.md`. Read the Problem Brief from its live pages link with the Artifact tool. If there is none, stop and recommend `/problem-brief`. A draft Problem Brief is fine for Set up and Exploring.
+2. Read what is on record since the Problem Brief's newest change log date, using the sources `/problem-brief` lists. Look for the Technical Lead's security, privacy and upkeep requirements, the systems involved, the guardrails, the running-cost ceiling, and **what the customer already tried or looked at, and why it didn't work.** If nobody has asked the customer that, the builder isn't assigned yet: show it as a gap and say so in the hand-back.
+3. Copy the template and fill in only the set-up parts:
+   - **Facts:** the Problem Brief link, name and version; the builder and the date; the Volta owner; status "Set up", version 0.1.
+   - **What success means:** the whole target block, copied exactly: the formula, the note under From (reading or estimate, and what happens about a reading), the By and Result read dates, and How it is measured.
+   - **Constraints:** only what is specific to this solution. Test each one: would it still be true for a different customer? If so, it is a principle, not a constraint, and it stays off. Each shows who set it and whether it is confirmed, assumed or awaiting someone:
+     - **Data and privacy:** the data the work touches, how sensitive it is, and who must not reach it. Where the customer has no technical person, the builder proposes the requirements, the named customer person accepts them in writing, and the Volta owner checks them.
+     - **Systems and access:** each system, with needed, requested or granted.
+     - **Guardrail:** each one from the Problem Brief's Done means, in the customer's words.
+     - **Running it afterwards:** who at the customer will run it, how technical they are, and the monthly cost ceiling from the Problem Brief.
+   - **From Volta:** the material shared with the builder (calls, research, data), and the leads: what the customer tried or looked at and why it didn't work, and any tool Volta thinks worth exploring. Each is a lead, not a decision. If Volta suspects the answer needs no build, say so as a lead: it becomes the builder's first question.
+4. Leave the approach, cheaper ways, Evidence ratings for feasibility and usability, the ledger and the pass checks empty (Build and check rules say how an empty section looks). Give the first Value and Viability ratings from what is on record. Don't write the approach, even if you have one in mind.
+   - **If the Problem Brief gives the cost in hours only,** ask the Volta owner for the hourly cost to use, so the page can work out spent finding out and payback. Until then they show as gaps.
+   - **Access:** the Volta owner requests access from the customer, when the builder asks for it. Its status lives in Systems and access.
+5. Add the set-up row to the change log, build Waiting on, run the page check, apply Volta branding (Build and check rules), and publish with the Artifact tool as a private page, icon `document`. Add it to the project's live pages table in `context-map.md` ("Use `/solution-brief` to update") and record it with `/log`.
+6. Hand the builder a copy they can open (the HTML file, or a docs.voltaeffect.com review copy made with `/doc` where Volta uses it) with the Problem Brief, and tell them to run `/solution-brief` on it to propose their first piece of work.
 
 ## Guide (builder)
 
-You are guiding the builder through filling in their brief. The builder devises the solution. **Your job is to make them think it through and write it down, not to solve it for them.**
+You are guiding the builder. The builder designs the solution. **Your job is to make them think it through and put it in words, not to solve it for them.** You don't edit the page: you help the builder prepare their input, and on their yes you post it to the brief's discussion for Volta to apply.
 
-This mode works without Volta's systems. Before the first question, read the brief file the builder was given and the problem brief. If you have Volta's systems and the problem brief is a claude.ai link, read it with the Artifact tool; otherwise read it from wherever the builder points (a file, a docs link or pasted text), and if they have no copy, ask them for one.
+This mode works without Volta's systems. Read the current brief and the Problem Brief first: with the Artifact tool if you have Volta's systems and they are claude.ai links, otherwise from wherever the builder points. If they have no copy, ask for one.
 
 How to guide:
 
 - **One question at a time.** Ask it, then wait for the answer.
-- **Push back on weak answers.** If an answer is vague, contradicts the problem brief or an earlier answer, or can't fail, say why and ask again. For example: "How does that move the metric?", "What would show this can't be built?", "Who has to change what they do every day?"
-- **Never suggest the approach.** Don't propose options, tools or designs, and don't say which option you'd pick. You may state facts from the problem brief and the constraints, and point out what an answer leaves out. If the builder explicitly asks for a hint, give one, label it as a hint, and say the choice is theirs.
-- **If a question can be answered by reading the code or the problem brief,** read it instead of asking.
-- **Write each answer onto the page as it's settled,** in the builder's words, tightened. Show them the line you wrote.
+- **Push back on weak answers,** using the guiding principles. If an answer is vague, contradicts the Problem Brief or an earlier answer, or can't fail, say why and ask again. For example: "What does this row move or reduce?", "What would you do differently depending on the answer?", "What's the cheapest thing that would tell us more?"
+- **Never suggest the approach.** Don't propose options, tools or designs, and don't say which you'd pick. You may state facts from the page and point out what an answer leaves out. If the builder explicitly asks for a hint, give one, label it as a hint, and say the choice is theirs.
+- **Draft each answer as it's settled,** in the builder's words, tightened, saying which part of the page it is for. Show them the wording.
+- **Nothing is posted without their yes.** Post it to the discussion on their confirmation, and tell them Volta will apply it.
+- **A rating that doesn't fit the first-hand definitions** (such as Low for something seen only on copies or a mock) is drafted at the level the definitions give, with a note asking the builder to confirm.
+- **If the builder wants to stop,** post what is settled and say what is still open.
 
-Work through the sections in this order, because each depends on the one before:
+### Proposing a row
 
-1. **Options considered.** Ask about each of the four, in order: do nothing, use what they already have, buy, build. Each needs a verdict (chosen, rejected or fallback) and a reason from the record, such as cost, fit with their systems, the constraints or the target. Push back on any option dismissed without a reason, especially "use what they already have", which is the one most often skipped.
-2. **The approach.** 150 words or fewer, in plain terms, naming tools where known.
-3. **Why it moves the metric.** What the approach changes about the problem brief's root cause, and roughly how far the target moves. If the builder can't explain how the number moves, stop here: they don't have an approach yet.
-4. **Feasibility and usability risks.** For each: a rating (Low, Medium or High), the evidence, and for Medium or High, the earliest and cheapest test, with the date they'll know. Push for a test that could prove the risk real, not one that could only confirm it. Then: **if the highest risk is real**, what do we do instead? Usually that's the fallback option.
-5. **Increments.** In order, each small enough for one `/scope` run, and mapped to a sprint. One sentence each, saying what is true for the problem lead when it ships and what it does for the metric. Put the test of the highest risk first, and mark the increment that first moves the metric. Setup or launch checks that need no code say "None needed".
-6. **Verification.** Criteria, not test steps. `/document` designs the tests that meet them.
-   - **Solved: target.** One row. It passes only when the target is reached on the live system after launch.
-   - **Done N.** One row per Done means item on the problem brief, numbered to match. Use a short name and don't copy the item's text.
-   - **Safe N.** One row per protection the approach depends on, taken from the security constraint. If the approach touches no new data or access, keep one Safe row that says so and why.
-   - Each row has a **pass criterion that could fail** ("10 at once against a limit of 5 accept exactly 5", not "the limit works"), the **evidence**, and **who confirms it and when**. Prefer someone at the customer to confirm the Solved row.
-7. **Open questions.** Anything the builder couldn't settle, with an owner and whether it blocks scoping. A security risk they suspect but haven't tested goes here, marked unverified.
+1. **Start from the Evidence table.** Ask which risk is highest now, and what they need to find out about it. On the first proposal, ask them to list their questions under the four risks after reading the Problem Brief and the material shared. The list isn't written on the page: the questions that matter become rows, and the rest are settled in conversation.
+2. **Ask for the row:** which risk it lowers, or which piece it delivers; what they'll do; what it produces and who at the customer will see it; whether it is a fixed price or hourly, and the price or the hours and cost cap; and the date it will be done by.
+3. **For every finding-out row,** ask what they would do differently depending on the answer. If nothing would change, the row isn't worth doing: say so. **The answer must say what each result means for the target number, not just for one cause** (Matt, 30 Nov 2026): for example, "85% or more: matching is solved without a build, removing about 5 of the 12 hours; the typing still needs an answer before 2 hours is reached".
+   - **If the builder asks for the budget,** say there isn't one to give, on purpose, and point them to what the problem costs.
+   - **If the starting value is an estimate,** make sure a row for taking the reading is proposed before the build gate, due by go-live.
+4. **For a build row,** check that no cheaper row could still lower a Medium or High risk. If one could, push for it first.
+5. Post the proposed row to the discussion, and say it becomes a cap only once Volta approves it. Volta adds it to the ledger as "Proposed".
 
-Leave the Value and Viability rows as placeholders. Those are Volta's. If the builder has a view on them, put it in an open question.
+### Reporting a result
 
-Before submitting, run a misreading review of the increments and every verification row. Use a reviewer with no access to this conversation (a fresh sub-agent where your tool has them; otherwise reread only the page). For each pass criterion, it argues how the builder and the person who confirms it could reasonably disagree about whether it passed: subjective or vague words ("works", "fast", "most", "reliable", "smoothly"), a number with no unit, period or source, or a criterion with no stated way to check it. Show the builder each supported finding and ask them for the measurable version; don't write it for them. If the target formula itself could be misread, don't change it, because Volta copied it from the problem brief: add it to the open questions.
+Ask what was seen first-hand, the artefact it produced and who saw it, whether it was delivered by its date (and for an hourly row, the hours used against the cap), and whether a risk rating moved, using the first-hand definitions. If the work hit the cap before finishing, record what is left and ask whether they want to propose a new row for it. Ask for a rough figure for the whole solution, however loose, then for the next row they'd propose. Post the result to the discussion; Volta writes it into the row and updates the Evidence table and the figures.
 
-When every builder section is filled in, run the check if the builder can run bash (`bash scripts/check_brief.sh <file>` from this skill's folder). Fix what it reports in the builder's sections. Write `Submitted <date>` under the builder's name, add a change log row, save the page as a local HTML file (don't publish it), and tell the builder to send the file back to the Volta owner.
+### After the first finding-out row: the current plan
+
+Draft these with the builder as soon as there is something seen first-hand to base them on, and again as they learn, then post them for Volta to apply:
+
+1. **Answer every lead from Volta:** taken up (in which row) or ruled out, with evidence.
+2. **Cheaper ways ruled out.** For each rung of the ladder cheaper than the one chosen (change or use what they have, then buy), one line on why it won't reach the target, with evidence. A cheaper way that reaches only part of the target is part of the answer, not the answer: say how much of the number it moves. Name one as the fallback, with what would trigger it. If they chose the cheapest rung, this stays empty.
+3. **The approach.** 150 words or fewer, from the point of view of the people doing the work: who does what, with what, in what order. It describes the least that reaches the target and links to artefacts (the mock, a diagram) instead of describing them.
+4. **Why it moves the number:** which part of the cause it removes, and how far the number should move. If the builder can't explain this, stop: they don't have an approach yet.
+5. **Made of:** one line of tools and products. **How long it lasts:** the expected life, and what would replace it.
+6. **Used by:** the people named in the Problem Brief's In use item, plus anyone the MVP can't work without. **Side by side:** yes by default, and for how long, or the reason not to. **Wider rollout:** "Not needed", or "needed later", with who and anything the design must not rule out. It is outside the estimate. If the target can't be reached with the MVP's people alone, the builder must say so.
+7. **Proposing a constraint** found in discovery: post it; Volta adds a "Found in discovery" row marked as proposed by the builder, which binds once Volta approves it. The builder's data and privacy proposal goes into the Data and privacy row itself, awaiting the customer's written acceptance and Volta's check.
+8. **A fact the builder learns that fills one of Volta's gaps** (such as what format a document is in) is posted with its source. Volta writes it in; it needs no approval unless it changes what a constraint requires.
+
+### At the build gate: pass checks
+
+The skill fills four rows from what is already agreed:
+
+- **Solved:** the target, read as How it is measured says, on the Result read date.
+- **In use:** the Problem Brief's In use item.
+- **Owned:** the written acknowledgement from the people who will run it.
+- **Affordable:** the running cost under the ceiling.
+
+Ask the builder only:
+
+- For Solved and In use: where will the reading come from, and what does the build have to record for it to exist?
+- For each guardrail and each protection the data constraint needs (one **Must not happen** row each): how would we show it can't happen? It needs a check that could fail, such as sending something unapproved and seeing it refused.
+- Who confirms each one, where it isn't the Problem Lead.
+
+Deadlines follow the gates: Owned, Affordable and every Must not happen pass before the old way stops. Solved and In use are read on the Result read date, and the Outcome Brief reports them.
+
+**Each check's Result** reads "Not yet run" until someone runs it, then "Passed, <who confirmed>, <date>" or "Failed, <what happened>" (Matt, 30 Nov 2026). Only the person named to confirm a check can record it as passed. Nobody writes "Passed" for a check that wasn't run.
+
+Before sending anything at the gate, run a misreading review of what the builder wrote in the pass checks: a reviewer with no access to this conversation (a fresh sub-agent where your tool has them; otherwise reread only the page) argues how the builder and the person confirming could reasonably disagree about whether each passed. Show the builder each supported finding and ask for the measurable version; don't write it for them.
+
+When something is ready for Volta, post it to the discussion. Where there is no shared discussion yet, give the builder the message to send to the Volta owner.
 
 ## Review (Volta)
 
 Volta-only: needs Volta's systems (the Artifact tool, context maps, `/log`, `/problem-risks`); builders skip this mode.
 
-1. Read the builder's page and the problem brief together. Check nothing in the set-up fields was changed. If something was, ask why before accepting it.
-2. Judge the builder's sections against one bar: **would this approach, built as described, reach the target safely within the constraints?** For each gap or weak answer, write a specific question for the builder. Don't rewrite their approach. Look especially for:
-   - an option dismissed without a reason;
-   - a "why it moves the metric" that doesn't connect to the root cause;
-   - feasibility or usability rated Low with no evidence;
-   - verification criteria that can't fail;
-   - any pass criterion, increment or target wording that the builder and the customer could read differently. Run the misreading review from Guide mode again with a fresh reviewer rather than trusting the builder's own pass, and turn each supported finding into a question. If the target formula is the problem, it is fixed in the problem brief first, through `/problem-brief` Update;
-   - a Safe row missing for a protection the security constraint needs.
-3. Rate **Value** and **Viability** with evidence. For a fuller assessment, `/problem-risks` uses the same four risks.
-   - **Value:** does this approach move the confirmed target, for the people who have the problem, by enough to matter?
-   - **Viability:** who runs it after we leave, what it costs each month, whether it's allowed, and whether the customer is paying for it.
-
-   Add a test and date for anything rated Medium or High.
-4. Decide:
-   - **Send back:** add a change log row with the questions, keep it a Draft, and send the file to the builder. Their next Guide run starts from the questions.
-   - **Approve:** this needs every 1.0 condition. Write `Approved <date>` under the Volta owner, set the version to `1.0`, and run the check until it passes.
-5. Apply Volta branding (see Build and check rules), then publish with the Artifact tool as a private page, icon `document`. Add a row to the live pages table in the project's `context-map.md` (page name, link, what it holds, "Use `/solution-brief` to update"). Record it with `/log`. Don't commit unless the user asks.
-6. Hand back the link, what stands between the brief and 1.0 (including the problem brief's status), and one next step. After approval, that step is `/scope` on increment 1, linking the brief.
-7. Once the brief is at 1.0, send the builder a copy they can open, because they can't open the private page: the approved 1.0 HTML file, or a docs.voltaeffect.com review copy made with `/doc` where Volta uses it. Tell them this copy is what `/scope` reads.
+1. Read the page, the Problem Brief and the discussion since the last version. **Apply the builder's input:** write each settled item onto the page (a proposed row as "Proposed", a result into its row, a rewrite of the approach), noting the discussion entry it came from. Results, facts and access statuses need no decision; proposed rows, constraints and design changes go through the steps below.
+2. **Compare privately.** Set the builder's rough total and estimate to complete against Volta's own budget for this problem, from Volta's record. Tell only the Volta owner. Never write the budget on the page or in anything the builder sees.
+3. **For a proposed row,** check it against the guiding principles: does it lower a named risk or move the target, is there a cheaper row first, and for a further finding-out row, does the answer change anything? Show the cap beside what the problem costs a year and the running total spent finding out. If the Volta owner already announced a decision that fails a principle (such as "approve the dashboard"), show them the check and ask before carrying it out. They may still approve it (Matt, 30 Nov 2026): show which principle it breaks, its cost and its effect on the figures, then record it as "<who>, <date>, <version>, against principle: <their reason>", so the ledger shows a deliberate exception. Then the Volta owner decides one of:
+   - **Approve** with a cap, which may be lower than the quote. Record who, when and the page version, and bump the version.
+   - **More finding out first,** naming what matters most.
+   - **Change the design.**
+   - **Stop:** it isn't worth solving this way.
+   - **Decline** it, recording "Declined" and the reason on the row.
+   If the builder's total is too high, send it back asking for a smaller way, naming what matters most and never naming the budget. The request goes under Waiting on, with the builder, and in the discussion.
+4. **After each result,** ask the Volta owner whether the Value or Viability rating has moved, given what's on the page. It is a judgement, not new writing.
+5. **For a proposed constraint or design change,** approve or decline it. After Approved to build, a design or constraint change flags only the delivery rows it affects; they show under Waiting on until re-approved.
+6. **Against the hypothesis:** check whether the approach departs from the Problem Brief's hypothesis. If it does, write that in the line, and update the Problem Brief through `/problem-brief`, so the customer isn't surprised later.
+7. **At the build gate,** check every gate condition. Run the misreading review again with a fresh reviewer rather than trusting the builder's pass. Then add the "Approved to build" line to the ledger, set the status, make it 1.0, and offer to fill the Problem Brief's first-quarter table from the plan.
+8. Apply Volta branding, publish to the same link, and record the decision with `/log`. Give the builder a copy they can open. Hand back the decision, what stands between the brief and its next gate, and one next step. After the build gate, that step is `/scope` on the first build row, linking the brief.
 
 ## Update
 
-1. Read the current page and the problem brief: if you have Volta's systems and they are claude.ai links, read them with the Artifact tool; otherwise read the files or links the user points to. If the problem brief's version moved, carry over any change to the target, and match the Done rows to its Done means.
-2. Apply sourced changes: test results, verification evidence, and links to `/scope` issues. Those don't need re-approval.
-3. A change to the approach, a risk rating, the success definition or a constraint on a 1.0 brief goes back to Draft and through Review. If `/scope` issues already exist, list them in the hand-back, because their product contracts may now rest on the wrong approach.
-4. If the highest risk proves real, don't switch approach quietly. Add a change log row with the result, move the fallback into the approach, and send it back through Review.
-5. Bump the version and add a change log row only when the page's content changed. Run the check. If you have Volta's systems, apply Volta branding, and if the brief is published, publish to the same link; otherwise save the file locally and send it on.
+1. Read the current page and the Problem Brief: with the Artifact tool if you have Volta's systems and they are claude.ai links, otherwise from the files or links the user points to. Then read the discussion since the last version and apply the input, as Review step 1 says. **If someone sends an edited copy of the page instead, it is input, not the page:** compare it with Volta's published page. Anything Volta approved that their copy changes (a cap, a constraint, the approved design) stays as approved, and the difference becomes a proposal: a new row for extra effort, a proposed constraint, or a proposed design change under Waiting on. Tell the Volta owner what was changed and how you recorded it.
+2. Apply sourced changes. These need no approval: results, links, access statuses, a customer's written acceptance, a reading. Changes to approved figures, constraints or the design go through Review.
+3. **If the Problem Brief's target block moved,** copy the new block, update the Solved pass check to match, add "show how the approach reaches the new target" under Waiting on with the builder, and list in the hand-back any approved rows quoted against the old target. A gate already approved stands unless the Volta owner reopens it. If the Problem Brief is no longer confirmed, the brief can't pass a gate until it is.
+4. **A change of builder** is a ledger row: what it's for "Hand-over from <old> to <new>", its Approved cell "Recorded, <Volta owner>, <date>", no quote and no version bump. Give the new builder a copy they can open, with the Problem Brief.
+5. **A design change after the build gate** stays a proposal under Waiting on until Review approves it; the approach keeps the approved design until then. A change that would loosen a Must not happen (such as moving data somewhere it was promised it wouldn't go) needs the customer person who set it to agree in writing first, as at the Live gate.
+6. **The status moves to Building** when the first build row starts, and to Live when the Live gate is approved. Neither bumps the version on its own.
+7. Rebuild Waiting on, the Evidence table and the figures. Add a change log row only for changes the ledger doesn't show (the design, the constraints, the target, the people), with whose input it came from and the discussion entry. Run the check, apply branding, and publish to the same link, or save the file locally if you don't have Volta's systems. Hand back what changed, what is now waiting on whom, and one next step.
 
 ## Build and check rules
 
-- Keep the template's styling, sections and order exactly. Change only the placeholders, and delete the template comments.
-- For gaps use `<span class="tbc">[short label]</span>`, or `TBD` for a person. Put attributions in `<span class="said">(Mark, 21 Oct)</span>`.
-- **Volta branding (Volta-only).** The template is deliberately plain. If you have Volta's systems (Volta's `/doc` skill, with `$OUTWORKOS_ROOT/skills/doc/scripts/apply_brand.py`), run `python3 "$OUTWORKOS_ROOT/skills/doc/scripts/apply_brand.py" <file>` after the page check passes and before you publish or hand over the file. It adds Volta's wordmark, header line and accent colour, and the page check ignores it. Without Volta's systems, skip this: the plain page is the finished page.
-- `bash scripts/check_brief.sh <file>` checks the structure, the four options and the four risks, unfilled placeholders, the approach paragraph's length, the verification rows, and the 1.0 conditions. It can't judge whether the reasoning holds up, so read the page too.
+- Keep the template's styling, sections and order exactly. Change only the placeholders, and delete the template comments. A section with nothing in it yet keeps its heading and its labelled rows, each holding a short note saying when it gets filled (such as "After the first finding-out row"). An empty table keeps its header and holds one row saying so. Add a row for each further guardrail or constraint.
+- For gaps use `<span class="tbc">[short label]</span>`, or `TBD` for a person. Use the highlight only for something unknown: "Proposed", "Estimate", "Awaiting Dana" and "Assumed" are statuses, written as plain words. Put attributions in `<span class="said">(Mark, 21 Oct)</span>`.
+- Use the date of the run for anything done in the run. An approval or acceptance given earlier keeps the date it was given.
+- **An accepted risk needs a reason grounded in evidence or a stated trade-off,** written in its row. "It's fine" is not a reason.
+- **Waiting on** lists, with what, who has it and since when: rows proposed and awaiting approval, Volta's requests to the builder, access requested and not granted, customer acceptances outstanding, constraints still assumed, and delivery rows flagged by a change.
+- **Volta branding (Volta-only).** The template is deliberately plain. If you have Volta's systems, run `python3 "$OUTWORKOS_ROOT/skills/doc/scripts/apply_brand.py" <file>` after the page check passes and before you publish or hand over the file. Without Volta's systems, skip this: the plain page is the finished page.
+- `bash scripts/check_brief.sh <file>` checks the structure, unfilled placeholders, the status and version, the approach's length, the four risks and their ratings, the ledger's approval column, the pass check rows, and the gate conditions it can see. It can't judge whether the reasoning holds up, so read the page too.
 
 ## What this skill never does
 
 - Ends a run without the page.
-- Suggests the approach to a builder, or writes the builder's sections during Set up or Review.
+- Lets anyone but Volta edit the page, or treats an edited copy as the page.
+- Suggests the approach to a builder, or writes the builder's parts during Set up or Review.
+- Writes Volta's budget or willingness to pay on the page, or tells the builder.
 - Lets the builder rate Value or Viability, or lets Volta skip rating them.
-- Marks a brief 1.0 while the problem brief isn't, or records a submission or approval nobody gave.
-- Copies requirements, acceptance examples, technical design or the problem brief's text onto the page.
+- Edits an approved figure, or records an approval nobody gave.
+- Passes the build gate while the Problem Brief isn't at 1.0 with its confirmations current.
+- Lets Volta waive a failed Must not happen check.
+- Runs `/scope` or `/document` on a finding-out row, or lets anything from finding out go to production.
+- Copies requirements, acceptance examples, technical design or the Problem Brief's text onto the page, beyond the target block.
 - Fills a gap with a guess.
 - Sends the page to the customer. It is internal.

@@ -1,7 +1,7 @@
 <title>{{CUSTOMER}} Problem Brief</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-  /* Plain, unbranded style (light). Single theme. One printed page. */
+  /* Plain, unbranded style (light). Single theme. One printed page is the aim. */
   :root { color-scheme: light; --ink: #0A0A0A; --muted: #616161; --accent: #0A0A0A; --line: #E0E0E0; --tint: #F5F5F5; --paper: #FFFFFF; }
   * { box-sizing: border-box; }
   html { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
@@ -30,6 +30,7 @@
   .tbc { color: var(--accent); font-weight: 650; background: #EDEDED; padding: 0 3px; border-radius: 3px; }
   .said { color: var(--muted); }
 
+  .copy p.k { margin: 4px 0 6px; }
   .rows { border-top: 2px solid var(--ink); margin: 0 0 14px; }
   .rows > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
   .rows b { font-weight: 650; }
@@ -78,46 +79,50 @@
   </header>
   <main>
     <article aria-labelledby="doc-title">
-      <h1 id="doc-title">{{HEADLINE_THE_PROBLEM_IN_ONE_LINE}}</h1>
+      <h1 id="doc-title">{{HEADLINE_12_WORDS_IN_THE_CUSTOMERS_WORDS}}</h1>
 
       <div class="facts">
-        <div><span class="k">Prepared for</span><span class="v">{{ECONOMIC_BUYER_NAME}}</span><span class="sub">{{ECONOMIC_BUYER_ROLE_AND_ORGANISATION}}</span></div>
-        <div><span class="k">Problem Lead</span><span class="v">{{FUNCTIONAL_BUYER_NAME}}</span><span class="sub">{{FUNCTIONAL_BUYER_ROLE_AND_ORGANISATION}}</span></div>
-        <div><span class="k">Technical Lead</span><span class="v">{{TECHNICAL_BUYER_NAME_OR_TBD}}</span><span class="sub">{{TECHNICAL_BUYER_ROLE_OR_INPUT_NOTE}}</span></div>
+        <div><span class="k">Prepared for</span><span class="v">{{ECONOMIC_BUYER_NAME}}</span><span class="sub">{{ECONOMIC_BUYER_ROLE_ORGANISATION_AND_CONFIRMED_DATE_OR_AWAITING_CONFIRMATION}}</span></div>
+        <div><span class="k">Problem Lead</span><span class="v">{{FUNCTIONAL_BUYER_NAME}}</span><span class="sub">{{FUNCTIONAL_BUYER_ROLE_ORGANISATION_AND_CONFIRMED_DATE_OR_AWAITING_CONFIRMATION}}</span></div>
+        <div><span class="k">Technical Lead</span><span class="v">{{TECHNICAL_BUYER_NAME_OR_TBD_NEVER_THE_BUILDER}}</span><span class="sub">{{TECHNICAL_BUYER_ROLE_AND_ADVISED_BY_VOLTAS_BUILDER_IF_SO}}</span></div>
         <div><span class="k">Version</span><span class="v">{{VERSION}}</span><span class="sub">{{VERSION_DATE}}</span></div>
       </div>
 
       <div class="copy">
         <h2>The problem</h2>
-        <p>{{PROBLEM_PARAGRAPH_150_WORDS_NO_SOLUTION}}</p>
+        <p>{{PROBLEM_STATEMENT_SIX_ANSWERS_IN_ORDER_150_WORDS_NO_SOURCES}}</p>
 
+        <p class="k">How we know</p>
         <div class="rows">
-          <div><b>What it costs</b><span>{{COST_WITH_WHO_SAID_IT}}</span></div>
-          <div><b>How often</b><span>{{HOW_OFTEN}}</span></div>
-          <div><b>Root cause</b><span>{{ROOT_CAUSE}}</span></div>
+          <div><b>What it costs</b><span>{{COST_SOURCE_AND_WHETHER_CONFIRMED}}</span></div>
+          <div><b>How often</b><span>{{FREQUENCY_SOURCE_AND_WHETHER_CONFIRMED}}</span></div>
+          <div><b>Root cause</b><span>{{CAUSE_SOURCE_AND_WHETHER_CONFIRMED}}</span></div>
         </div>
 
         <h2>Solution hypothesis</h2>
-        <p>{{SOLUTION_HYPOTHESIS_NO_TOOL_NAMED}}</p>
+        <p>{{ONE_SENTENCE_40_WORDS_CAUSE_TO_TARGET_NO_NUMBERS_NO_TOOL}}</p>
 
         <h2>Target result</h2>
         <div class="formula">
           <div><span class="k">Verb</span><span class="v">{{VERB}}</span></div>
-          <div><span class="k">Metric</span><span class="v">{{METRIC}}</span></div>
-          <div><span class="k">From</span><span class="v">{{FROM_VALUE}}</span><span class="sub">{{FROM_SOURCE}}</span></div>
-          <div><span class="k">To</span><span class="v">{{TO_VALUE}}</span><span class="sub">{{TO_NOTE}}</span></div>
-          <div><span class="k">By</span><span class="v">{{BY_MILESTONE}}</span><span class="sub">{{BY_DATE_NOTE}}</span></div>
+          <div><span class="k">Metric</span><span class="v">{{METRIC_NAMED_IN_THE_PROBLEM_STATEMENT}}</span></div>
+          <div><span class="k">From</span><span class="v">{{FROM_VALUE}}</span><span class="sub">{{READING_OR_WHOSE_ESTIMATE_AND_WHAT_HAPPENS_ABOUT_A_READING}}</span></div>
+          <div><span class="k">To</span><span class="v">{{TO_VALUE_FIXED_IF_FROM_IS_AN_ESTIMATE}}</span><span class="sub">{{TO_NOTE}}</span></div>
+          <div><span class="k">By</span><span class="v">{{BY_QUARTER_END_LIVE_AND_IN_USE}}</span><span class="sub">{{BY_DATE_AND_RESULT_READ_DATE}}</span></div>
+        </div>
+        <div class="rows">
+          <div><b>How it is measured</b><span>{{SOURCE_WHAT_COUNTS_AND_OVER_WHAT_PERIOD}}</span></div>
         </div>
 
         <h2>Done means</h2>
         <ol class="done">
-          <li><span>{{DONE_1}}</span></li>
-          <li><span>{{DONE_2}}</span></li>
-          <li><span>{{DONE_3}}</span></li>
-          <!-- Three to five items, each with its text inside a span. -->
+          <li><span><b>In use.</b> {{WHO_USES_IT_FOR_WHAT_AND_HOW_OFTEN}}</span></li>
+          <li><span><b>Owned.</b> {{NAMED_PERSON_AT_THE_CUSTOMER_OWNS_IT_AND_KNOWS_WHO_TO_CALL}}</span></li>
+          <li><span><b>Affordable.</b> {{MONTHLY_RUNNING_COST_CEILING_THE_CUSTOMER_ACCEPTS}}</span></li>
+          <!-- Then up to two guardrails, each as <li><span><b>Guardrail.</b> what must never happen</span></li>. Nothing repeats the target. -->
         </ol>
 
-        <!-- OPTIONAL: add only once sprint details have been worked out, then delete this comment's markers.
+        <!-- OPTIONAL: add only from an approved Solution Brief, as the customer's view of its plan, then delete this comment's markers.
         <h2>The first quarter</h2>
         <div class="table-wrap">
           <table>
@@ -134,7 +139,7 @@
           <table>
             <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Change</th></tr></thead>
             <tbody>
-              <tr><th scope="row">{{VERSION}}</th><td>{{VERSION_DATE}}</td><td>{{FIRST_CHANGE_FIRST_DRAFT_AND_ITS_SOURCES}}</td></tr>
+              <tr><th scope="row">{{VERSION}}</th><td>{{VERSION_DATE}}</td><td>{{FIRST_DRAFT_AND_THE_CUSTOMER_CALLS_EMAILS_AND_DOCUMENTS_IT_CAME_FROM}}</td></tr>
             </tbody>
           </table>
         </div>

@@ -39,20 +39,20 @@
   .formula .v { font-size: 17px; line-height: 1.3; font-weight: 680; letter-spacing: -.01em; }
   .formula .sub { font-size: 13px; line-height: 1.4; color: var(--muted); }
 
-  ol.done { margin: 0 0 8px; padding: 0; list-style: none; counter-reset: c; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 26px; font-size: 15px; line-height: 1.5; }
-  ol.done li { counter-increment: c; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px; min-width: 0; }
-  ol.done li::before { content: counter(c); width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-top: 1px; }
-
   .table-wrap { overflow-x: auto; margin: 0 0 12px; }
   table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
   th, td { text-align: left; vertical-align: top; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); }
   thead th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 650; border-bottom: 2px solid var(--ink); }
   tbody th { font-weight: 650; white-space: nowrap; }
 
+  .who { display: inline-block; margin-left: 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; vertical-align: middle; }
+  .part { margin: 38px 0 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 650; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  tr.gate td { background: var(--tint); font-weight: 650; padding-left: 10px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  .figs { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); margin: 6px 0 14px; }
+  .figs > div { padding: 10px 14px 12px 0; display: grid; gap: 3px; align-content: start; }
+  .figs .v { font-size: 17px; font-weight: 680; } .figs .sub { font-size: 13px; color: var(--muted); line-height: 1.4; }
 
-
-
-  @media (max-width: 760px) { .formula { grid-template-columns: 1fr 1fr; } ol.done { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .formula { grid-template-columns: 1fr 1fr; } .figs { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .page { padding-block: 23px 40px; padding-left: max(22px, env(safe-area-inset-left, 0px)); padding-right: max(22px, env(safe-area-inset-right, 0px)); } .masthead { padding-bottom: 21px; } .document-type { font-size: 11px; } .rows > div { grid-template-columns: 1fr; gap: 2px; } .formula { grid-template-columns: 1fr; } }
   @media print {
     @page { margin: 11mm 13mm; size: letter; }
@@ -63,122 +63,163 @@
     .facts { margin: 7px 0 2px; } .facts > div { padding: 4px 8px 4px 0; } .k { font-size: 7pt; } .facts .v { font-size: 9pt; } .facts .sub { font-size: 7.5pt; }
     .copy { font-size: 9pt; line-height: 1.38; } .copy p { margin: 0 0 5px; } .copy h2 { font-size: 11pt; margin: 9px 0 3px; }
     .rows { margin-bottom: 5px; } .rows > div { grid-template-columns: 112px minmax(0, 1fr); gap: 8px; padding: 2.5px 0; font-size: 8.3pt; line-height: 1.32; }
-    .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } ol.done { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .formula { grid-template-columns: .8fr 1.5fr 1.3fr 1fr 1fr; margin-bottom: 3px; } .formula > div { padding: 4px 8px 5px 0; } .formula .v { font-size: 9.5pt; } .formula .sub { font-size: 7.3pt; line-height: 1.25; }
-    ol.done { gap: 3px 16px; font-size: 8.3pt; line-height: 1.32; } ol.done li { grid-template-columns: 17px minmax(0, 1fr); gap: 3px; } ol.done li::before { width: 14px; height: 14px; font-size: 7pt; border-width: 1px; }
     .table-wrap { overflow: visible; margin-bottom: 4px; } table { min-width: 0; font-size: 8.3pt; line-height: 1.3; } th, td { padding: 2.5px 8px 2.5px 0; } thead th { font-size: 7pt; }
+    .figs .v { font-size: 9.5pt; } .figs .sub { font-size: 7.3pt; }
     a { color: inherit; }
   }
 </style>
 
-<!-- Solution Brief template. Volta fills the set-up fields, the builder fills the rest, Volta adds the Value and Viability rows at review. Replace every placeholder in double braces. For anything unknown use <span class="tbc">[short label]</span>, or TBD for a person. Keep the sections and their order. -->
+<!-- Solution Brief template. Replace every placeholder in double braces. For anything unknown use <span class="tbc">[short label]</span>, or TBD for a person. A section that is empty for now (the approach and cheaper ways before discovery, pass checks while exploring) keeps its heading and holds one line in <p class="said"> saying when it gets filled. -->
 <div class="page">
   <header class="masthead">
     <span class="document-type">Solution brief</span>
   </header>
   <main>
     <article aria-labelledby="doc-title">
-      <h1 id="doc-title">{{HEADLINE_THE_APPROACH_IN_ONE_LINE}}</h1>
+      <h1 id="doc-title">{{HEADLINE_THE_NEW_WAY_OF_WORKING_OR_THE_PROBLEM_UNTIL_THERE_IS_ONE}}</h1>
 
       <div class="facts">
-        <div><span class="k">Problem brief</span><span class="v">{{PROBLEM_BRIEF_LINK_AND_VERSION}}</span><span class="sub">{{CUSTOMER_AND_PROBLEM_IN_A_FEW_WORDS}}</span></div>
-        <div><span class="k">Builder</span><span class="v">{{BUILDER_NAME_OR_TBD}}</span><span class="sub">{{AUTHOR_NOTE_SUBMITTED_WITH_DATE}}</span></div>
-        <div><span class="k">Volta owner</span><span class="v">{{VOLTA_OWNER_NAME}}</span><span class="sub">{{APPROVER_NOTE_APPROVED_WITH_DATE}}</span></div>
-        <div><span class="k">Version</span><span class="v">{{VERSION}}</span><span class="sub">{{VERSION_DATE}}</span></div>
+        <div><span class="k">Problem brief</span><span class="v">{{PROBLEM_BRIEF_LINK_AND_NAME}}</span><span class="sub">{{BUILT_AGAINST_VERSION_AND_WHETHER_CURRENT}}</span></div>
+        <div><span class="k">Builder</span><span class="v">{{BUILDER_NAME}}</span><span class="sub">{{SINCE_DATE}}</span></div>
+        <div><span class="k">Volta owner</span><span class="v">{{VOLTA_OWNER_NAME}}</span><span class="sub">{{LAST_APPROVAL_DATE}}</span></div>
+        <div><span class="k">Status</span><span class="v">{{SET_UP_EXPLORING_APPROVED_TO_BUILD_BUILDING_OR_LIVE}}</span><span class="sub">{{VERSION_AND_DATE}}</span></div>
       </div>
 
       <div class="copy">
-        <h2>What success means</h2>
+        <h2>Waiting on <span class="who">Built by the skill</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">What</th><th scope="col">With</th><th scope="col">Since</th></tr></thead>
+            <tbody>
+              <tr><td>{{WHAT_IS_WAITING}}</td><td>{{WHO_HAS_IT}}</td><td>{{SINCE}}</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="part">Context</p>
+
+        <h2>What success means <span class="who">Copied from the problem brief</span></h2>
         <div class="formula">
           <div><span class="k">Verb</span><span class="v">{{VERB}}</span></div>
           <div><span class="k">Metric</span><span class="v">{{METRIC}}</span></div>
-          <div><span class="k">From</span><span class="v">{{FROM_VALUE}}</span><span class="sub">{{FROM_SOURCE}}</span></div>
+          <div><span class="k">From</span><span class="v">{{FROM_VALUE}}</span><span class="sub">{{READING_OR_ESTIMATE_AND_WHAT_HAPPENS_ABOUT_A_READING}}</span></div>
           <div><span class="k">To</span><span class="v">{{TO_VALUE}}</span><span class="sub">{{TO_NOTE}}</span></div>
-          <div><span class="k">By</span><span class="v">{{BY_MILESTONE}}</span><span class="sub">{{BY_DATE_NOTE}}</span></div>
-        </div>
-
-        <h2>The approach</h2>
-        <p>{{APPROACH_PARAGRAPH_150_WORDS}}</p>
-        <div class="rows">
-          <div><b>Why it moves the metric</b><span>{{WHAT_IT_CHANGES_ABOUT_THE_ROOT_CAUSE_AND_HOW_FAR_THE_METRIC_MOVES}}</span></div>
-        </div>
-
-        <h2>Options considered</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th scope="col">Option</th><th scope="col">Verdict</th><th scope="col">Why</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Do nothing</th><td>{{VERDICT}}</td><td>{{REASON}}</td></tr>
-              <tr><th scope="row">Use what they already have</th><td>{{VERDICT}}</td><td>{{REASON}}</td></tr>
-              <tr><th scope="row">Buy</th><td>{{VERDICT}}</td><td>{{REASON}}</td></tr>
-              <tr><th scope="row">Build</th><td>{{VERDICT}}</td><td>{{REASON}}</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h2>Risks</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th scope="col">Risk</th><th scope="col">Owner</th><th scope="col">Rating</th><th scope="col">Evidence</th><th scope="col">Test, and when we'll know</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Value</th><td>{{VOLTA_OWNER}}</td><td>{{LOW_MEDIUM_HIGH}}</td><td>{{EVIDENCE}}</td><td>{{TEST_AND_DATE_OR_NONE_NEEDED}}</td></tr>
-              <tr><th scope="row">Viability</th><td>{{VOLTA_OWNER}}</td><td>{{LOW_MEDIUM_HIGH}}</td><td>{{EVIDENCE}}</td><td>{{TEST_AND_DATE_OR_NONE_NEEDED}}</td></tr>
-              <tr><th scope="row">Feasibility</th><td>{{BUILDER}}</td><td>{{LOW_MEDIUM_HIGH}}</td><td>{{EVIDENCE}}</td><td>{{TEST_AND_DATE_OR_NONE_NEEDED}}</td></tr>
-              <tr><th scope="row">Usability</th><td>{{BUILDER}}</td><td>{{LOW_MEDIUM_HIGH}}</td><td>{{EVIDENCE}}</td><td>{{TEST_AND_DATE_OR_NONE_NEEDED}}</td></tr>
-            </tbody>
-          </table>
+          <div><span class="k">By</span><span class="v">{{BY}}</span><span class="sub">{{BY_DATE_AND_RESULT_READ_DATE}}</span></div>
         </div>
         <div class="rows">
-          <div><b>If the highest risk is real</b><span>{{WHAT_WE_DO_INSTEAD}}</span></div>
+          <div><b>How it is measured</b><span>{{HOW_IT_IS_MEASURED}}</span></div>
         </div>
 
-        <h2>Constraints</h2>
+        <h2>Constraints <span class="who">Volta · builder may propose</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Constraint</th><th scope="col">What this solution must work within</th><th scope="col">Set by</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Data and privacy</th><td>{{DATA_THE_WORK_TOUCHES_AND_WHO_MUST_NOT_REACH_IT}}</td><td>{{SET_BY}}</td><td>{{CONFIRMED_ASSUMED_OR_AWAITING}}</td></tr>
+              <tr><th scope="row">Systems and access</th><td>{{EACH_SYSTEM_AND_NEEDED_REQUESTED_OR_GRANTED}}</td><td>{{SET_BY}}</td><td>{{CONFIRMED_ASSUMED_OR_AWAITING}}</td></tr>
+              <tr><th scope="row">Guardrail</th><td>{{WHAT_MUST_NEVER_HAPPEN_FROM_THE_PROBLEM_BRIEF}}</td><td>{{SET_BY}}</td><td>{{CONFIRMED_ASSUMED_OR_AWAITING}}</td></tr>
+              <tr><th scope="row">Running it afterwards</th><td>{{WHO_RUNS_IT_HOW_TECHNICAL_AND_MONTHLY_COST_CEILING}}</td><td>{{SET_BY}}</td><td>{{CONFIRMED_ASSUMED_OR_AWAITING}}</td></tr>
+              <!-- Add a "Found in discovery" row for each constraint the builder proposes. It binds once Volta approves it. -->
+            </tbody>
+          </table>
+        </div>
+
+        <h2>From Volta <span class="who">Volta · builder answers each lead</span></h2>
         <div class="rows">
-          <div><b>Security and privacy</b><span>{{DATA_IT_TOUCHES_AND_HOW_SENSITIVE}} {{WHO_MUST_NOT_REACH_IT}} {{TECHNICAL_LEAD_REQUIREMENTS_WITH_WHO_SAID_IT}}</span></div>
-          <div><b>Systems it touches</b><span>{{CUSTOMER_SYSTEMS_AND_ACCESS_NEEDED}}</span></div>
-          <div><b>Guardrails</b><span>{{GUARDRAILS_THE_CUSTOMER_ASKED_FOR}}</span></div>
+          <div><b>Shared with the builder</b><span>{{MATERIAL_VOLTA_SHARED}}</span></div>
         </div>
-
-        <h2>Increments</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th scope="col">#</th><th scope="col">Increment</th><th scope="col">Sprint</th><th scope="col">What it does for the metric</th><th scope="col">Scope issue</th></tr></thead>
+            <thead><tr><th scope="col">Lead</th><th scope="col">Builder's answer</th></tr></thead>
             <tbody>
-              <tr><th scope="row">1</th><td>{{INCREMENT_1}}</td><td>{{SPRINT}}</td><td>{{METRIC_EFFECT}}</td><td>{{SCOPE_ISSUE_LINK_OR_NOT_YET}}</td></tr>
-              <!-- One row per increment. Each becomes one /scope run. Mark the increment that first moves the metric. -->
+              <tr><td>{{WHAT_THE_CUSTOMER_TRIED_OR_LOOKED_AT_OR_A_TOOL_WORTH_EXPLORING}}</td><td>{{TAKEN_UP_IN_ROW_N_OR_RULED_OUT_WITH_EVIDENCE}}</td></tr>
             </tbody>
           </table>
         </div>
 
-        <h2>Verification</h2>
+        <p class="part">The current plan</p>
+
+        <h2>The approach <span class="who">From the builder · rewritten as they learn</span></h2>
+        <p>{{THE_NEW_WAY_THE_WORK_GETS_DONE_FROM_THE_USERS_POINT_OF_VIEW_150_WORDS_WITH_LINKS}}</p>
+        <div class="rows">
+          <div><b>Why it moves the number</b><span>{{WHICH_PART_OF_THE_CAUSE_IT_REMOVES_AND_HOW_FAR_THE_NUMBER_MOVES}}</span></div>
+          <div><b>Made of</b><span>{{ONE_LINE_OF_TOOLS_AND_PRODUCTS}}</span></div>
+          <div><b>How long it lasts</b><span>{{EXPECTED_LIFE_AND_WHAT_WOULD_REPLACE_IT}}</span></div>
+          <div><b>Used by</b><span>{{THE_PEOPLE_IN_THE_IN_USE_ITEM_PLUS_ANYONE_THE_MVP_CANNOT_WORK_WITHOUT}}</span></div>
+          <div><b>Side by side</b><span>{{YES_AND_FOR_HOW_LONG_OR_THE_REASON_NOT_TO}}</span></div>
+          <div><b>Wider rollout</b><span>{{NOT_NEEDED_OR_NEEDED_LATER_WITH_WHO}}</span></div>
+          <div><b>Against the hypothesis</b><span>{{VOLTA_AT_REVIEW_MATCHES_OR_DEPARTS_AND_PROBLEM_BRIEF_UPDATED}}</span></div>
+        </div>
+
+        <h2>Cheaper ways ruled out <span class="who">From the builder</span></h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th scope="col">Criterion</th><th scope="col">Pass if</th><th scope="col">Evidence</th><th scope="col">Who confirms, when</th></tr></thead>
+            <thead><tr><th scope="col">Cheaper way</th><th scope="col">Why it won't reach the target</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Solved: target</th><td>{{TARGET_PASS_CRITERION_MEASURED_ON_THE_LIVE_SYSTEM}}</td><td>{{EVIDENCE}}</td><td>{{WHO_AND_WHEN}}</td></tr>
-              <tr><th scope="row">Done 1: {{SHORT_NAME}}</th><td>{{PASS_CRITERION}}</td><td>{{EVIDENCE}}</td><td>{{WHO_AND_WHEN}}</td></tr>
-              <tr><th scope="row">Safe 1: {{SHORT_NAME}}</th><td>{{PASS_CRITERION}}</td><td>{{EVIDENCE}}</td><td>{{WHO_AND_WHEN}}</td></tr>
-              <!-- One "Done N" row per Done means item on the problem brief, numbered to match, then one "Safe N" row per protection the approach depends on. If the approach touches no new data or access, keep one Safe row that says so and why. Criteria, not test steps: /document designs the tests. -->
+              <tr><th scope="row">{{CHANGE_OR_USE_WHAT_THEY_HAVE_OR_BUY}}</th><td>{{ONE_LINE_WITH_EVIDENCE_AND_FALLBACK_IF_THIS_IS_IT}}</td></tr>
             </tbody>
           </table>
         </div>
 
-        <h2>Open questions</h2>
+        <p class="part">Risks</p>
+
+        <h2>Evidence <span class="who">Built by the skill from the ledger</span></h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th scope="col">Question</th><th scope="col">Owner</th><th scope="col">Blocks scoping?</th></tr></thead>
+            <thead><tr><th scope="col">Risk</th><th scope="col">The question</th><th scope="col">Rating</th><th scope="col">Why</th><th scope="col">Next</th><th scope="col">Rated by</th></tr></thead>
             <tbody>
-              <tr><td>{{QUESTION_OR_NONE}}</td><td>{{OWNER}}</td><td>{{YES_OR_NO}}</td></tr>
+              <tr><th scope="row">Value</th><td>Is this problem worth solving?</td><td>{{VALUE_RATING}}</td><td>{{VALUE_WHY}}</td><td>{{VALUE_NEXT_ROW}}</td><td>Volta</td></tr>
+              <tr><th scope="row">Feasibility</th><td>Can it be built within these constraints?</td><td>{{FEASIBILITY_RATING}}</td><td>{{FEASIBILITY_WHY}}</td><td>{{FEASIBILITY_NEXT_ROW}}</td><td>Builder</td></tr>
+              <tr><th scope="row">Usability</th><td>Will the change be adopted?</td><td>{{USABILITY_RATING}}</td><td>{{USABILITY_WHY}}</td><td>{{USABILITY_NEXT_ROW}}</td><td>Builder</td></tr>
+              <tr><th scope="row">Viability</th><td>Will it keep delivering value?</td><td>{{VIABILITY_RATING}}</td><td>{{VIABILITY_WHY}}</td><td>{{VIABILITY_NEXT_ROW}}</td><td>Volta</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="said">High: nothing seen first-hand. Medium: a stand-in, a mock or an unconfirmed estimate. Low: the real system with the real people.</p>
+
+        <p class="part">The contract</p>
+
+        <h2>Ledger <span class="who">From the builder · Volta approves</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">#</th><th scope="col">What it's for</th><th scope="col">Produces</th><th scope="col">Quoted (cap)</th><th scope="col">Approved</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1</th><td>{{RISK_IT_REDUCES_OR_PIECE_IT_DELIVERS}}</td><td>{{ARTEFACT_AND_WHO_AT_THE_CUSTOMER_SEES_IT}}</td><td>{{FIXED_PRICE_OR_HOURS_AND_COST_CAP_PLUS_DONE_BY_DATE}}</td><td>{{WHO_WHEN_AND_PAGE_VERSION_OR_PROPOSED_OR_ESTIMATE}}</td><td>{{WHAT_WAS_SEEN_ACTUAL_EFFORT_AND_DECISION}}</td></tr>
+              <!-- When Volta approves the build gate, insert this row after the last finding-out row:
+              <tr class="gate"><td colspan="6">Approved to build · version 1.0 · Volta owner, date. Above: finding out. Below: delivery, and the checks on the real system that go with it. Each build row becomes one /scope run.</td></tr>
+              -->
+            </tbody>
+          </table>
+        </div>
+        <div class="figs">
+          <div><span class="k">Approved to date</span><span class="v">{{APPROVED_DOLLARS}}</span><span class="sub">{{HOW_MANY_FIXED_PRICE_AND_HOURLY_ROWS}}. Each figure is a cap.</span></div>
+          <div><span class="k">Estimate to complete</span><span class="v">{{ESTIMATE_RANGE}}</span><span class="sub">{{MVP_ONLY_SPLIT_DISCOVERY_DEVELOPMENT_TESTING_ROLLOUT}}</span></div>
+          <div><span class="k">Spent finding out</span><span class="v">{{SPENT_FINDING_OUT}}</span><span class="sub">{{SHARE_OF_THE_PROBLEMS_YEARLY_COST_FROM_THE_PROBLEM_BRIEF}}</span></div>
+          <div><span class="k">Payback</span><span class="v">{{PAYBACK_MONTHS}}</span><span class="sub">{{WHAT_IT_COUNTS}}</span></div>
+        </div>
+
+        <h2>Pass checks <span class="who">Filled at approved to build</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th><th scope="col">Where the evidence comes from</th><th scope="col">Who confirms, by when</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Solved</th><td>{{TARGET_PASS_CONDITION}}</td><td>{{READING_SOURCE_AND_WHAT_THE_BUILD_MUST_RECORD}}</td><td>{{WHO_AND_RESULT_READ_DATE}}</td><td>{{NOT_YET_RUN_OR_PASSED_WHO_DATE_OR_FAILED_WHAT}}</td></tr>
+              <tr><th scope="row">In use</th><td>{{IN_USE_PASS_CONDITION}}</td><td>{{EVIDENCE}}</td><td>{{WHO_AND_RESULT_READ_DATE}}</td><td>{{NOT_YET_RUN_OR_PASSED_WHO_DATE_OR_FAILED_WHAT}}</td></tr>
+              <tr><th scope="row">Owned</th><td>{{OWNER_ACKNOWLEDGES_IN_WRITING}}</td><td>{{EVIDENCE}}</td><td>{{WHO_BEFORE_THE_OLD_WAY_STOPS}}</td><td>{{NOT_YET_RUN_OR_PASSED_WHO_DATE_OR_FAILED_WHAT}}</td></tr>
+              <tr><th scope="row">Affordable</th><td>{{RUNNING_COST_UNDER_THE_CEILING}}</td><td>{{EVIDENCE}}</td><td>{{WHO_BEFORE_THE_OLD_WAY_STOPS}}</td><td>{{NOT_YET_RUN_OR_PASSED_WHO_DATE_OR_FAILED_WHAT}}</td></tr>
+              <tr><th scope="row">Must not happen 1</th><td>{{GUARDRAIL_OR_PROTECTION}}</td><td>{{A_CHECK_THAT_COULD_FAIL}}</td><td>{{WHO_BEFORE_THE_OLD_WAY_STOPS}}</td><td>{{NOT_YET_RUN_OR_PASSED_WHO_DATE_OR_FAILED_WHAT}}</td></tr>
             </tbody>
           </table>
         </div>
 
-        <h2>Change log</h2>
+        <h2>Change log <span class="who">Changes the ledger doesn't show</span></h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Change</th></tr></thead>
+            <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Change</th><th scope="col">By</th></tr></thead>
             <tbody>
-              <tr><th scope="row">{{VERSION}}</th><td>{{VERSION_DATE}}</td><td>{{FIRST_CHANGE_FIRST_DRAFT_AND_ITS_SOURCES}}</td></tr>
+              <tr><th scope="row">{{VERSION}}</th><td>{{DATE}}</td><td>{{SET_UP_TARGET_CONSTRAINTS_AND_LEADS}}</td><td>{{VOLTA_OWNER}}</td></tr>
             </tbody>
           </table>
         </div>

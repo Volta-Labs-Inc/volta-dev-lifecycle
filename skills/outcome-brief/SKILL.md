@@ -1,7 +1,7 @@
 ---
 name: outcome-brief
-version: 0.1.0
-description: Create or update Volta's Outcome Brief, the customer-facing page that reports what happened after a solution went live, measured against the target, cost and Done means in the Problem Brief and the verification rows in the Solution Brief. Says whether the problem was solved, what it did for the business, how much the solution is used and what happens next, with every number labelled as a reading, a customer estimate or a verbal report. Use whenever someone says "outcome brief", "did it work", "what was the impact for <customer>", "write up the results", "impact review", "case study numbers", or a solution has shipped and its reading date has passed, even if they don't name the skill. Also use to update a brief when a new reading or a customer confirmation arrives. Not for the problem page (/problem-brief), the approach (/solution-brief), checking that a change works in production (/ship-it), or marketing copy and press releases.
+version: 0.1.1
+description: Create or update Volta's Outcome Brief, the customer-facing page that reports what happened after a solution went live, measured against the target, cost and Done means in the Problem Brief and the pass checks in the Solution Brief. Says whether the problem was solved, what it did for the business, how much the solution is used and what happens next, with every number labelled as a reading, a customer estimate or a verbal report. Use whenever someone says "outcome brief", "did it work", "what was the impact for <customer>", "write up the results", "impact review", "case study numbers", or a solution has shipped and its reading date has passed, even if they don't name the skill. Also use to update a brief when a new reading or a customer confirmation arrives. Not for the problem page (/problem-brief), the approach (/solution-brief), checking that a change works in production (/ship-it), or marketing copy and press releases.
 ---
 
 # Outcome Brief
@@ -21,14 +21,14 @@ This page exists because of what happened on an earlier engagement. No starting 
 
 ## The one rule
 
-**No result without a target or criterion set before the work started.** The page reports only against what the problem brief and the solution brief already say: the target, the cost of the problem, the Done means items and the verification rows. It never introduces a new measure after the fact because the number looks good. A benefit nobody set a target for can be mentioned in the result paragraph, labelled as unplanned, and gets no row.
+**No result without a target or criterion set before the work started.** The page reports only against what the problem brief and the solution brief already say: the target, the cost of the problem, the Done means items and the pass checks. It never introduces a new measure after the fact because the number looks good. A benefit nobody set a target for can be mentioned in the result paragraph, labelled as unplanned, and gets no row.
 
 ## What it needs
 
 Both are required. Find them in the live pages table of the customer's `context-map.md` (`outwork context` finds the project) and read each with the Artifact tool.
 
 - **The Problem Brief** gives the people, the target (verb, metric, from, to, by) and where the starting value came from, the cost of the problem and how it was measured, how often the problem happens, and Done means.
-- **The Solution Brief** gives the verification rows: one Solved row, one Done row per Done means item and the Safe rows, each naming the pass criterion, the evidence, and who confirms it and when. It also gives the approach, the increments and the constraints.
+- **The Solution Brief** gives the pass checks: Solved, In use, Owned, Affordable and one Must not happen row per guardrail or protection, each naming what passes, where the evidence comes from, who confirms it and when, and its Result. It also gives the approach, the ledger's build rows and the constraints.
 
 **If either brief is missing, stop.** Say which one, and recommend `/problem-brief` or `/solution-brief`. Work that never had briefs can't be measured by this skill: a result needs a target that was set first. Offer to write that work up by hand, clearly marked as having no prior target.
 
@@ -77,7 +77,7 @@ Read everything since the solution brief's approval date. Start with anything th
 
 - **Project files:** `context-map.md`, `log.md`, `next-steps.md` and what they point to.
 - **The solution's own data:** where the tool keeps a record of use, read it directly. It is the only evidence of use that doesn't depend on someone's memory. Say on the page what it shows and what it can't (it usually shows activity, not who or why).
-- **The delivery record:** the scope issues the solution brief lists, their `PRODUCTION VERIFICATION` comments, open issues and unfinished work.
+- **The delivery record:** the scope issues linked from the solution brief's build rows, their `PRODUCTION VERIFICATION` comments, open issues and unfinished work.
 - **Meetings:** full transcripts of every call with the customer since launch, using `/notetaker-query`. Notetaker holds meetings from May 2026; earlier calls are in Volta's Fireflies backup. Then search other meetings for the customer's name, to find what Volta has said about the result.
 - **Email:** the full threads with the customer, using `gws` and the search in the context map.
 - **CRM:** the customer's AI Lab initiative or Founder CRM deal.
@@ -93,7 +93,7 @@ Keep working notes for yourself on each item below: the exact words, who said th
 | Target result | What is the metric's value now, read from the Solved row's source, over what period? |
 | Cost | What does each cost on the problem brief's "What it costs" line measure now, the same way? |
 | In use | Who uses it, how often, for how many of the people or cases it was meant for? |
-| Done and Safe rows | For each verification row: did it pass, what shows it, who confirmed it and when? |
+| In use, Owned, Affordable and Must not happen | For each pass check: did it pass, what shows it, who confirmed it and when? |
 | Delivered | What was built, in plain words, and what was left unfinished? |
 | What differed | What did not go as the two briefs said, and why? |
 | After we leave | Who runs it, what it costs each month and who pays, who they call? |

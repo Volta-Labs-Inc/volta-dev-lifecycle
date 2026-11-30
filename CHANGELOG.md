@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.0 (30 Nov 2026)
+
+- `/problem-brief` 2.0.0: the problem statement answers six questions in 150 words or fewer; "How we know" rows hold only sources; 1.0 is allowed on a labelled estimate with a reading due by go-live; a fixed Done means shape (In use, Owned, Affordable, up to two guardrails); confirmations show on the page and clear when the problem, target, Done means or a person changes; one printed page is an aim, not a rule. Only Volta edits the page; others contribute through the brief's discussion.
+- `/solution-brief` 2.0.0: rebuilt as a living contract between Volta and the builder. Work is approved row by row in a ledger, each approved figure is a cap, quoted as a fixed price or hourly with a done-by date. Five statuses, with "Approved to build" (1.0) as the gate /scope checks. Risks are rated by what has been seen first-hand. Pass checks carry a Result, and going Live needs them passed with who and when. Volta's budget never goes on the page. Only Volta edits the page; the builder's guide posts their input to the brief's discussion.
+- `/scope` 1.2.0 scopes one approved build row from the Solution Brief's ledger and refuses finding-out rows.
+- `/outcome-brief` 0.1.1 reads the Solution Brief's new pass checks.
+- Both brief skills were pressure-tested in ten simulated runs before release.
+
 ## v1.3.0 (29 Nov 2026)
 
 - New skill: `/outcome-brief` 0.1.0, the ninth. Once a solution has been in use, it writes the page a customer confirms: whether the problem was solved against the target in the Problem Brief, what that did for the business, how much the solution is used and what happens next. It needs both the Problem Brief and the Solution Brief, labels every number as a reading, an estimate or a verbal report, and lets only a reading decide the verdict. Volta-run.

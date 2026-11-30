@@ -1,5 +1,22 @@
 # Changelog: solution-brief
 
+## 2.0.0 (30 Nov 2026)
+
+Rebuilt with Matt as a living contract between Volta and the builder. What it hands to /scope changes, so this is a major version.
+
+- The page is approved piece by piece in a ledger instead of once as a whole. Each row is proposed by the builder, approved by Volta with a cap, and closed with its result. Every approved figure is a cap, an approved number is never edited, and an overrun is a new row.
+- Five statuses: Set up, Exploring, Approved to build (1.0, the gate /scope checks), Building, Live. The version moves with each approval. Exploring is allowed on a draft Problem Brief; the build gate needs it at 1.0 with confirmations current.
+- New sections, in the format Matt chose: Waiting on (built by the skill), What success means (the whole target block), Constraints (only what is specific to this solution, each with who set it and its status), From Volta (material shared and leads the builder must answer), The approach (from the users' point of view, with Used by, Side by side, Wider rollout and Against the hypothesis), Cheaper ways ruled out, Evidence, Ledger with four figures, Pass checks, Change log.
+- Replaced: Options considered, Risks, Increments, Verification and Open questions.
+- Risks are rated by what has been seen first-hand. Value and Viability are rated by Volta, Feasibility and Usability by the builder. The build gate needs every risk at Medium or better, or accepted with a reason; Live needs Low.
+- Discovery is any work whose output is knowledge, including throwaway proofs and mocks. It never goes through /scope or /document, and nothing from it goes to production.
+- Guiding principles (build the least that reaches the target, cheaper ways first, stop when the target is met) live in the skill, not on the page. Volta's willingness to pay never goes on the page.
+- Pass checks: the skill fills Solved, In use, Owned and Affordable; the builder answers where readings come from and how each Must not happen can be shown. Only the customer person who set a Must not happen check can relax it.
+- Only Volta edits the page. The builder contributes through the brief's discussion (proposed rows, results, the approach), and each change Volta makes notes the discussion entry it came from. Guide mode prepares the builder's input and posts it instead of editing the page.
+- Each row is quoted either as a fixed price with a done-by date (the result records whether it was delivered), or hourly, with hours, a cost cap and a done-by date. Cost and schedule are never expressed as each other.
+- Pass checks gain a Result column: "Not yet run", "Passed, <who>, <date>" or "Failed, <what happened>". The Live gate needs Owned, Affordable and every Must not happen passed, with who and when.
+- New page check for the new sections, statuses, ledger approvals and gate conditions.
+
 ## 1.0.0 (19 Nov 2026)
 
 - First release in the Volta AI Development Lifecycle repository.
