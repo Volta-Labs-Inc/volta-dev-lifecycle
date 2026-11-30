@@ -76,19 +76,27 @@
      Replace every placeholder in double braces. For anything not yet read use <span class="tbc">[short label]</span>, or TBD for a person.
      Keep the sections and their order. Rules:
      1. Report nothing that had no target or criterion set before the work started. Every "From", "Before" and "Target" value is copied
-        from the problem brief or solution brief version named under "Measured against". If neither set one, show [none set].
+        from the problem brief version confirmed before go-live (named under "Measured against") or the solution brief. Where the
+        problem brief gives the cost only as a rate, Before is the starting value times that rate, labelled as Volta's calculation.
+        If neither brief set a target for a row, show [none set].
      2. Read every result the same way its starting value was read: same source, same definition, over the agreed period.
-     3. Every result says what kind of evidence it is and who gave it, in <span class="said">: a reading (taken from the named source),
-        the customer's estimate (on a recorded call or in writing), or verbal (told to the Volta owner, no record kept).
-        An estimate is never worded as a reading, even when the customer has confirmed it.
-     4. Verdict is one of four, decided by the numbers alone:
+     3. Every result says how it was produced and who gave it, in <span class="said">: a reading (the customer sent it, or read it out
+        on a recorded call, from the named source, or Volta or the FDE read it directly from that source or the tool's own record), the customer's estimate (in writing or on a recorded call), inferred (worked out by
+        Volta or the FDE from what was said) or verbal (no record kept). Only a reading decides the verdict.
+     4. Verdict is one of five, decided by the numbers alone:
         Solved = the reading meets or beats the target over the reading period.
         Partly solved = the reading is better than From but short of the target.
         Not solved = the reading is the same as or worse than From.
+        Target not met = From was only ever an estimate and the reading falls short of the fixed target (instead of Partly or Not solved).
         Not yet measured = no reading exists yet. Say what the customer estimates, labelled as an estimate.
      5. A missed target or an unmet item stays on the page. Never drop a row because the result is poor.
-     6. Cost and use: one row per cost on the problem brief's "What it costs" line, re-measured the same way, then the In use row.
-     7. Done means: one item per In use, Owned, Affordable and Must not happen row in the solution brief's pass checks, in the same order. -->
+     6. Cost and use: one row per cost on the problem brief's "What it costs" line, then the In use row. The Result cell is the saving,
+        shown as its calculation with each part labelled: (From minus the result) times the rate confirmed before go-live. Keep a range as a range; never round it up.
+     7. Done means follows the problem brief: In use, Owned, Affordable, then up to two guardrails, in that order.
+     8. A reading taken before the problem brief's "Result read" date says so: "Early reading: covers 1 of 2 monthly cycles".
+     9. The result is the average over the full cycles read, with each cycle's value shown. Headline, verdict, cost and payback use it.
+     10. Owned, Affordable and guardrails are re-checked over the reading period; until then: "Not checked since go-live".
+     11. One person in both slots: one facts box, "Prepared for and Problem Lead". -->
 <div class="page">
   <header class="masthead">
     <span class="document-type">Outcome brief</span>
@@ -98,15 +106,15 @@
       <h1 id="doc-title">{{HEADLINE_THE_RESULT_IN_ONE_LINE_WITH_THE_NUMBER}}</h1>
 
       <div class="facts">
-        <div><span class="k">Prepared for</span><span class="v">{{ECONOMIC_BUYER_NAME}}</span><span class="sub">{{ECONOMIC_BUYER_ROLE_AND_ORGANISATION}}</span></div>
-        <div><span class="k">Problem Lead</span><span class="v">{{FUNCTIONAL_BUYER_NAME}}</span><span class="sub">{{FUNCTIONAL_BUYER_ROLE_AND_ORGANISATION}}</span></div>
+        <div><span class="k">Prepared for</span><span class="v">{{PREPARED_FOR_NAME}}</span><span class="sub">{{ROLE_AND_ORGANISATION}} · {{CONFIRMED_DATE_OR_AWAITING_CONFIRMATION}}</span></div>
+        <div><span class="k">Problem Lead</span><span class="v">{{PROBLEM_LEAD_NAME}}</span><span class="sub">{{ROLE_AND_ORGANISATION}} · {{CONFIRMED_DATE_OR_AWAITING_CONFIRMATION}}</span></div>
         <div><span class="k">Measured against</span><span class="v">{{PROBLEM_BRIEF_LINK_AND_VERSION}}</span><span class="sub">{{SOLUTION_BRIEF_LINK_AND_VERSION}}</span></div>
         <div><span class="k">Version</span><span class="v">{{VERSION}}</span><span class="sub">{{VERSION_DATE}}</span></div>
       </div>
 
       <div class="copy">
         <h2>The result</h2>
-        <p><span class="verdict">{{VERDICT_ONE_OF_FOUR}}.</span> {{RESULT_PARAGRAPH_120_WORDS_WHAT_CHANGED_FOR_THE_PROBLEM_LEAD}}</p>
+        <p><span class="verdict">{{VERDICT_ONE_OF_FIVE_OR_TARGET_DATE_STILL_OPEN}}.</span> {{RESULT_PARAGRAPH_120_WORDS_WHAT_CHANGED_FOR_THE_PROBLEM_LEAD}}</p>
 
         <h2>Target result</h2>
         <div class="formula result">
@@ -114,7 +122,7 @@
           <div><span class="k">Metric</span><span class="v">{{METRIC}}</span></div>
           <div><span class="k">From</span><span class="v">{{FROM_VALUE}}</span><span class="sub">{{FROM_SOURCE}}</span></div>
           <div><span class="k">Target</span><span class="v">{{TARGET_VALUE}}</span><span class="sub">{{TARGET_BY}}</span></div>
-          <div><span class="k">Result</span><span class="v">{{RESULT_VALUE}}</span><span class="sub">{{RESULT_READING_PERIOD_AND_SAMPLE}}</span></div>
+          <div><span class="k">Result</span><span class="v">{{RESULT_VALUE}}</span><span class="sub">{{RESULT_READING_PERIOD_AND_SAMPLE_AND_EARLY_READING_NOTE_IF_ANY}}</span></div>
           <div><span class="k">Read from</span><span class="v">{{RESULT_SOURCE}}</span><span class="sub">{{RESULT_EVIDENCE_KIND_WHO_AND_DATE}}</span></div>
         </div>
 
@@ -123,7 +131,7 @@
           <table>
             <thead><tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">Target</th><th scope="col">Result</th><th scope="col">How it was read</th></tr></thead>
             <tbody>
-              <tr><th scope="row">What it costs</th><td>{{COST_BEFORE}}</td><td>{{COST_TARGET}}</td><td>{{COST_RESULT}}</td><td>{{COST_SOURCE_PERIOD_EVIDENCE_KIND_AND_WHO}}</td></tr>
+              <tr><th scope="row">What it costs</th><td>{{COST_BEFORE}}</td><td>{{COST_TARGET}}</td><td>{{COST_RESULT_AS_A_CALCULATION_WITH_EACH_PART_LABELLED}}</td><td>{{COST_SOURCE_PERIOD_EVIDENCE_KIND_AND_WHO}}</td></tr>
               <tr><th scope="row">In use</th><td>{{USE_BEFORE}}</td><td>{{USE_TARGET}}</td><td>{{USE_RESULT}}</td><td>{{USE_SOURCE_PERIOD_EVIDENCE_KIND_AND_WHO}}</td></tr>
             </tbody>
           </table>
@@ -131,16 +139,16 @@
 
         <h2>Done means</h2>
         <ol class="done">
-          <li><span><b>{{MET_OR_NOT_MET}}.</b> {{DONE_1_IN_A_FEW_WORDS_AND_WHAT_SHOWS_IT}} <span class="said">{{WHO_CONFIRMED_AND_DATE}}</span></span></li>
-          <li><span><b>{{MET_OR_NOT_MET}}.</b> {{DONE_2_IN_A_FEW_WORDS_AND_WHAT_SHOWS_IT}} <span class="said">{{WHO_CONFIRMED_AND_DATE}}</span></span></li>
-          <li><span><b>{{MET_OR_NOT_MET}}.</b> {{SAFE_1_IN_A_FEW_WORDS_AND_WHAT_SHOWS_IT}} <span class="said">{{WHO_CONFIRMED_AND_DATE}}</span></span></li>
-          <!-- Each item keeps its text inside a span. Use Met, Not met or Not checked. -->
+          <li><span><b>{{MET_NOT_MET_OR_NOT_CHECKED}}.</b> In use. {{IN_USE_ITEM_AND_THE_SHARE_IN_A_FEW_WORDS}} <span class="said">{{WHO_CONFIRMED_AND_DATE}}</span></span></li>
+          <li><span><b>{{MET_NOT_MET_OR_NOT_CHECKED}}.</b> Owned. {{OWNED_ITEM_AND_WHAT_SHOWS_IT}} <span class="said">{{WHO_CONFIRMED_AND_DATE}}</span></span></li>
+          <li><span><b>{{MET_NOT_MET_OR_NOT_CHECKED}}.</b> Affordable. {{AFFORDABLE_ITEM_AND_WHAT_SHOWS_IT}} <span class="said">{{WHO_CONFIRMED_AND_DATE}}</span></span></li>
+          <!-- Add one item per guardrail in the problem brief's Done means, up to two, in its order. Each keeps its text inside a span. -->
         </ol>
 
         <h2>What was delivered</h2>
         <p>{{WHAT_WAS_DELIVERED_THREE_SENTENCES_PLAIN_WORDS}}</p>
         <!-- The trail: dates only, with a link where this reader can open the page. No account of the method. -->
-        <p class="said">Problem confirmed {{DATE}} · Approach approved {{DATE}} · Live {{DATE}} · Result read {{DATE}}</p>
+        <p class="said">Problem confirmed {{DATE}} · Approved to build {{DATE}} · Live {{DATE}} · Result read {{DATE_THE_READING_WAS_TAKEN}}</p>
 
         <h2>What didn't go to plan</h2>
         <p>{{WHAT_DIFFERED_FROM_THE_BRIEFS_AND_WHY_OR_NOTHING_MATERIAL_WITH_THE_REASON}}</p>
@@ -148,7 +156,9 @@
         <h2>What happens next</h2>
         <div class="rows">
           <div><b>Who runs it</b><span>{{OWNER_AT_THE_CUSTOMER_AND_WHO_THEY_CALL}}</span></div>
+          <div><b>What the work cost</b><span>{{TOTAL_SPENT_ON_THE_SOLUTION_BRIEF_LEDGER_FINDING_OUT_AND_BUILDING}}</span></div>
           <div><b>What it costs to run</b><span>{{RUNNING_COST_PER_MONTH_AND_WHO_PAYS}}</span></div>
+          <div><b>Payback</b><span>{{PAYBACK_MONTHS_AND_WHAT_IT_COUNTS_LABELLED_AS_VOLTAS_CALCULATION}}</span></div>
           <div><b>Next decision</b><span>{{THE_DECISION_WHO_MAKES_IT_AND_BY_WHEN}}</span></div>
         </div>
 
@@ -158,6 +168,7 @@
             <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Change</th></tr></thead>
             <tbody>
               <tr><th scope="row">{{VERSION}}</th><td>{{VERSION_DATE}}</td><td>{{FIRST_CHANGE_FIRST_DRAFT_AND_ITS_SOURCES}}</td></tr>
+              <!-- Newest row at the top. Add one row per version and per customer sign-off. Keep every earlier row. -->
             </tbody>
           </table>
         </div>
