@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.0.1 (30 Nov 2026)
+
+- `/problem-brief` 2.0.1: removed a link to a format example that only Volta could open. The template shows the format.
+
 ## v2.0.0 (30 Nov 2026)
 
 - `/problem-brief` 2.0.0: the problem statement answers six questions in 150 words or fewer; "How we know" rows hold only sources; 1.0 is allowed on a labelled estimate with a reading due by go-live; a fixed Done means shape (In use, Owned, Affordable, up to two guardrails); confirmations show on the page and clear when the problem, target, Done means or a person changes; one printed page is an aim, not a rule. Only Volta edits the page; others contribute through the brief's discussion.

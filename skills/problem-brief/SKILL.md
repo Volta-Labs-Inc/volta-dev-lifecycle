@@ -1,6 +1,6 @@
 ---
 name: problem-brief
-version: 2.0.0
+version: 2.0.1
 description: Create or update Volta's short Problem Brief, the customer-facing page that states the problem we propose to solve in a first retainer quarter, its measured target and what done means. Studies what is on record about the customer and any data the Volta owner points to, asks at most a few questions one at a time when only they can answer them, then always finishes by publishing the page from its fixed template, with unknowns shown as visible gaps, and links it to the project. Use whenever someone says "problem brief", "write up the problem for <customer>", "one-pager for the retainer", "what problem are we proposing", or wants to turn customer calls into a page before proposing a retainer, even if they don't name the skill. Also use to update an existing brief after a call, an email or a change in the work ("update the problem brief", "their baseline came back", "the target changed"). Not for agreements (MSA, SOW), internal product scope (/scope), or full proposals with pricing (/generate-proposal).
 ---
 
@@ -11,8 +11,6 @@ The Problem Brief is a short page a customer can read and correct. It says what 
 **Keep it short.** One printed page is the aim, not a rule: if the content the page needs runs to a second sheet, it runs to a second sheet, and nothing is cut to fit. The section limits are what keep it succinct, and they are firm: a headline of 12 words or fewer, a problem statement of 150 words or fewer, a hypothesis of one sentence and 40 words or fewer, and three to five Done means items (Matt, 30 Nov 2026).
 
 **Every run ends with this page, built from `assets/problem-brief-template.html`.** An evidence table, a list of questions or a recommendation to wait is not the result. If something is unknown, the page shows the gap and still gets published. A draft with gaps is more useful to the Volta owner than a report about why there is no draft.
-
-Format example (private to Volta, read it with the Artifact tool if you have Volta's systems; otherwise rely on the template): https://claude.ai/artifact/DSNG7uc422hFZCJaYY9u3y. It shows an earlier customer's brief at one point in time to demonstrate the format. It isn't that customer's live brief, so don't treat it as an existing brief or a source of facts. Where it differs from the template, the template wins.
 
 This page exists because of what happened on an earlier engagement. The problem moved twice in 19 days, the cost evidence from the calls never reached the page, and nobody ever clearly said yes to it. Most rules below prevent one of those.
 

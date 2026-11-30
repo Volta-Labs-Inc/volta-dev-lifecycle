@@ -1,5 +1,9 @@
 # Changelog: problem-brief
 
+## 2.0.1 (30 Nov 2026)
+
+- Removed a link to a format example that only Volta could open. The template shows the format.
+
 ## 2.0.0 (30 Nov 2026)
 
 Agreed with Matt in a section-by-section review. The target block the Solution Brief copies now carries more, so this is a major version.
