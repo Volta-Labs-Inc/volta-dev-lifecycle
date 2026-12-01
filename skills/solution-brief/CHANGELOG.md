@@ -1,5 +1,11 @@
 # Changelog: solution-brief
 
+
+## 2.1.0 (30 Nov 2026)
+
+- No builder is brought in until the Problem Brief is at 1.0 with both customer confirmations current (Matt, 30 Nov 2026). Volta may prepare the page on a draft, but hands it over, and assigns the builder, only once the Problem Brief is confirmed. The discovery needed to reach 1.0 is Volta's. Exploring now means the Problem Brief is already at 1.0.
+- Guide mode stops a builder who was brought in early and drafts a note to the Volta owner.
+- The page check fails when a builder is named, or the status is Exploring, while the Problem Brief shown isn't at 1.0.
 ## 2.0.0 (30 Nov 2026)
 
 Rebuilt with Matt as a living contract between Volta and the builder. What it hands to /scope changes, so this is a major version.

@@ -1,6 +1,6 @@
 ---
 name: solution-brief
-version: 2.0.0
+version: 2.1.0
 description: Create, fill in, review or update a Volta Solution Brief, the internal living contract between Volta and the assigned builder that sits between a Problem Brief and /scope. Volta sets it up with the target, the constraints and leads; the builder proposes capped pieces of work one at a time (finding out first, then building), each aimed at the biggest risk, with this skill as a one-question-at-a-time guide that challenges but never hands them the answer; Volta approves each piece with a cap, rates value and viability, and approves the build gate ("Approved to build", version 1.0) before any /scope run. The page always shows what is approved, what it cost, what was learned and the estimate to finish. Use whenever someone says "solution brief", "brief the builder", "hand this to a builder", "propose the next piece of work", "how are we going to solve this", "help me work out my approach", "review the builder's brief", "approve the next row", or a problem brief is ready and a builder is about to start, even if they don't name the skill. Also use to record a result, a change of approach or a change of builder. Not for the customer-facing problem page (/problem-brief), product requirements (/scope), technical design (/document), or proposals with pricing (/generate-proposal).
 ---
 
@@ -62,7 +62,7 @@ The status in the facts strip is one of five:
 | Status | Meaning |
 |---|---|
 | **Set up** | Volta has prepared the page; no work approved yet. |
-| **Exploring** | Finding-out rows are being approved and run. Allowed while the Problem Brief is still a draft, because discovery often fills its gaps. |
+| **Exploring** | Finding-out rows are being approved and run. The Problem Brief is already at 1.0. |
 | **Approved to build** | Volta has approved the build gate. The page is at **1.0**. This is what `/scope` checks for. |
 | **Building** | Delivery rows are under way. |
 | **Live** | The old way is switched off. |
@@ -142,7 +142,7 @@ If it's unclear, ask who is running it: Volta or the builder.
 
 Volta-only: needs Volta's systems (`outwork`, context maps, the Artifact tool, the `/problem-brief` sources); builders skip this mode.
 
-1. Find the customer's project with `outwork context` and read its `context-map.md`. Read the Problem Brief from its live pages link with the Artifact tool. If there is none, stop and recommend `/problem-brief`. A draft Problem Brief is fine for Set up and Exploring.
+1. Find the customer's project with `outwork context` and read its `context-map.md`. Read the Problem Brief from its live pages link with the Artifact tool. If there is none, stop and recommend `/problem-brief`. **No builder is brought in until the Problem Brief is at 1.0 with both customer confirmations current** (Matt, 30 Nov 2026). Volta may prepare the page on a draft, but it is handed to a builder, and the builder assigned, only once the Problem Brief is confirmed. The discovery needed to get the Problem Brief to 1.0 is Volta's, not the builder's. If the Problem Brief is a draft, say so in the hand-back and leave the builder as `TBD`.
 2. Read what is on record since the Problem Brief's newest change log date, using the sources `/problem-brief` lists. Look for the Technical Lead's security, privacy and upkeep requirements, the systems involved, the guardrails, the running-cost ceiling, and **what the customer already tried or looked at, and why it didn't work.** If nobody has asked the customer that, the builder isn't assigned yet: show it as a gap and say so in the hand-back.
 3. Copy the template and fill in only the set-up parts:
    - **Facts:** the Problem Brief link, name and version; the builder and the date; the Volta owner; status "Set up", version 0.1.
@@ -157,13 +157,13 @@ Volta-only: needs Volta's systems (`outwork`, context maps, the Artifact tool, t
    - **If the Problem Brief gives the cost in hours only,** ask the Volta owner for the hourly cost to use, so the page can work out spent finding out and payback. Until then they show as gaps.
    - **Access:** the Volta owner requests access from the customer, when the builder asks for it. Its status lives in Systems and access.
 5. Add the set-up row to the change log, build Waiting on, run the page check, apply Volta branding (Build and check rules), and publish with the Artifact tool as a private page, icon `document`. Add it to the project's live pages table in `context-map.md` ("Use `/solution-brief` to update") and record it with `/log`.
-6. Hand the builder a copy they can open (the HTML file, or a docs.voltaeffect.com review copy made with `/doc` where Volta uses it) with the Problem Brief, and tell them to run `/solution-brief` on it to propose their first piece of work.
+6. Once the Problem Brief is at 1.0, hand the builder a copy they can open (the HTML file, or a docs.voltaeffect.com review copy made with `/doc` where Volta uses it) with the Problem Brief, and tell them to run `/solution-brief` on it to propose their first piece of work.
 
 ## Guide (builder)
 
 You are guiding the builder. The builder designs the solution. **Your job is to make them think it through and put it in words, not to solve it for them.** You don't edit the page: you help the builder prepare their input, and on their yes you post it to the brief's discussion for Volta to apply.
 
-This mode works without Volta's systems. Read the current brief and the Problem Brief first: with the Artifact tool if you have Volta's systems and they are claude.ai links, otherwise from wherever the builder points. If they have no copy, ask for one.
+This mode works without Volta's systems. Read the current brief and the Problem Brief first: with the Artifact tool if you have Volta's systems and they are claude.ai links, otherwise from wherever the builder points. If they have no copy, ask for one. If the Problem Brief isn't at 1.0, tell the builder they were brought in early, draft a message to the Volta owner saying so, and don't propose rows until it is.
 
 How to guide:
 
@@ -272,7 +272,7 @@ Volta-only: needs Volta's systems (the Artifact tool, context maps, `/log`, `/pr
 - Writes Volta's budget or willingness to pay on the page, or tells the builder.
 - Lets the builder rate Value or Viability, or lets Volta skip rating them.
 - Edits an approved figure, or records an approval nobody gave.
-- Passes the build gate while the Problem Brief isn't at 1.0 with its confirmations current.
+- Hands the page to a builder, or approves a row, while the Problem Brief isn't at 1.0 with its confirmations current.
 - Lets Volta waive a failed Must not happen check.
 - Runs `/scope` or `/document` on a finding-out row, or lets anything from finding out go to production.
 - Copies requirements, acceptance examples, technical design or the Problem Brief's text onto the page, beyond the target block.

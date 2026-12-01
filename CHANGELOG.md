@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.2.0 (30 Nov 2026)
+
+- `/solution-brief` 2.1.0: no builder is brought in until the Problem Brief is confirmed at 1.0. Volta does the discovery needed to get there; the page is handed over, and the builder assigned, only after. The page check enforces it.
+
 ## v2.1.0 (30 Nov 2026)
 
 - `/outcome-brief` 0.2.0: aligned with the v2.0 briefs in a section-by-section review with Matt. Drafting starts once the solution is Live; the customer signs off the finished page in writing (an email reply counts); numbers are labelled by how they were produced, and a dollar figure shows its working; a new "Target not met" verdict when the start was only ever estimated; the page shows the total cost of the work and payback; a new Collect mode helps the builder gather numbers from the customer and post them to the brief's discussion; a new number or verdict clears the sign-off. Pressure-tested in three simulated runs before release.

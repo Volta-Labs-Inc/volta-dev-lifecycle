@@ -102,6 +102,13 @@ if status in ("Set up", "Exploring"):
     report(not re.search(r'<a\b[^>]*(issues/|>[^<]*scope)', section("Ledger"), flags=re.I),
            f"{status}: no build plan linked before the gate",
            f"{status}: a ledger row links a /scope issue before the build gate is approved")
+problem_note = fact("Problem brief")[1]
+pb_number = re.search(r"(\d+)\.\d+", problem_note)
+pb_confirmed = pb_number is not None and int(pb_number.group(1)) >= 1 and "draft" not in problem_note.lower()
+builder_name = fact("Builder")[0]
+if status == "Exploring" or (builder_name and "TBD" not in builder_name):
+    report(pb_confirmed, "Builder brought in on a problem brief at 1.0 or later",
+           f"A builder is named or work is under way, but the problem brief shown ('{problem_note}') is not at 1.0. No builder is brought in before it is")
 gate_row = any('class="gate"' in r or "approved to build" in text_of(r).lower() for r in re.findall(r"<tr\b[^>]*>.*?</tr>", section("Ledger"), flags=re.S) if 'colspan' in r)
 
 text = text_of(page)
