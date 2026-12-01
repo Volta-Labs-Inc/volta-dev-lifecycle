@@ -55,7 +55,7 @@ report(headings == expected, "Template sections: all present and in order",
 
 labels = ["Solution brief", "Problem brief", "Builder", "Volta owner", "Status", "Verb", "Metric", "From", "To", "By",
           "How it is measured", "Data and privacy", "Systems and access", "Guardrail", "Running it afterwards",
-          "Shared with the builder", "Why it moves the number", "Made of", "How long it lasts", "Used by",
+          "Shared with the builder", "What gets built", "Why it moves the number", "Made of", "How long it lasts", "Used by",
           "Side by side", "Wider rollout", "Against the hypothesis", "Approved to date", "Estimate to complete",
           "Spent finding out", "Payback"]
 pieces = [" ".join(p.split()) for p in re.findall(r">([^<>]+)<", page)]

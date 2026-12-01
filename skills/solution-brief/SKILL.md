@@ -1,6 +1,6 @@
 ---
 name: solution-brief
-version: 2.1.0
+version: 2.2.0
 description: Create, fill in, review or update a Volta Solution Brief, the internal living contract between Volta and the assigned builder that sits between a Problem Brief and /scope. Volta sets it up with the target, the constraints and leads; the builder proposes capped pieces of work one at a time (finding out first, then building), each aimed at the biggest risk, with this skill as a one-question-at-a-time guide that challenges but never hands them the answer; Volta approves each piece with a cap, rates value and viability, and approves the build gate ("Approved to build", version 1.0) before any /scope run. The page always shows what is approved, what it cost, what was learned and the estimate to finish. Use whenever someone says "solution brief", "brief the builder", "hand this to a builder", "propose the next piece of work", "how are we going to solve this", "help me work out my approach", "review the builder's brief", "approve the next row", or a problem brief is ready and a builder is about to start, even if they don't name the skill. Also use to record a result, a change of approach or a change of builder. Not for the customer-facing problem page (/problem-brief), product requirements (/scope), technical design (/document), or proposals with pricing (/generate-proposal).
 ---
 
@@ -74,7 +74,7 @@ The status in the facts strip is one of five:
 - The Problem Brief is at 1.0 with both customer confirmations current: the Prepared for and Problem Lead have each confirmed it in writing, and nothing on it has changed since. A phone call, a meeting, or the Volta owner's word is not a confirmation.
 - If the starting value is an estimate, the row that takes the reading is on the ledger, or the Volta owner has waived it with a reason.
 - Every risk in the Evidence table is at Medium or better, or the Volta owner has accepted it with a reason written in its row.
-- The approach, Used by, Side by side and Wider rollout lines, and Cheaper ways ruled out are filled in, and every lead from Volta has an answer.
+- What gets built, the approach, Used by, Side by side and Wider rollout lines, and Cheaper ways ruled out are filled in (a line may read "Not applicable" with its reason), and every lead from Volta has an answer.
 - The builder has confirmed the quote: the delivery rows are quoted, and the estimate to complete is given.
 - The pass checks are filled in.
 - No gaps remain on the page.
@@ -191,16 +191,27 @@ Ask what was seen first-hand, the artefact it produced and who saw it, whether i
 
 ### After the first finding-out row: the current plan
 
-Draft these with the builder as soon as there is something seen first-hand to base them on, and again as they learn, then post them for Volta to apply:
+As soon as there is something seen first-hand to base it on, help the builder write the current plan, and again as they learn. **Size the conversation to the solution** (Matt, 30 Nov 2026). A simple change may be settled in one or two answers; a complex build may take several rounds and a wireframe. The builder should never feel they are filling in a form.
 
-1. **Answer every lead from Volta:** taken up (in which row) or ruled out, with evidence.
-2. **Cheaper ways ruled out.** For each rung of the ladder cheaper than the one chosen (change or use what they have, then buy), one line on why it won't reach the target, with evidence. A cheaper way that reaches only part of the target is part of the answer, not the answer: say how much of the number it moves. Name one as the fallback, with what would trigger it. If they chose the cheapest rung, this stays empty.
-3. **The approach.** 150 words or fewer, from the point of view of the people doing the work: who does what, with what, in what order. It describes the least that reaches the target and links to artefacts (the mock, a diagram) instead of describing them.
-4. **Why it moves the number:** which part of the cause it removes, and how far the number should move. If the builder can't explain this, stop: they don't have an approach yet.
-5. **Made of:** one line of tools and products. **How long it lasts:** the expected life, and what would replace it.
-6. **Used by:** the people named in the Problem Brief's In use item, plus anyone the MVP can't work without. **Side by side:** yes by default, and for how long, or the reason not to. **Wider rollout:** "Not needed", or "needed later", with who and anything the design must not rule out. It is outside the estimate. If the target can't be reached with the MVP's people alone, the builder must say so.
-7. **Proposing a constraint** found in discovery: post it; Volta adds a "Found in discovery" row marked as proposed by the builder, which binds once Volta approves it. The builder's data and privacy proposal goes into the Data and privacy row itself, awaiting the customer's written acceptance and Volta's check.
-8. **A fact the builder learns that fills one of Volta's gaps** (such as what format a document is in) is posted with its source. Volta writes it in; it needs no approval unless it changes what a constraint requires.
+1. **Start with one open question:** "Walk me through how this will work once it's in place: who does what, and what do they see?" Let them answer in their own words, at whatever length suits them.
+2. **Draft the plan from that answer yourself.** Fill every line the answer or the page already covers (a lead taken up in a ledger row, for example), using the standards below. Don't ask for anything they have already said, even if they said it in passing.
+3. **Ask only for what's missing that matters,** one question at a time, most important first. Always make sure of two things: **why it moves the number**, with what was seen first-hand that backs the figure, and **that every person under Used by appears in the approach**. If the builder can't say which part of the cause it removes and how far the number should move, stop there and help them propose the finding-out row that would tell them: they don't have an approach yet. For a small, cheap change, a line that doesn't apply can simply read "Not applicable" with the reason, without a question.
+4. **Show the whole draft and let them correct it,** then post it on their yes. Put minor lines still open into the draft as marked gaps they can fill in the same reply, rather than spending a question on each. A line below its standard posts as a gap, never as filled.
+
+**What a good current plan holds.** These are standards for your draft, not a list of questions:
+
+- **What gets built:** one line naming what is built or changed, such as "a required checklist and a locked assign step in the AI Lab".
+- **The approach:** 150 words or fewer that walk each named person through the new way of working in order: what they see, what they do and what happens next, from where the work starts to where the target moves. A story, not a list of parts, linking to the wireframe or mock rather than describing screens. It describes the least that reaches the target. If a reader couldn't tell what each person will experience, it isn't finished.
+- **Why it moves the number:** which part of the cause it removes, how far the number should move, and what seen first-hand backs that figure.
+- **Leads from Volta:** each one taken up (in which row) or ruled out, with evidence.
+- **Cheaper ways ruled out:** for each rung cheaper than the one chosen (change or use what they have, then buy), one line on why it won't reach the target, with evidence. A cheaper way that reaches only part of the target says how much of the number it moves. Name one as the fallback, with what would trigger it. Empty if they chose the cheapest rung.
+- **Made of:** one line of tools and products. **How long it lasts:** the expected life and what would replace it, or "Not applicable" with the reason.
+- **Used by:** the people in the Problem Brief's In use item, plus anyone the MVP can't work without. **Side by side:** yes by default and for how long, or "Not applicable" with the reason. **Wider rollout:** "Not needed", or "needed later" with who and anything the design must not rule out; it is outside the estimate. If the target can't be reached with the MVP's people alone, say so.
+
+**At any time:**
+
+- **A constraint found in discovery:** post it; Volta adds a "Found in discovery" row marked as proposed by the builder, which binds once Volta approves it. The builder's data and privacy proposal goes into the Data and privacy row itself, awaiting the customer's written acceptance and Volta's check.
+- **A fact that fills one of Volta's gaps** (such as what format a document is in) is posted with its source. Volta writes it in; it needs no approval unless it changes what a constraint requires.
 
 ### At the build gate: pass checks
 

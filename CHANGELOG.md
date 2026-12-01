@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.3.0 (30 Nov 2026)
+
+- `/solution-brief` 2.2.0: the approach states what gets built in one line, then walks each person through the new way of working, with the wireframe linked. "How long it lasts" and "Side by side" can be marked not applicable with a reason. Guide mode now gets there with one open question and drafts the rest from the answer, asking only for what's missing, so a simple solution isn't put through every question.
+
 ## v2.2.0 (30 Nov 2026)
 
 - `/solution-brief` 2.1.0: no builder is brought in until the Problem Brief is confirmed at 1.0. Volta does the discovery needed to get there; the page is handed over, and the builder assigned, only after. The page check enforces it.

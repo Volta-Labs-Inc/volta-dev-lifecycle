@@ -1,6 +1,13 @@
 # Changelog: solution-brief
 
 
+
+## 2.2.0 (30 Nov 2026)
+
+- The approach now starts with a one-line "What gets built", then a paragraph that walks each named person through it in order (what they see, what they do, what happens next), with the wireframe linked. Fragments don't count as an approach (Matt, 30 Nov 2026).
+- "How long it lasts" and "Side by side" may read "Not applicable" with the reason, for a rule or process change.
+- The page check looks for the "What gets built" line.
+- Guide mode asks for the current plan with one open question ("walk me through how this will work"), drafts every line the answer covers, and asks only for what's missing that matters. The conversation scales with the solution: a simple change can be settled in one or two answers. The line standards are for the draft, not a list of questions. From two simulated builders (a simple and a complex solution): it drafts from the page as well as the answer, folds minor open lines into the draft as gaps instead of one question each, always checks that the number's move is backed by something seen first-hand and that everyone under Used by appears in the approach, and helps a builder without an answer propose the finding-out row that would give one.
 ## 2.1.0 (30 Nov 2026)
 
 - No builder is brought in until the Problem Brief is at 1.0 with both customer confirmations current (Matt, 30 Nov 2026). Volta may prepare the page on a draft, but hands it over, and assigns the builder, only once the Problem Brief is confirmed. The discovery needed to reach 1.0 is Volta's. Exploring now means the Problem Brief is already at 1.0.
