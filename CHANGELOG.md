@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.5.0 (12 Dec 2026)
+
+- `/problem-brief` 2.2.0 and `/solution-brief` 2.4.0: when run with Volta's systems, each save to Volta Sync also sends the list of what changed since the version Sync last saved, drawn from the page's change log (and, for the Solution Brief, its Ledger). Sync keeps every version, so the project's builders can see each version's changes and open an earlier one. Builders running either skill without Volta's systems see no change.
+
 ## v2.4.0 (9 Dec 2026)
 
 - `/problem-brief` 2.1.0 and `/solution-brief` 2.3.0: when run with Volta's systems, every published brief is also saved to the project in Volta Sync, where the project's builders read it. The skill records which Sync project the brief belongs to in Volta's own records, asks when it doesn't know, and says in its hand-back whether the save worked or which version Sync still shows. Staff can also save an already-published brief, or remove one. Builders running `/solution-brief` without Volta's systems see no change.
