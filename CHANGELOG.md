@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.4.0 (9 Dec 2026)
+
+- `/problem-brief` 2.1.0 and `/solution-brief` 2.3.0: when run with Volta's systems, every published brief is also saved to the project in Volta Sync, where the project's builders read it. The skill records which Sync project the brief belongs to in Volta's own records, asks when it doesn't know, and says in its hand-back whether the save worked or which version Sync still shows. Staff can also save an already-published brief, or remove one. Builders running `/solution-brief` without Volta's systems see no change.
+
 ## v2.3.0 (30 Nov 2026)
 
 - `/solution-brief` 2.2.0: the approach states what gets built in one line, then walks each person through the new way of working, with the wireframe linked. "How long it lasts" and "Side by side" can be marked not applicable with a reason. Guide mode now gets there with one open question and drafts the rest from the answer, asking only for what's missing, so a simple solution isn't put through every question.

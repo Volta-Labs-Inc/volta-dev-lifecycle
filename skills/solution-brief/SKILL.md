@@ -1,6 +1,6 @@
 ---
 name: solution-brief
-version: 2.2.0
+version: 2.3.0
 description: Create, fill in, review or update a Volta Solution Brief, the internal living contract between Volta and the assigned builder that sits between a Problem Brief and /scope. Volta sets it up with the target, the constraints and leads; the builder proposes capped pieces of work one at a time (finding out first, then building), each aimed at the biggest risk, with this skill as a one-question-at-a-time guide that challenges but never hands them the answer; Volta approves each piece with a cap, rates value and viability, and approves the build gate ("Approved to build", version 1.0) before any /scope run. The page always shows what is approved, what it cost, what was learned and the estimate to finish. Use whenever someone says "solution brief", "brief the builder", "hand this to a builder", "propose the next piece of work", "how are we going to solve this", "help me work out my approach", "review the builder's brief", "approve the next row", or a problem brief is ready and a builder is about to start, even if they don't name the skill. Also use to record a result, a change of approach or a change of builder. Not for the customer-facing problem page (/problem-brief), product requirements (/scope), technical design (/document), or proposals with pricing (/generate-proposal).
 ---
 
@@ -156,7 +156,7 @@ Volta-only: needs Volta's systems (`outwork`, context maps, the Artifact tool, t
 4. Leave the approach, cheaper ways, Evidence ratings for feasibility and usability, the ledger and the pass checks empty (Build and check rules say how an empty section looks). Give the first Value and Viability ratings from what is on record. Don't write the approach, even if you have one in mind.
    - **If the Problem Brief gives the cost in hours only,** ask the Volta owner for the hourly cost to use, so the page can work out spent finding out and payback. Until then they show as gaps.
    - **Access:** the Volta owner requests access from the customer, when the builder asks for it. Its status lives in Systems and access.
-5. Add the set-up row to the change log, build Waiting on, run the page check, apply Volta branding (Build and check rules), and publish with the Artifact tool as a private page, icon `document`. Add it to the project's live pages table in `context-map.md` ("Use `/solution-brief` to update") and record it with `/log`.
+5. Add the set-up row to the change log, build Waiting on, run the page check, apply Volta branding (Build and check rules), and publish with the Artifact tool as a private page, icon `document`. Add it to the project's live pages table in `context-map.md` ("Use `/solution-brief` to update"; the row also carries the Sync notes), save it to Sync (see **Save to Sync**), and record it with `/log`.
 6. Once the Problem Brief is at 1.0, hand the builder a copy they can open (the HTML file, or a docs.voltaeffect.com review copy made with `/doc` where Volta uses it) with the Problem Brief, and tell them to run `/solution-brief` on it to propose their first piece of work.
 
 ## Guide (builder)
@@ -253,7 +253,7 @@ Volta-only: needs Volta's systems (the Artifact tool, context maps, `/log`, `/pr
 5. **For a proposed constraint or design change,** approve or decline it. After Approved to build, a design or constraint change flags only the delivery rows it affects; they show under Waiting on until re-approved.
 6. **Against the hypothesis:** check whether the approach departs from the Problem Brief's hypothesis. If it does, write that in the line, and update the Problem Brief through `/problem-brief`, so the customer isn't surprised later.
 7. **At the build gate,** check every gate condition. Run the misreading review again with a fresh reviewer rather than trusting the builder's pass. Then add the "Approved to build" line to the ledger, set the status, make it 1.0, and offer to fill the Problem Brief's first-quarter table from the plan.
-8. Apply Volta branding, publish to the same link, and record the decision with `/log`. Give the builder a copy they can open. Hand back the decision, what stands between the brief and its next gate, and one next step. After the build gate, that step is `/scope` on the first build row, linking the brief.
+8. Apply Volta branding, publish to the same link, save it to Sync (see **Save to Sync**), and record the decision with `/log`. Give the builder a copy they can open. Hand back the decision, the Sync result as **Save to Sync** words it, what stands between the brief and its next gate, and one next step. After the build gate, that step is `/scope` on the first build row, linking the brief.
 
 ## Update
 
@@ -263,7 +263,22 @@ Volta-only: needs Volta's systems (the Artifact tool, context maps, `/log`, `/pr
 4. **A change of builder** is a ledger row: what it's for "Hand-over from <old> to <new>", its Approved cell "Recorded, <Volta owner>, <date>", no quote and no version bump. Give the new builder a copy they can open, with the Problem Brief.
 5. **A design change after the build gate** stays a proposal under Waiting on until Review approves it; the approach keeps the approved design until then. A change that would loosen a Must not happen (such as moving data somewhere it was promised it wouldn't go) needs the customer person who set it to agree in writing first, as at the Live gate.
 6. **The status moves to Building** when the first build row starts, and to Live when the Live gate is approved. Neither bumps the version on its own.
-7. Rebuild Waiting on, the Evidence table and the figures. Add a change log row only for changes the ledger doesn't show (the design, the constraints, the target, the people), with whose input it came from and the discussion entry. Run the check, apply branding, and publish to the same link, or save the file locally if you don't have Volta's systems. Hand back what changed, what is now waiting on whom, and one next step.
+7. Rebuild Waiting on, the Evidence table and the figures. Add a change log row only for changes the ledger doesn't show (the design, the constraints, the target, the people), with whose input it came from and the discussion entry. Run the check, apply branding, and publish to the same link, then save it to Sync (see **Save to Sync**); or save the file locally if you don't have Volta's systems. Hand back what changed, the Sync result when there is one, what is now waiting on whom, and one next step.
+
+## Save to Sync
+
+Volta-only: runs only when you have Volta's systems, so it never runs in Guide mode, and a builder running this skill without them sees no save step and no message about it. Volta Sync is where the project's builders read the brief: they can't open the private claude.ai page, so each published version is saved to the project in Sync. It uses the Volta Sync connector's `list_projects`, `save_brief` and `remove_brief` tools.
+
+**After every publish** (Set up, Review and Update), even when the version number didn't change:
+
+1. **Find the Sync project.** Read it from the brief's row in the live pages table of `context-map.md`, where it is noted as `Sync project <id>`. If there is none, call `list_projects` with `include_all: true`, which lists every AI Lab project, including ones not yet in Sync. Ask the Volta owner which one this brief belongs to, in one question, suggesting the one whose name and company match, and wait for the answer. Write `Sync project <id>` into the row, or, when the project has no context map yet, give the id in the hand-back so it can be recorded with the project. The id goes only in Volta's own records, never on the page.
+2. **Save the exact file you published,** after branding. Take its SHA-256 with `shasum -a 256 <file>`, then call `save_brief` with the project id, kind `solution`, the version exactly as printed on the page (such as `0.7` or `1.0`), the file's full contents unchanged as `html`, and the SHA-256. Sync refuses a page that doesn't match its SHA-256, so never retype, trim or reformat it.
+3. **On success,** write `Sync: saved <version> on <date>` into the row, replacing any earlier Sync note, and say in the hand-back: "Saved to Sync: <project>, Solution Brief <version>".
+4. **On failure,** don't undo the publish, and don't change the row's Sync note. Say in the hand-back: "Not saved to Sync: <reason>. Sync still shows <the version in the row's Sync note, or "nothing" if the note says removed or there is none>." When no Sync connector is connected, the reason is "Sync connector not connected". When Sync refuses, give its reason in plain words (such as "the page didn't match its fingerprint" or "the connector sign-in has expired"). Offer to try again once the cause is fixed.
+
+**Bringing in a brief already published.** When a Volta staff member asks to save the current brief to Sync without changing it (for example one published before Sync held briefs), read the published page with the Artifact tool's read action, write it unchanged to a file in the scratchpad, and run the steps above with the version printed on it. Nothing on the page changes, so there is no new version or change log row.
+
+**Removing a brief from Sync.** Only when a Volta staff member asks: call `remove_brief` with the project id and kind `solution`, then write `Sync: removed on <date>` into the row. The project's builders then see "Not in Sync yet". The claude.ai page is not touched.
 
 ## Build and check rules
 
@@ -289,3 +304,4 @@ Volta-only: needs Volta's systems (the Artifact tool, context maps, `/log`, `/pr
 - Copies requirements, acceptance examples, technical design or the Problem Brief's text onto the page, beyond the target block.
 - Fills a gap with a guess.
 - Sends the page to the customer. It is internal.
+- Puts the Sync project id on the page, or reports a Sync save that didn't happen.
