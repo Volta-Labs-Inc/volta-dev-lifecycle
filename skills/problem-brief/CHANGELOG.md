@@ -1,5 +1,10 @@
 # Changelog: problem-brief
 
+## 2.1.0 (9 Dec 2026)
+
+- New Volta-only step, **Save to Sync**: every time the page is published, it is also saved to the project in Volta Sync, where the project's builders read it. The Sync project is recorded in Volta's own records (the context map's live pages row), never on the page; when none is recorded, the skill offers every AI Lab project and asks which. The hand-back says "Saved to Sync" or "Not saved to Sync", with the reason and the version Sync still shows.
+- Staff can also ask to save a brief that is already published, without changing it, or to remove a brief from Sync.
+
 ## 2.0.1 (30 Nov 2026)
 
 - Removed a link to a format example that only Volta could open. The template shows the format.

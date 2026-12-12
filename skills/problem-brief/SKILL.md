@@ -1,6 +1,6 @@
 ---
 name: problem-brief
-version: 2.0.1
+version: 2.1.0
 description: Create or update Volta's short Problem Brief, the customer-facing page that states the problem we propose to solve in a first retainer quarter, its measured target and what done means. Studies what is on record about the customer and any data the Volta owner points to, asks at most a few questions one at a time when only they can answer them, then always finishes by publishing the page from its fixed template, with unknowns shown as visible gaps, and links it to the project. Use whenever someone says "problem brief", "write up the problem for <customer>", "one-pager for the retainer", "what problem are we proposing", or wants to turn customer calls into a page before proposing a retainer, even if they don't name the skill. Also use to update an existing brief after a call, an email or a change in the work ("update the problem brief", "their baseline came back", "the target changed"). Not for agreements (MSA, SOW), internal product scope (/scope), or full proposals with pricing (/generate-proposal).
 ---
 
@@ -176,7 +176,8 @@ Publish with the Artifact tool as a private page, using the icon `document`. Ver
 
 ### 5. Link it to the project
 
-- Add a row to the live pages table in the project's `context-map.md`, creating the table if there isn't one: the page name, its link, what it holds, and "Use `/problem-brief` to update".
+- Add a row to the live pages table in the project's `context-map.md`, creating the table if there isn't one: the page name, its link, what it holds, and "Use `/problem-brief` to update". The row also carries the Sync notes that **Save to Sync** writes.
+- Save the page to Sync (see **Save to Sync**), so the project's builders read the version just published.
 - If the project's `AGENTS.md` lists live pages, add the link there with one line: update this page with `/problem-brief` when the problem, baseline, target or definition of done changes. That line is what prompts later sessions to keep it current. If `CLAUDE.md` is more than a pointer to `AGENTS.md`, add it there too.
 - Record the brief with `/log`.
 - If the project has an AI Lab initiative, offer `/update-ailab`. It is human-directed, so don't run it unasked.
@@ -185,7 +186,7 @@ Don't commit anything unless the user asks.
 
 ### 6. Hand it back
 
-Lead with the link. Then keep it to what the Volta owner needs in order to act, a short screen at most, and leave the rest on the page and in the log:
+Lead with the link, and on the next line the Sync result exactly as **Save to Sync** words it (saved, or not saved and why). Then keep it to what the Volta owner needs in order to act, a short screen at most, and leave the rest on the page and in the log:
 
 - **Before this goes to the customer:** Volta must have spoken with both the economic buyer and the functional buyer **about this problem**, because the first has to fund the work and the second has to live with it. Being on an earlier call about something else doesn't count. If either conversation is missing from the record, name who and about what, and recommend holding the page back until it happens. The page still gets built. The technical buyer's input has to come before a solution is locked, not before this page goes out.
 - **What stands between this page and 1.0:** each gap, each estimate not yet labelled with whose it is or with what happens about a reading, and each confirmation still missing.
@@ -217,10 +218,25 @@ Volta-only: needs Volta's systems (context maps, the Artifact tool, the sources 
    - **When a Solution Brief departs from the hypothesis,** update the hypothesis to match, so the customer isn't surprised later.
    - **When a Solution Brief reaches "Approved to build",** offer to fill the optional first-quarter table from it.
 5. If the page's content changed, bump the version and add a change log row at the top of the table, saying what changed and why, with the source (only sources the customer took part in). Use `Draft 0.2`, `Draft 0.3` and so on. Use `1.0` only when the brief meets **When a brief reaches 1.0**, then `1.1` and so on. If nothing on the page changed, don't bump the version or add a row. A customer confirming the page doesn't move it to 1.0 by itself: name what is still missing in the hand-back.
-6. If the statement, the target or a Done means item changed, run the misreading review from Create step 4 on it. Run the page check, apply Volta branding (Create, step 4) and publish to the same link, so the project's record stays valid.
-7. Record the change with `/log`, then give the Volta owner the link and the list of changes, so they can reverse any of them. If the statement, starting value, target or Done means changed, name the Solution Brief and Outcome Brief that copy from this page, since they are now behind. If a docs-site review copy exists, tell them it is now behind and offer to update it.
+6. If the statement, the target or a Done means item changed, run the misreading review from Create step 4 on it. Run the page check, apply Volta branding (Create, step 4) and publish to the same link, so the project's record stays valid. Then save it to Sync (see **Save to Sync**), every time the page is published, even when the version number didn't change.
+7. Record the change with `/log`, then give the Volta owner the link, the Sync result as **Save to Sync** words it, and the list of changes, so they can reverse any of them. If the statement, starting value, target or Done means changed, name the Solution Brief and Outcome Brief that copy from this page, since they are now behind. If a docs-site review copy exists, tell them it is now behind and offer to update it.
 
 **If the problem itself changes,** don't overwrite the page. Add a closing change log row saying what replaced it and why, then create a new brief for the new problem and link both from the project. That keeps a record of what the customer agreed to and why it moved.
+
+## Save to Sync
+
+Volta-only: runs only when you have Volta's systems. Volta Sync is where the project's builders read the brief: they can't open the private claude.ai page, so each published version is saved to the project in Sync. It uses the Volta Sync connector's `list_projects`, `save_brief` and `remove_brief` tools.
+
+**After every publish:**
+
+1. **Find the Sync project.** Read it from the brief's row in the live pages table of `context-map.md`, where it is noted as `Sync project <id>`. If there is none, call `list_projects` with `include_all: true`, which lists every AI Lab project, including ones not yet in Sync. Ask the Volta owner which one this brief belongs to, in one question (it doesn't count toward the three in Create step 3), suggesting the one whose name and company match, and wait for the answer. Write `Sync project <id>` into the row, or, when the project has no context map yet, give the id in the hand-back so it can be recorded with the project. The id goes only in Volta's own records, never on the page.
+2. **Save the exact file you published,** after branding. Take its SHA-256 with `shasum -a 256 <file>`, then call `save_brief` with the project id, kind `problem`, the version exactly as printed on the page (such as `Draft 0.3` or `1.0`), the file's full contents unchanged as `html`, and the SHA-256. Sync refuses a page that doesn't match its SHA-256, so never retype, trim or reformat it.
+3. **On success,** write `Sync: saved <version> on <date>` into the row, replacing any earlier Sync note, and say in the hand-back: "Saved to Sync: <project>, Problem Brief <version>".
+4. **On failure,** don't undo the publish, and don't change the row's Sync note. Say in the hand-back: "Not saved to Sync: <reason>. Sync still shows <the version in the row's Sync note, or "nothing" if the note says removed or there is none>." When no Sync connector is connected, the reason is "Sync connector not connected". When Sync refuses, give its reason in plain words (such as "the page didn't match its fingerprint" or "the connector sign-in has expired"). Offer to try again once the cause is fixed.
+
+**Bringing in a brief already published.** When a Volta staff member asks to save the current brief to Sync without changing it (for example one published before Sync held briefs), read the published page with the Artifact tool's read action, write it unchanged to a file in the scratchpad, and run the steps above with the version printed on it. Nothing on the page changes, so there is no new version or change log row.
+
+**Removing a brief from Sync.** Only when a Volta staff member asks: call `remove_brief` with the project id and kind `problem`, then write `Sync: removed on <date>` into the row. The project's builders then see "Not in Sync yet". The claude.ai page is not touched.
 
 ## What this skill never does
 
@@ -232,3 +248,4 @@ Volta-only: needs Volta's systems (context maps, the Artifact tool, the sources 
 - Fills a gap with a guess.
 - Puts a solution in the problem paragraph, or a tool in the hypothesis.
 - Asks more than one question in a message.
+- Puts the Sync project id on the page, or reports a Sync save that didn't happen.
