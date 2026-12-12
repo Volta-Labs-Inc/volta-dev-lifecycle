@@ -1,5 +1,9 @@
 # Changelog: problem-brief
 
+## 2.2.0 (12 Dec 2026)
+
+- **Save to Sync** now sends the list of what changed since the version Sync last saved, one line per change log row, so the project's builders can see what is new in each version. Sync keeps every version saved; publishing the same version again replaces only that version, with its full list. Bringing in an already-published brief sends the rows for its printed version. Hand-back wording is unchanged.
+
 ## 2.1.0 (9 Dec 2026)
 
 - New Volta-only step, **Save to Sync**: every time the page is published, it is also saved to the project in Volta Sync, where the project's builders read it. The Sync project is recorded in Volta's own records (the context map's live pages row), never on the page; when none is recorded, the skill offers every AI Lab project and asks which. The hand-back says "Saved to Sync" or "Not saved to Sync", with the reason and the version Sync still shows.
