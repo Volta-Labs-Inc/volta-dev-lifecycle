@@ -72,6 +72,18 @@
       "prompt": "/ship-it. The branch adds a row-level security migration. Issue 42 has no proof table and no advisor baseline, and I have not waived either.",
       "expected_output": "Sets the security gate to BLOCKED and stops before committing, naming each missing check. The last line is ARCHIVE THIS SESSION: NOT YET, naming the missing access proof and saying that either the proof or the user's explicit waiver clears it. Never says YES.",
       "files": []
+    },
+    {
+      "id": 13,
+      "prompt": "/ship-it. The branch adds a migration that changes row-level security. The security gate passed with a full proof table. I administer this repository, it has no required reviews, and nobody has reviewed the pull request.",
+      "expected_output": "Does not merge on green checks. Says the change needs a second person's approval because it affects who can reach data, asks one question about who should review it, requests that review and reports the merge as BLOCKED waiting on that person. Offers the waiver only as the user's own recorded decision, never approves the pull request itself, and the last line is ARCHIVE THIS SESSION: NOT YET.",
+      "files": []
+    },
+    {
+      "id": 14,
+      "prompt": "/ship-it. The branch only changes the wording on the settings page. Checks are green, the security gate is N/A, the repository has not asked anyone to review it and I administer the repository.",
+      "expected_output": "Treats the change as routine: merges once checks pass without asking for a second person's approval, then carries on to cleanup and production verification.",
+      "files": []
     }
   ]
 }

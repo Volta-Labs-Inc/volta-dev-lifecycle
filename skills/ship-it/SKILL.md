@@ -1,6 +1,6 @@
 ---
 name: ship-it
-version: 1.2.0
+version: 1.3.0
 description: "Use when the user asks to ship completed local code changes: verify branch safety, run build/tests, select the commit file scope automatically, draft the commit message, update changelog when appropriate, push the branch, create a GitHub PR, review the PR and fix the defects the scope already decides, get its checks green, automatically merge conflict-free PRs without bypassing required checks, clean up the merged branch, record live production verification on the GitHub issue, and end with an explicit verdict on whether the session is safe to archive. Do not use for reviewing or editing this skill itself."
 ---
 
@@ -8,9 +8,10 @@ description: "Use when the user asks to ship completed local code changes: verif
 
 Ship your completed work with proper commits, PR creation, and cleanup guidance. Before merging,
 it reviews the pull request, fixes the defects it finds and gets the checks green, and asks you
-about any choice the scope leaves open (Step 10A). Once checks pass, it merges the pull request into the default branch itself; if that branch has no required
-reviews or checks and the user doesn't administer the repository, it says so and asks before
-merging (Step 11). Every run ends
+about any choice the scope leaves open (Step 10A). Once checks pass, it merges a routine pull request into the default branch itself. A change that affects
+who can reach data, or that the repository's owner wants reviewed, waits for a second person's
+approval first (Step 11); if the branch has no required reviews or checks and the user doesn't
+administer the repository, it says so and asks before merging. Every run ends
 by telling the user, in one line, whether this session is safe to archive (Step 16).
 
 ## Usage
@@ -33,6 +34,7 @@ Optional argument - use as the starting commit message. The final message is rep
 - Build fails
 - There is no issue work to commit, no unshipped branch work, and no open or merged PR to resume (classify the state in Step 1 first)
 - The security gate in Step 5 comes back `BLOCKED` and the user has not waived it
+- The guardrail check in Step 5 finds a credential or an environment file in the branch
 
 A stop still ends with the Step 16 archive verdict, as the last line of the reply.
 
@@ -157,6 +159,24 @@ git diff "$(git merge-base "origin/$default_branch" HEAD)"
 ```
 
 **Inspect untracked files before staging.** If there are untracked files, open or summarize them enough to know whether they belong in the commit. Do not stage secrets, logs, local fixtures, generated caches, or unrelated files unless the user explicitly approves them.
+
+#### Guardrail check
+
+Run this on every ship, whatever the change touches. Where the repository has the guardrails
+(`.guardrails/guard.py` exists), check every commit on the branch for credentials and committed
+environment files:
+
+```bash
+python3 .guardrails/guard.py check --range "origin/$default_branch...HEAD"
+```
+
+A finding stops the ship. It is not waivable by rewording: the credential comes out, is replaced
+at its provider if it was real, and the branch is squashed or rebuilt so it is gone from the
+history. Only the user can clear a value that is safe to publish, by adding its fingerprint to
+`.guardrails/config.json` themselves.
+
+Where the repository has no guardrails, say so once in the final report and name `/guardrails` as
+the way to set them up. Do not install them as part of a ship.
 
 #### Security gate
 
@@ -501,6 +521,54 @@ gh api "repos/{owner}/{repo}/branches/$default_branch/protection" 2>/dev/null \
 gh api "repos/{owner}/{repo}/rules/branches/$default_branch" --jq '[.[].type]' 2>/dev/null  # rulesets
 ```
 
+#### Who approves the merge
+
+The agent that wrote a change is never its approver, and neither is the agent that reviewed it.
+Step 10A finds defects; it is not a sign-off. Before merging, decide whether this change needs a
+**second person**: someone other than the person running this session, approving on the pull
+request itself.
+
+A second person is needed when any of these is true:
+
+- `SECURITY_GATE` was anything other than `N/A`. The change affects who can reach data, how people
+  sign in, or a credential, whether the gate passed or was waived.
+- The repository has asked someone to review it. `reviewRequests` below is not empty, which is
+  what a `CODEOWNERS` file does when a changed file has an owner.
+- The change touches a path on the project's ask-first list (`ask_before_editing` in
+  `.guardrails/config.json`), where the project has one.
+- The user does not administer the repository (`viewerPermission` is not `ADMIN`). How changes
+  are approved there is its owner's decision, so every change waits for a second person unless
+  the owner has agreed that routine changes merge on green checks. Take the user's word that this
+  was agreed, and record it in the pull request description.
+
+Everything else is routine and merges on green checks, as below.
+
+```bash
+gh pr view "$PR_URL" --json author,headRefOid,reviewDecision,reviewRequests,latestReviews
+```
+
+When a second person is needed, the change is approved only when `reviewDecision` is `APPROVED`,
+or, on a branch with no required review, `latestReviews` holds an `APPROVED` review from someone
+other than the pull request's author, made on the current head commit. Then:
+
+1. **Approved:** continue to the merge below.
+2. **Not approved, and the branch requires a review:** enable auto-merge as below. GitHub holds
+   the merge until the review arrives, and `MERGE_STATUS` is `AUTO_MERGE_ENABLED`.
+3. **Not approved, and nothing on GitHub requires a review:** do not merge. Ask the user one
+   question, who should review this, recommending the owner GitHub already requested or the
+   repository's administrator. Request the review with `gh pr edit "$PR_URL" --add-reviewer <login>`,
+   set `MERGE_STATUS = BLOCKED` (reason: waiting for that person's approval) and continue; Step 12
+   defers cleanup. Running `/ship-it` again after the approval resumes the open pull request.
+
+Never approve the pull request yourself (`gh pr review --approve`), in this session or through
+another agent, and never count Step 10A's review as the approval.
+
+**Waiving the second person.** On a repository the user administers, when there is nobody else to
+ask, the user may waive it, the same way a `BLOCKED` security gate is waived: in their own words
+in this session, with a reason. Record it in the pull request description as "Second-person
+review waived by <user>: <reason>", then merge. On a repository the user does not administer
+there is no waiver. Only its administrator can set that rule aside.
+
 If neither shows a required review or a required check (including when the calls fail), nothing on GitHub stops unreviewed changes going straight into the default branch. Unless the user already said to merge, or administers the repository (`gh repo view --json viewerPermission -q .viewerPermission` prints `ADMIN`, so the branch rules are theirs to set), tell them that and ask one question: merge now, or leave the PR open for review? If they choose to leave it open, set `MERGE_STATUS = BLOCKED` (reason: left open for review at the user's request) and continue; Step 12 defers cleanup as for any unmerged PR.
 
 Pick the merge method the repository allows, preferring merge, then squash, then rebase:
@@ -535,7 +603,7 @@ Record `MERGE_STATUS`:
 
 - `MERGED` — `state` is `MERGED`. Continue to Step 12; the campsite phase runs.
 - `AUTO_MERGE_ENABLED` — still `OPEN` after polling, with an `autoMergeRequest` present. Real required checks are pending; cleanup is deferred.
-- `BLOCKED` — anything else (conflicts, unmet requirements, auto-merge unavailable).
+- `BLOCKED` — anything else (conflicts, unmet requirements, auto-merge unavailable, or waiting for a second person's approval).
 
 Roughly 30 seconds of polling separates "checks are genuinely running" from "GitHub hasn't caught up yet". Do not extend it into a long wait for a slow CI suite — that's what `AUTO_MERGE_ENABLED` and the cleanup-only re-entry in Step 1 are for.
 
@@ -840,6 +908,8 @@ Do not archive the session yourself. The line tells the user it is safe; archivi
 | A defect or failing check survives two fix rounds | STOP before merging (`REVIEW_STATUS = BLOCKED`); report what fails and why |
 | Merge conflicts | STOP, report the conflicting PR, and do not merge |
 | Required checks block merge | Leave auto-merge enabled when possible; otherwise report the unmet check |
+| The change needs a second person and nobody has approved | Do not merge. Request the review, set `MERGE_STATUS = BLOCKED` and name who is being waited on; merge without it only on the user's recorded waiver, and never on a repository they do not administer |
+| Guardrail check finds a credential or environment file in the branch | STOP - remove it, have it replaced at its provider if it was real, and rebuild the branch so it is gone from the history |
 | CHANGELOG.md malformed | Show error, ask user to fix manually |
 | `campsite.sh` exits 10 (PARTIAL) | Report its output verbatim. It left something alone on purpose — do not finish the job by hand |
 | `campsite.sh` exits 1 | Report the error and change nothing manually; a precondition it needs could not be established |
@@ -869,6 +939,7 @@ Do not archive the session yourself. The line tells the user it is safe; archivi
 - Does not pause for routine commit-scope approval when `/ship-it` was invoked — report the selected files and continue
 - Does not stage secrets, `.env.local`, or clearly unrelated dirty files without an explicit user decision when ownership is ambiguous
 - Does not bypass merge conflicts, required checks, reviews, or branch protection
+- Does not approve its own pull request, or count its own review as the second person's approval
 - Does not decide behaviour the approved scope leaves open; review findings that need such a choice go to the user
 - Does not force changelog entries for non-user-facing changes
 - Does not treat a deployment, local run, preview, or historical tracker comment as current production verification
