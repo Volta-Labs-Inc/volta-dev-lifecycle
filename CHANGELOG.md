@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.6.0 (12 Dec 2026)
+
+- New skill, `/guardrails` 0.1.0: automatic blocks set up once in a project's repository. They stop credentials reaching git, stop a fix from rewriting its own failing test, and stop commands that skip checks, override the repository's rules or change production without a person's approval. They act in the agent's session (Claude Code), at every commit (any tool) and on every pull request (GitHub). First version: not yet used on a customer project.
+- `/ship-it` 1.3.0: a change that affects who can reach data, that the repository has asked someone to review, or that touches a path the project marks ask-first waits for a second person's approval before it merges. The agent's own review never counts, and the user can waive it only on a repository they administer. On a repository the user does not administer, every change waits unless its owner has agreed that routine changes merge on green checks. Every ship also checks the branch for credentials where the repository has the guardrails.
+- `/start-work` 1.2.0: locks each failing test once it has failed for the right reason, where the repository has the guardrails, so the fix has to change the code.
+
 ## v2.5.0 (12 Dec 2026)
 
 - `/problem-brief` 2.2.0 and `/solution-brief` 2.4.0: when run with Volta's systems, each save to Volta Sync also sends the list of what changed since the version Sync last saved, drawn from the page's change log (and, for the Solution Brief, its Ledger). Sync keeps every version, so the project's builders can see each version's changes and open an earlier one. Builders running either skill without Volta's systems see no change.

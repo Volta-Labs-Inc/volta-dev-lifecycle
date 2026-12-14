@@ -1,6 +1,6 @@
 # AI Solution Development Lifecycle
 
-Nine agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result. This repository is the one place they are edited. Volta's own sessions use them straight from here, and builders download them from the [releases](https://github.com/Volta-Labs-Inc/volta-dev-lifecycle/releases).
+Ten agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result. This repository is the one place they are edited. Volta's own sessions use them straight from here, and builders download them from the [releases](https://github.com/Volta-Labs-Inc/volta-dev-lifecycle/releases).
 
 The guide, with a plain-English description, version and download link for each skill, is at https://docs.voltaeffect.com/builders/ai-development-lifecycle (built from `docs/index.html`).
 
@@ -9,16 +9,17 @@ The guide, with a plain-English description, version and download link for each 
 If Volta has asked you to build part of a customer project:
 
 1. **Install the skills** (see Install below) and open your agent tool in the project's repository.
-2. **Fill in the solution brief.** Volta sends you a brief to complete. Run `/solution-brief` and choose Guide mode; it walks you through it and saves a file you send back to Volta.
-3. **Wait for the 1.0 brief.** Volta reviews it and sends you the approved 1.0 copy. Each of its increments becomes one piece of work.
-4. **Write the product contract.** Run `/scope` on one increment. It reads the 1.0 brief and writes what must be true when you're done onto a GitHub issue.
-5. **Write the delivery contract.** Run `/document` on that issue. It adds how you'll build it and how each requirement will be proved.
-6. **Build it.** Run `/orchestrate` on the issue. It runs builder agents, checks their proof itself and comes back to you only for decisions.
-7. **Ship it.** Run `/ship-it`. It commits, opens and merges the pull request, and confirms the change works in production.
+2. **Turn on the guardrails.** Run `/guardrails` once in the repository. It sets up automatic blocks that keep credentials out of git and stop a fix from rewriting its own test, and tells you what to ask the repository's administrator for.
+3. **Fill in the solution brief.** Volta sends you a brief to complete. Run `/solution-brief` and choose Guide mode; it walks you through it and saves a file you send back to Volta.
+4. **Wait for the 1.0 brief.** Volta reviews it and sends you the approved 1.0 copy. Each of its increments becomes one piece of work.
+5. **Write the product contract.** Run `/scope` on one increment. It reads the 1.0 brief and writes what must be true when you're done onto a GitHub issue.
+6. **Write the delivery contract.** Run `/document` on that issue. It adds how you'll build it and how each requirement will be proved.
+7. **Build it.** Run `/orchestrate` on the issue. It runs builder agents, checks their proof itself and comes back to you only for decisions.
+8. **Ship it.** Run `/ship-it`. It commits, opens and merges the pull request, and confirms the change works in production.
 
-Use `/grill-me` at any point to pressure-test a plan. To see what a finished issue looks like after steps 4 and 5, read [`examples/worked-example.md`](examples/worked-example.md).
+Use `/grill-me` at any point to pressure-test a plan. To see what a finished issue looks like after steps 5 and 6, read [`examples/worked-example.md`](examples/worked-example.md).
 
-**Good to know:** `/ship-it` merges the pull request itself once its checks pass. If the repository has no required reviews and you don't administer it, it tells you so and asks before merging. Agree with the customer how changes get reviewed before you use it on their repository.
+**Good to know:** `/ship-it` merges a routine pull request itself once its checks pass. A change that affects who can reach data, or that the repository's owner wants reviewed, waits for a second person's approval first. On a repository you don't administer, every change waits unless its owner has agreed that routine changes merge on green checks. Agree with the customer how changes get reviewed before you use it on their repository.
 
 ## The lifecycle
 
@@ -30,6 +31,7 @@ Use them in this order. Each one hands its result to the next.
 | 2 | `/solution-brief` | Records the chosen approach and why it beat the alternatives, what success means for the builder, the riskiest assumption and the increments to build. Its Guide mode works for any builder; set-up and review are Volta-run. |
 | 3 | `/scope` | Writes the **product contract** on the work's GitHub issue: outcome, who it is for, boundaries and numbered requirements. It says what, never how. One run per increment. |
 | 4 | `/document` | Writes the **delivery contract** under it: how the change will be built, and the tests and checks that prove each requirement. |
+| Before building | `/guardrails` | Sets up automatic blocks in the project's repository, once: they stop credentials reaching git, stop a fix from rewriting its own failing test, and stop commands that skip checks or change production without a person's approval. They act in the agent's session, at every commit and on every pull request. First version. |
 | 5 | `/orchestrate` | Runs one or more `/start-work` builder agents, re-checks their proof independently, and is your single point of contact until the work is verified. |
 | – | `/start-work` | What each builder agent runs: builds against the contracts, test-first, and reports proof for every requirement. You rarely call it yourself. |
 | 6 | `/ship-it` | Security checks, commit, pull request, merge, branch cleanup, then confirms the change works in production. |
@@ -37,6 +39,10 @@ Use them in this order. Each one hands its result to the next.
 | Optional | `/grill-me` | Interviews you one question at a time about a plan you already have and pushes back on weak answers. Try it before `/scope` to test the solution brief's approach, before `/document` to challenge a risky technical approach, or whenever a decision feels shaky. Works in the Claude app too. |
 
 Both contracts live on the work's GitHub issue, as its first two sections. A small script that ships with the scope skill, `skills/scope/scripts/contract.py`, writes and reads them and fingerprints the product contract, so builders stop if it changed after the plan was made.
+
+## Asked, and enforced
+
+A skill asks an agent to follow a rule. `/guardrails` stops the action when the rule is broken, in three layers that back each other up: in the agent's session (Claude Code), at every commit (any tool, and people too), and on every pull request (GitHub). The last one, once the repository's administrator makes it a required check, is the layer nobody on the project can skip. `skills/guardrails/SKILL.md` lists what is blocked and what the limits are.
 
 ## One edition, with skips
 
@@ -47,7 +53,7 @@ There is one version of each skill. Steps that need Volta's own systems (its ope
 - **Claude Code or Codex**, or another agent tool that loads skills from a folder and can run sub-agents. `/grill-me` works anywhere, including the Claude app. The others need a terminal, git and GitHub.
 - **git**, and the project in a **GitHub** repository.
 - The **GitHub CLI (`gh`)**, signed in to an account that can read and write issues and pull requests on that repository.
-- **Python 3** (standard library only) for the contract script.
+- **Python 3** (standard library only) for the contract script and the guardrails.
 - The project's own **test runner** and build commands, documented in the repository so agents can find them.
 - Credentials the project needs, provided the way the project documents (a `.env` setup or a secret manager). The skills never ask you to paste a secret into the chat.
 
@@ -83,10 +89,11 @@ Change `~/.claude/skills/` to your tool's folder from the table above. If you do
 ```bash
 bash skills/scope/scripts/contract.test.sh
 bash skills/ship-it/campsite.test.sh
+bash skills/guardrails/guard.test.sh
 node --test skills/scope/scripts/card-check.test.mjs
 ```
 
-All three run offline, against a stand-in for GitHub and throwaway local repositories, and should report 0 failed.
+All four run offline, against a stand-in for GitHub and throwaway local repositories, and should report 0 failed.
 
 ## Changing a skill
 

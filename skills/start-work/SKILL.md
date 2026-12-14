@@ -1,6 +1,6 @@
 ---
 name: start-work
-version: 1.1.0
+version: 1.2.0
 description: "Start and complete work on a GitHub delivery issue end to end. Use when the user invokes /start-work or when an /orchestrate worker runs it; route a general request to implement an approved issue to /orchestrate. It will: preserve existing work, load the issue's product contract (or the legacy Linear scope it links), confirm the delivery contract is current against it, prepare or resume the issue branch, implement each requirement test-first where behavior changes, run the defined frontend, backend, data, and runtime proof, and confirm the result locally."
 ---
 
@@ -335,7 +335,12 @@ When test-first work is required:
 2. Select the next requirement or proof row.
 3. Use an existing test that fails for that behavior; add or change a test only when coverage
    is missing. Do not duplicate an existing meaningful test to satisfy this sequence.
-4. Run it and confirm it fails for the expected reason.
+4. Run it and confirm it fails for the expected reason. Where the repository has the guardrails
+   (`.guardrails/guard.py` exists), then lock the test file with
+   `python3 .guardrails/guard.py lock <test file>`. From here the change goes in the code: a
+   locked test's lines cannot be edited or removed, though new tests can be added and the file
+   locked again. If a locked test is itself wrong, stop and tell the user why. Only they can
+   release it; do not look for another way to change it.
 5. Write the minimum complete production change needed to pass.
 6. Run the test and confirm it passes.
 7. Refactor while keeping tests green.

@@ -3,7 +3,7 @@
 
 Reads each skill's name, version and description from its SKILL.md, then writes:
   dist/<skill>-<version>.zip             one per skill, the skill folder at the top level
-  dist/volta-dev-lifecycle-<version>.zip all nine skill folders side by side
+  dist/volta-dev-lifecycle-<version>.zip all ten skill folders side by side
   docs/index.html                        the guide, linking to the GitHub release downloads
 
 Standard library only. Zips are reproducible: same files in, same bytes out.
@@ -33,6 +33,7 @@ LIFECYCLE = [
     ("solution-brief", "2 · Solution", "Records the approach we chose for that problem and why it beat the alternatives, what success means for the builder, the riskiest assumption and the increments to build. Its Guide mode works for any builder; set-up and review are Volta-run.", []),
     ("scope", "3 · Scope", "Writes the product contract on the work's GitHub issue: the outcome, who it is for, the boundaries and numbered requirements. It says what, never how.", []),
     ("document", "4 · Plan", "Writes the delivery contract under it: how the change will be built, and the tests and checks that prove each requirement is met.", ["scope"]),
+    ("guardrails", "Before building", "Sets up automatic blocks in the project's repository, once. They stop credentials reaching git, stop a fix from rewriting its own failing test, and stop commands that skip checks or change production without a person's approval. They act in the agent's session, at every commit and on every pull request. First version: not yet used on a customer project.", []),
     ("orchestrate", "5 · Build", "Runs one or more builder agents on an approved issue, re-checks their proof independently, and is your single point of contact until the work is verified.", ["scope", "document", "start-work"]),
     ("start-work", "5 · Build", "What each builder agent runs: builds against the two contracts, test-first, and reports proof for every requirement. You rarely call it yourself.", ["scope", "document"]),
     ("ship-it", "6 · Ship", "Runs the security checks, commits, opens and merges the pull request, cleans up the branch, then confirms the change works in production.", ["document"]),
@@ -183,7 +184,7 @@ def guide(metas: dict) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>AI Solution Development Lifecycle | Guide</title>
-  <meta name="description" content="Nine agent skills that take customer work from an agreed problem to a verified change in production and a measured result, with downloads.">
+  <meta name="description" content="Ten agent skills that take customer work from an agreed problem to a verified change in production and a measured result, with downloads.">
   <link rel="canonical" href="{GUIDE_URL}">
   <style>{STYLE}  </style>
 </head>
@@ -196,10 +197,10 @@ def guide(metas: dict) -> str:
     <main>
       <article aria-labelledby="doc-title">
         <h1 id="doc-title">AI Solution Development Lifecycle</h1>
-        <p class="subhead">Nine agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result. Version {e(RELEASE_VERSION)}.</p>
+        <p class="subhead">Ten agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result. Version {e(RELEASE_VERSION)}.</p>
         <div class="copy">
-          <p>Each skill hands its result to the next, so use them in order: problem brief, solution brief, scope, document, orchestrate (which runs start-work for you), then ship it. Once the work has been in use, the outcome brief reports what it did. Grill me is optional: bring it in whenever you want a plan stress-tested.</p>
-          <p>{link(f"{RELEASE_URL}/{set_zip}", "Download all nine")} or browse the source on {link(REPO_URL, "GitHub")}.</p>
+          <p>Each skill hands its result to the next, so use them in order: problem brief, solution brief, scope, document, orchestrate (which runs start-work for you), then ship it. Once the work has been in use, the outcome brief reports what it did. Guardrails is set up once in each repository, before the first build. Grill me is optional: bring it in whenever you want a plan stress-tested.</p>
+          <p>{link(f"{RELEASE_URL}/{set_zip}", "Download all ten")} or browse the source on {link(REPO_URL, "GitHub")}.</p>
 
           <h2>The skills</h2>
           <div class="table-wrap">
@@ -215,6 +216,7 @@ def guide(metas: dict) -> str:
           <p>If Volta has asked you to build part of a customer project:</p>
           <ol>
             <li><strong>Install the skills</strong> (below) and open your agent tool in the project's repository.</li>
+            <li><strong>Turn on the guardrails.</strong> Run <code>/guardrails</code> once in the repository. It sets up automatic blocks that keep credentials out of git and stop a fix from rewriting its own test, and tells you what to ask the repository's administrator for.</li>
             <li><strong>Fill in the solution brief.</strong> Run <code>/solution-brief</code> in Guide mode on the brief Volta sends you, and send back the file it saves.</li>
             <li><strong>Wait for the 1.0 brief.</strong> Volta reviews it and sends you the approved copy. Each of its increments becomes one piece of work.</li>
             <li><strong>Write the product contract.</strong> Run <code>/scope</code> on one increment. It writes what must be true when you're done onto a GitHub issue.</li>
@@ -222,11 +224,11 @@ def guide(metas: dict) -> str:
             <li><strong>Build it.</strong> Run <code>/orchestrate</code>. It runs builder agents, checks their proof and comes back to you only for decisions.</li>
             <li><strong>Ship it.</strong> Run <code>/ship-it</code>. It commits, opens and merges the pull request, and confirms the change works in production.</li>
           </ol>
-          <p>To see what a finished issue looks like after steps 4 and 5, read the {link(f"{REPO_URL}/blob/main/examples/worked-example.md", "worked example")}.</p>
-          <div class="notice"><strong>Good to know</strong><p><code>/ship-it</code> merges the pull request itself once its checks pass. If the repository has no required reviews and you don't administer it, it tells you and asks before merging. Agree with the customer how changes get reviewed before you use it on their repository.</p></div>
+          <p>To see what a finished issue looks like after steps 5 and 6, read the {link(f"{REPO_URL}/blob/main/examples/worked-example.md", "worked example")}.</p>
+          <div class="notice"><strong>Good to know</strong><p><code>/ship-it</code> merges a routine pull request itself once its checks pass. A change that affects who can reach data, or that the repository's owner wants reviewed, waits for a second person's approval first. On a repository you don't administer, every change waits unless its owner has agreed that routine changes merge on green checks. Agree with the customer how changes get reviewed before you use it on their repository.</p></div>
 
           <h2>Install</h2>
-          <p>Download the full set and unzip it into your agent tool's skills folder, keeping the skill folders side by side. Several skills use files that ship with another one, so install all nine.</p>
+          <p>Download the full set and unzip it into your agent tool's skills folder, keeping the skill folders side by side. Several skills use files that ship with another one, so install all ten.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th scope="col">Tool</th><th scope="col">Every project</th><th scope="col">One repository</th></tr></thead>
@@ -245,7 +247,7 @@ def guide(metas: dict) -> str:
           <ul>
             <li>Claude Code, Codex or another agent tool that loads skills from a folder and can run sub-agents. Grill me works anywhere, including the Claude app.</li>
             <li>git, and the project in a GitHub repository, with the GitHub command line tool (<code>gh</code>) signed in to an account that can read and write its issues and pull requests.</li>
-            <li>Python 3 for the contract script. Nothing else to install.</li>
+            <li>Python 3 for the contract script and the guardrails. Nothing else to install.</li>
             <li>The project's own test and build commands, written down in the repository so agents can find them.</li>
             <li>Any credentials the project needs, provided the way the project documents. The skills never ask you to paste a secret into the chat.</li>
           </ul>
