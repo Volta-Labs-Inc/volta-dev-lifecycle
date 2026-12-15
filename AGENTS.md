@@ -27,3 +27,5 @@ Anyone can read everything committed here. Never commit customer names, customer
 ## Files that stay off this repository
 
 Maintainers who register this folder in their own tooling keep their working notes (context maps, logs, next steps, harness configs) local and out of Git.
+
+The one exception is `.claude/settings.json`. It is committed, and it holds only the entry that switches on this repository's own guardrails (`.guardrails/`, set up with `/guardrails`). Personal Claude Code settings go in `.claude/settings.local.json`, which stays local.

@@ -1,0 +1,22 @@
+name: guardrails
+
+# Checks every pull request for secrets and committed .env files.
+# Make this check required on the default branch so no change can merge without it.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guardrails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check the change
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 .guardrails/guard.py check --range "origin/$BASE_REF...HEAD"

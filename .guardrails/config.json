@@ -1,0 +1,13 @@
+{
+  "never_edit": ["docs/index.html"],
+  "production_commands": [
+    "\\bnetlify\\s+deploy\\b.*--prod",
+    "\\bvercel\\b.*--prod",
+    "\\brailway\\s+up\\b",
+    "\\bfly\\s+deploy\\b",
+    "\\bsupabase\\s+db\\s+push\\b",
+    "\\bsupabase\\s+functions\\s+deploy\\b",
+    "\\bgh\\s+release\\s+(create|upload|edit|delete)\\b",
+    "\\bpublish\\.sh\\b"
+  ]
+}
