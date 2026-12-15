@@ -1,5 +1,10 @@
 # Changelog: outcome-brief
 
+## 0.3.0 (14 Dec 2026)
+
+- Reads the Solution Brief 3.0 from Volta Sync (`read_brief`), not from a separate page; the Problem Brief is read as before. It drafts only from a version above 1.0 with the status Live, which only Volta can save; a builder's 0.N page that claims Live stops it, with the reason.
+- Takes the target from the brief's Problem and target, the spend (discovery hours used and approved build quotes) and the success measure from Budget and time box, the Live risks from Risks, and the `/scope` issues from the sprints. The ledger and pass checks it used to read are gone.
+
 ## 0.2.0 (30 Nov 2026)
 
 Agreed with Matt in a section-by-section review, to match the v2.0 Problem and Solution Briefs.

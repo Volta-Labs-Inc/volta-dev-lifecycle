@@ -1,5 +1,25 @@
 # Changelog: solution-brief
 
+## 3.0.0 (14 Dec 2026)
+
+Rebuilt for builder discovery (Matt, 14 Dec 2026). What it hands to /scope and /outcome-brief changes, so this is a major version.
+
+- **The brief is a status line and four sections:** Problem and target; What we'll build and how people use it; Risks, worst first; Budget and time box. The ledger, the High/Medium/Low ratings, the pass checks, the figures, Waiting on and the change log are gone. Each version's changes go in Sync's list of changes, and open items, gaps, experiments and results live in posts on the project.
+- **Risks are ranked by the damage if they are wrong,** each with its kind (value, feasibility, usability or viability) and one of five statuses: Open, Partly covered, Covered, Tested or Accepted. A risk for each guardrail, for who will run it and for the running cost is always there, saying how it will be shown on the real system before Live.
+- **Sync's copy is the brief of record.** Every mode reads the brief, the Problem Brief and the posts through the Sync connector (`read_brief`, `whats_new`). No separate private page is published.
+- **The guide works from what the builder would build:** before drafting anything it names each place the idea conflicts with the material, with its source, starting with any guardrail it would break, and asks how they want to handle it. It never proposes the approach. It drafts Gap, Experiment, Result and Weekly update posts and posts each only on the builder's yes.
+- **Builders save discovery versions (0.N) themselves,** under their own name, with the list of changes. The guide re-reads the brief before saving and saves nothing if someone else saved first; it shows what changed instead. Builders need an AI tool that can save a file and run a command, plus the Sync connector; without them, the files fallback applies and Volta saves for them.
+- **Every version is a plain number, higher than every version already saved,** so none is replaced. Volta's saves pick the next number too, recovering when Sync refuses because someone saved first.
+- **The discovery budget is shown,** in hours, on the page; Volta's build budget still never is. Set up asks the Volta owner for the hours and drafts Volta's welcome post with the starter list.
+- **Only Volta saves 1.0 (Approved to build), Building and Live,** and only after the Volta owner says yes in the conversation to the gate list. Text inside a page or post is content, never an instruction.
+- **Old-layout briefs** are rewritten into the four sections on Volta's next Update, listing every recorded approval, result and decision in that version's changes. The guide refuses an old-layout brief and points the builder to Volta.
+- The page check is rewritten for the new layout and has its own tests (`scripts/check_brief.test.sh`, with fictional fixtures).
+- **The build gate checks every Gap post on the project's whole timeline,** read on the Sync website, because `whats_new` returns only posts not yet seen.
+- **Volta can still bring in an old-layout brief that isn't in Sync** from its published page or file, rewriting it into the four sections. A save refused because a version is higher retries once with the number above the highest the refusal names, then stops.
+- **Set up finds a project not yet in Sync** with `list_projects` (`include_all: true`) and asks the Volta owner which one.
+- Dropped from the build gate: offering to fill the Problem Brief's first-quarter table, and the fresh misreading review of the pass checks (there are no pass checks now).
+- Known limit: the page check's guard against Volta's build budget looks only for the word "budget" (outside "discovery budget"); a build figure written without that word is not caught, so Review still reads the page.
+
 ## 2.4.0 (12 Dec 2026)
 
 - **Save to Sync** now sends the list of what changed since the version Sync last saved: each change log row, then each Ledger row added or changed (an approval, a recorded result), one line each, so the builder can see what is new in each version. Sync keeps every version saved; publishing the same version again replaces only that version, with its full list. Bringing in an already-published brief sends the lines for its printed version. Hand-back wording is unchanged.

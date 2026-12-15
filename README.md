@@ -10,9 +10,9 @@ If Volta has asked you to build part of a customer project:
 
 1. **Install the skills** (see Install below) and open your agent tool in the project's repository.
 2. **Turn on the guardrails.** Run `/guardrails` once in the repository. It sets up automatic blocks that keep credentials out of git and stop a fix from rewriting its own test, and tells you what to ask the repository's administrator for.
-3. **Fill in the solution brief.** Volta sends you a brief to complete. Run `/solution-brief` and choose Guide mode; it walks you through it and saves a file you send back to Volta.
-4. **Wait for the 1.0 brief.** Volta reviews it and sends you the approved 1.0 copy. Each of its increments becomes one piece of work.
-5. **Write the product contract.** Run `/scope` on one increment. It reads the 1.0 brief and writes what must be true when you're done onto a GitHub issue.
+3. **Work through discovery in Volta Sync.** Volta sets up the Solution Brief on the project in Sync and posts a welcome with what you have to start from and your discovery hours. Run `/solution-brief` and say what you'd build: it tests your idea against the material, ranks the risks worst first, drafts Gap and Experiment posts for the project, and saves discovery versions of the brief under your name. Nothing is posted or saved without your yes. You need the Sync connector and an AI tool that can save a file and run a command (Claude Code, Codex or Cursor). Without them, it gives you the brief as a file and the posts as text, and Volta saves for you.
+4. **Wait for 1.0.** Volta answers your gaps, agrees each experiment and its hours, and saves version 1.0, "Approved to build". The build is time-boxed in 30-day sprints; each sprint becomes one piece of work.
+5. **Write the product contract.** Run `/scope` on the next sprint. It reads the 1.0 brief from Sync and writes what must be true when you're done onto a GitHub issue.
 6. **Write the delivery contract.** Run `/document` on that issue. It adds how you'll build it and how each requirement will be proved.
 7. **Build it.** Run `/orchestrate` on the issue. It runs builder agents, checks their proof itself and comes back to you only for decisions.
 8. **Ship it.** Run `/ship-it`. It commits, opens and merges the pull request, and confirms the change works in production.
@@ -28,8 +28,8 @@ Use them in this order. Each one hands its result to the next.
 | Step | Skill | What it does |
 |---|---|---|
 | 1 | `/problem-brief` | Writes the one-page Problem Brief a customer confirms: the problem, how we will measure it and what done means. Volta-run. |
-| 2 | `/solution-brief` | Records the chosen approach and why it beat the alternatives, what success means for the builder, the riskiest assumption and the increments to build. Its Guide mode works for any builder; set-up and review are Volta-run. |
-| 3 | `/scope` | Writes the **product contract** on the work's GitHub issue: outcome, who it is for, boundaries and numbered requirements. It says what, never how. One run per increment. |
+| 2 | `/solution-brief` | Keeps the short Solution Brief in Volta Sync: the problem and target, what we'll build and how people use it, the risks worst first, and the budget and time box. Its guide helps any builder test their idea against the discovery material, post gaps and experiments to the project, and save discovery versions; set-up, review and the build gate (1.0) are Volta-run. |
+| 3 | `/scope` | Writes the **product contract** on the work's GitHub issue: outcome, who it is for, boundaries and numbered requirements. It says what, never how. One run per sprint. |
 | 4 | `/document` | Writes the **delivery contract** under it: how the change will be built, and the tests and checks that prove each requirement. |
 | Before building | `/guardrails` | Sets up automatic blocks in the project's repository, once: they stop credentials reaching git, stop a fix from rewriting its own failing test, and stop commands that skip checks or change production without a person's approval. They act in the agent's session, at every commit and on every pull request. First version. |
 | 5 | `/orchestrate` | Runs one or more `/start-work` builder agents, re-checks their proof independently, and is your single point of contact until the work is verified. |
@@ -90,10 +90,11 @@ Change `~/.claude/skills/` to your tool's folder from the table above. If you do
 bash skills/scope/scripts/contract.test.sh
 bash skills/ship-it/campsite.test.sh
 bash skills/guardrails/guard.test.sh
+bash skills/solution-brief/scripts/check_brief.test.sh
 node --test skills/scope/scripts/card-check.test.mjs
 ```
 
-All four run offline, against a stand-in for GitHub and throwaway local repositories, and should report 0 failed.
+All five run offline, against a stand-in for GitHub and throwaway local repositories, and should report 0 failed.
 
 ## Changing a skill
 
