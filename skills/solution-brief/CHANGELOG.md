@@ -1,5 +1,9 @@
 # Changelog: solution-brief
 
+## 3.0.1 (15 Dec 2026)
+
+- **When someone else saved first, the skill now stops and asks.** It shows what changed in the newer version, says which of the person's changes still hold, and saves on top of it only after a fresh yes. Before, an earlier "save it" could carry through, so the next number was saved before the person had seen what changed.
+
 ## 3.0.0 (14 Dec 2026)
 
 Rebuilt for builder discovery (Matt, 14 Dec 2026). What it hands to /scope and /outcome-brief changes, so this is a major version.
