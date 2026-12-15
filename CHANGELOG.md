@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.0.0 (14 Dec 2026)
+
+- `/solution-brief` 3.0.0: builder discovery, release 1. The Solution Brief is a status line and four sections (Problem and target; What we'll build and how people use it; Risks, worst first; Budget and time box), kept in Volta Sync as the brief of record. The work happens on the project in Sync: the builder's guide tests their idea against the discovery material, names each conflict with its source before drafting, ranks the risks by damage, drafts Gap, Experiment, Result and Weekly update posts, and saves discovery versions (0.N) under the builder's name, each only on the builder's yes. Versions are plain numbers that only go up. The discovery hours are on the page; Volta's build budget never is. Only Volta saves 1.0 (Approved to build), Building and Live, after the Volta owner's yes. Builders need the Sync connector and an AI tool that can save a file and run a command; without them, Volta saves for them. Old-layout briefs are rewritten by Volta on their next update. The page check is rewritten, with tests.
+- `/scope` 1.3.0: reads the Solution Brief from Sync and proceeds only from a Volta-saved 1.0 or above, one 30-day sprint at a time.
+- `/outcome-brief` 0.3.0: reads the Solution Brief from Sync and drafts only from a Volta-saved Live version above 1.0, taking the target, the spend, the success measure and the Live risks from its sections.
+- Needs the Volta Sync release that lets builders save Solution Brief versions and adds `read_brief`. Release both on the same day.
+
 ## v2.6.0 (12 Dec 2026)
 
 - New skill, `/guardrails` 0.1.0: automatic blocks set up once in a project's repository. They stop credentials reaching git, stop a fix from rewriting its own failing test, and stop commands that skip checks, override the repository's rules or change production without a person's approval. They act in the agent's session (Claude Code), at every commit (any tool) and on every pull request (GitHub). First version: not yet used on a customer project.

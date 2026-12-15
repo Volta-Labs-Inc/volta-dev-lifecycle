@@ -1,0 +1,145 @@
+<title>Example Co Solution Brief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Plain, unbranded style (light) shared with the Problem Brief template. Single theme. */
+  :root { color-scheme: light; --ink: #0A0A0A; --muted: #616161; --accent: #0A0A0A; --line: #E0E0E0; --tint: #F5F5F5; --paper: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+  a { color: var(--accent); text-underline-offset: 4px; overflow-wrap: anywhere; }
+  .page { max-width: 1062.5px; margin: 0 auto; padding-block: 34px 64px; padding-left: max(36px, env(safe-area-inset-left, 0px)); padding-right: max(36px, env(safe-area-inset-right, 0px)); }
+  .masthead { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 26px; }
+  .masthead::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .document-type { font-size: 13px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+
+  article { margin-top: 30px; }
+
+  .k { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; font-weight: 650; color: var(--muted); }
+  h1 { margin: 0; font-size: clamp(30px, 4.4vw, 42px); line-height: 1.12; letter-spacing: -.035em; font-weight: 730; text-wrap: balance; }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: 22px 0 6px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .facts > div { padding: 11px 16px 11px 0; display: grid; gap: 2px; min-width: 0; }
+  .facts .v { font-size: 16px; font-weight: 650; }
+  .facts .sub { font-size: 13.5px; color: var(--muted); }
+
+  .copy { font-size: 16.5px; line-height: 1.65; }
+  .copy p { margin: 0 0 14px; }
+  .copy h2 { font-size: 21px; line-height: 1.25; letter-spacing: -.02em; font-weight: 720; margin: 30px 0 10px; }
+
+  .tbc { color: var(--accent); font-weight: 650; background: #EDEDED; padding: 0 3px; border-radius: 3px; }
+  .said { color: var(--muted); }
+
+  .rows { border-top: 2px solid var(--ink); margin: 0 0 14px; }
+  .rows > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
+  .rows b { font-weight: 650; }
+
+  .formula { display: grid; grid-template-columns: .8fr 1.5fr 1.3fr 1fr 1fr; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); margin: 0 0 8px; }
+  .formula > div { padding: 10px 14px 12px 0; display: grid; align-content: start; gap: 3px; min-width: 0; }
+  .formula .v { font-size: 17px; line-height: 1.3; font-weight: 680; letter-spacing: -.01em; }
+  .formula .sub { font-size: 13px; line-height: 1.4; color: var(--muted); }
+
+  .table-wrap { overflow-x: auto; margin: 0 0 12px; }
+  table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); }
+  thead th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 650; border-bottom: 2px solid var(--ink); }
+  tbody th { font-weight: 650; white-space: nowrap; }
+
+  @media (max-width: 760px) { .formula { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .page { padding-block: 23px 40px; padding-left: max(22px, env(safe-area-inset-left, 0px)); padding-right: max(22px, env(safe-area-inset-right, 0px)); } .masthead { padding-bottom: 21px; } .document-type { font-size: 11px; } .rows > div { grid-template-columns: 1fr; gap: 2px; } .formula { grid-template-columns: 1fr; } }
+  @media print {
+    @page { margin: 11mm 13mm; size: letter; }
+    .page { max-width: none; padding: 0; }
+    .masthead { padding-bottom: 12px; } .document-type { font-size: 9pt; }
+    article { margin-top: 10px; }
+    h1 { font-size: 19pt; }
+    .facts { margin: 7px 0 2px; } .facts > div { padding: 4px 8px 4px 0; } .k { font-size: 7pt; } .facts .v { font-size: 9pt; } .facts .sub { font-size: 7.5pt; }
+    .copy { font-size: 9pt; line-height: 1.38; } .copy p { margin: 0 0 5px; } .copy h2 { font-size: 11pt; margin: 9px 0 3px; }
+    .rows { margin-bottom: 5px; } .rows > div { grid-template-columns: 112px minmax(0, 1fr); gap: 8px; padding: 2.5px 0; font-size: 8.3pt; line-height: 1.32; }
+    .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .formula { grid-template-columns: .8fr 1.5fr 1.3fr 1fr 1fr; margin-bottom: 3px; } .formula > div { padding: 4px 8px 5px 0; } .formula .v { font-size: 9.5pt; } .formula .sub { font-size: 7.3pt; line-height: 1.25; }
+    .table-wrap { overflow: visible; margin-bottom: 4px; } table { min-width: 0; font-size: 8.3pt; line-height: 1.3; } th, td { padding: 2.5px 8px 2.5px 0; } thead th { font-size: 7pt; }
+    a { color: inherit; }
+  }
+</style>
+
+<div class="page">
+  <header class="masthead">
+    <span class="document-type">Solution brief</span>
+  </header>
+  <main>
+    <article aria-labelledby="doc-title">
+      <h1 id="doc-title">Web orders reach the stock system without retyping</h1>
+
+      <div class="facts">
+        <div><span class="k">Status</span><span class="v">Live</span><span class="sub">1.2 · 5 Jul 2027</span></div>
+        <div><span class="k">Builder</span><span class="v">Alex Kim</span><span class="sub">Since 2 Mar 2027</span></div>
+        <div><span class="k">Discovery hours</span><span class="v">26 of 30 hours</span><span class="sub">As reported in posts</span></div>
+        <div><span class="k">Risks</span><span class="v">0 open · 0 partly covered</span><span class="sub">of 4 risks</span></div>
+      </div>
+
+      <div class="copy">
+        <h2>Problem and target</h2>
+        <div class="rows">
+          <div><b>Problem brief</b><span>Example Co order entry, version 1.0, confirmed by both (1 Feb 2027)</span></div>
+          <div><b>The problem</b><span>Two staff retype every web order into the stock system, about 10 hours a week, and typing slips send the wrong items.</span></div>
+        </div>
+        <div class="formula">
+          <div><span class="k">Verb</span><span class="v">Decrease</span></div>
+          <div><span class="k">Metric</span><span class="v">Staff hours a week retyping web orders</span></div>
+          <div><span class="k">From</span><span class="v">10 hours</span><span class="sub">Reading: a timed week, 1 Feb 2027</span></div>
+          <div><span class="k">To</span><span class="v">Under 2 hours</span><span class="sub">Includes checking each batch</span></div>
+          <div><span class="k">By</span><span class="v">30 Jun 2027</span><span class="sub">Result read 14 Jul 2027</span></div>
+        </div>
+        <div class="rows">
+          <div><b>How it is measured</b><span>Hours each person notes daily on one shared sheet, averaged over the two full weeks after the switch.</span></div>
+          <div><b>Must never happen</b><span>No order is changed in the stock system without a person approving it.</span></div>
+        </div>
+
+        <h2>What we'll build and how people use it</h2>
+        <div class="rows">
+          <div><b>What gets built</b><span>A small import that reads each web order and lays it out in the stock system's import file, held for one approval.</span></div>
+        </div>
+        <p>Each morning Priya opens the import screen and sees yesterday's web orders laid out as the stock system will take them. She checks the batch, fixes or holds any order flagged as unclear, and presses Approve. The stock system loads the approved batch, and Sam picks from it as today. Nothing reaches the stock system until Priya approves.</p>
+        <div class="rows">
+          <div><b>Used by</b><span>Priya (approves each batch) and Sam (picks from the stock system as today).</span></div>
+          <div><b>Made of</b><span>The shop's order export, a small import script, the stock system's own import screen.</span></div>
+          <div><b>Cheaper ways ruled out</b><span>The shop's built-in connector: it skips orders with custom notes, about a third of them (post 12 Mar).</span></div>
+        </div>
+
+        <h2>Risks</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">#</th><th scope="col">What must be true</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">Settled by</th><th scope="col">Before Live</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1</th><td>Guardrail: no order is changed in the stock system without a person approving it.</td><td>Feasibility</td><td>Tested</td><td>Experiment result: an unapproved batch was refused on a copy of the stock system (post 20 Mar).</td><td>Shown, Dana Reid, 3 Jul 2027</td></tr>
+              <tr><th scope="row">2</th><td>Orders with custom notes can be read without a person retyping them.</td><td>Feasibility</td><td>Tested</td><td>Experiment result: 38 of 38 sample orders read correctly (post 18 Mar).</td><td>—</td></tr>
+              <tr><th scope="row">3</th><td>Owner: someone at Example Co runs it after handover.</td><td>Viability</td><td>Covered</td><td>Dana Reid agreed in writing to own it (email, 22 Mar).</td><td>Shown, Dana Reid, 3 Jul 2027</td></tr>
+              <tr><th scope="row">4</th><td>Running cost: it stays under the $100 a month ceiling.</td><td>Viability</td><td>Accepted</td><td>Accepted by Matt, 24 Mar: the only cost is the shop computer they already pay for, and the first bill is read before Live.</td><td>Shown, Dana Reid, 3 Jul 2027</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="said">Worst first: ranked by the damage if it is wrong.</p>
+
+        <h2>Budget and time box</h2>
+        <div class="rows">
+          <div><b>Discovery hours</b><span>26 of 30 hours, set by Volta. The builder reports hours in each weekly update.</span></div>
+          <div><b>Sprints</b><span>30-day sprints, aiming at the smallest build in one sprint; more only if agreed.</span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Sprint</th><th scope="col">What it delivers</th><th scope="col">Quote</th><th scope="col">/scope issue</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1</th><td>Import with approval, for web orders</td><td>$4,800 fixed, done by 30 Apr 2027</td><td><a href="https://github.com/example-co/orders/issues/4">example-co/orders#4</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rows">
+          <div><b>Build quote</b><span>$4,800 fixed for sprint 1</span></div>
+          <div><b>Success measure</b><span>The shared hours sheet; the import records each approved batch with its time, so use can be counted.</span></div>
+          <div><b>Volta's approval</b><span>Approved to build, Matt, 25 Mar 2027, 1.0. Live, Matt, 5 Jul 2027: the old way is switched off.</span></div>
+        </div>
+      </div>
+    </article>
+  </main>
+</div>

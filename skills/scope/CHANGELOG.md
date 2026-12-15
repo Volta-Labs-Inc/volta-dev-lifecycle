@@ -1,5 +1,9 @@
 # Changelog: scope
 
+## 1.3.0 (14 Dec 2026)
+
+- Reads the Solution Brief 3.0 from Volta Sync (`read_brief`), not from a separate page. It proceeds only from a version at 1.0 or above with the status Approved to build, Building or Live, which only Volta can save; a builder's 0.N page that claims approval stops it, with the reason. It scopes one 30-day sprint at a time from the brief's sections 2 and 4, instead of a ledger row. It also stops, naming what is missing, when the brief is in the old layout, when section 2 or 4 is incomplete, or when every sprint already has a `/scope` issue.
+
 ## 1.2.0 (30 Nov 2026)
 
 - Reads the Solution Brief 2.0: it scopes one approved build row from the brief's ledger once the brief is Approved to build (version 1.0 or later), and refuses finding-out rows, which never go through /scope or /document. A wrong approach is raised in the brief's discussion for Volta.
