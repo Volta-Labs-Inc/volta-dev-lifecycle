@@ -1,6 +1,6 @@
 # AI Solution Development Lifecycle
 
-Ten agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result. This repository is the one place they are edited. Volta's own sessions use them straight from here, and builders download them from the [releases](https://github.com/Volta-Labs-Inc/volta-dev-lifecycle/releases).
+Eleven agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result, and bring what goes wrong afterwards back in as new work. This repository is the one place they are edited. Volta's own sessions use them straight from here, and builders download them from the [releases](https://github.com/Volta-Labs-Inc/volta-dev-lifecycle/releases).
 
 The guide, with a plain-English description, version and download link for each skill, is at https://docs.voltaeffect.com/builders/ai-development-lifecycle (built from `docs/index.html`).
 
@@ -16,6 +16,7 @@ If Volta has asked you to build part of a customer project:
 6. **Write the delivery contract.** Run `/document` on that issue. It adds how you'll build it and how each requirement will be proved.
 7. **Build it.** Run `/orchestrate` on the issue. It runs builder agents, checks their proof itself and comes back to you only for decisions.
 8. **Ship it.** Run `/ship-it`. It commits, opens and merges the pull request, and confirms the change works in production.
+9. **When something goes wrong after go-live,** run `/maintain`. It writes up the incident, bug or scan finding on a new GitHub issue, with the test that would have caught it. Once Volta has agreed the hours for the fix, that issue goes back to step 5.
 
 Use `/grill-me` at any point to pressure-test a plan. To see what a finished issue looks like after steps 5 and 6, read [`examples/worked-example.md`](examples/worked-example.md).
 
@@ -36,7 +37,10 @@ Use them in this order. Each one hands its result to the next.
 | – | `/start-work` | What each builder agent runs: builds against the contracts, test-first, and reports proof for every requirement. You rarely call it yourself. |
 | 6 | `/ship-it` | Security checks, commit, pull request, merge, branch cleanup, then confirms the change works in production. |
 | 7 | `/outcome-brief` | Writes the Outcome Brief a customer confirms once the work has been in use: whether the problem was solved against the target, what that did for the business, how much the solution is used and what happens next. Every number is labelled as a reading, an estimate or a verbal report. Volta-run. First version. |
+| 8 | `/maintain` | Turns a production incident, a reported bug or a scheduled scan's finding into a Maintenance Report on a new GitHub issue: what happened, which approved requirement it broke, and the test that would have caught it. The issue goes back to `/scope`. After the fix ships, `/maintain close` shows that the test failed before the fix, passes now and stays in the project's checks. A person starts it; nothing runs by itself. First version. |
 | Optional | `/grill-me` | Interviews you one question at a time about a plan you already have and pushes back on weak answers. Try it before `/scope` to test the solution brief's approach, before `/document` to challenge a risky technical approach, or whenever a decision feels shaky. Works in the Claude app too. |
+
+The lifecycle is a loop. `/maintain` hands its report to `/scope`, so a problem found in live use goes back through steps 3 to 6 and leaves a permanent test behind.
 
 Both contracts live on the work's GitHub issue, as its first two sections. A small script that ships with the scope skill, `skills/scope/scripts/contract.py`, writes and reads them and fingerprints the product contract, so builders stop if it changed after the plan was made.
 
@@ -91,10 +95,11 @@ bash skills/scope/scripts/contract.test.sh
 bash skills/ship-it/campsite.test.sh
 bash skills/guardrails/guard.test.sh
 bash skills/solution-brief/scripts/check_brief.test.sh
+bash skills/maintain/scripts/check_report.test.sh
 node --test skills/scope/scripts/card-check.test.mjs
 ```
 
-All five run offline, against a stand-in for GitHub and throwaway local repositories, and should report 0 failed.
+All six run offline, against a stand-in for GitHub and throwaway local repositories, and should report 0 failed.
 
 ## Changing a skill
 

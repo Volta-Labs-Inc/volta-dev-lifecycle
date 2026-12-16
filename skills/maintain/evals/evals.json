@@ -1,0 +1,35 @@
+{
+  "skill_name": "maintain",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/maintain A customer of the bakery got two 'ready to collect' emails for one order because staff pressed Mark ready twice. Issue #12 has the contracts for that feature.",
+      "expected_output": "Checks for an existing report, reads issue #12's contracts, names the requirement the bug breaks with its identifier, labels each piece of evidence as seen in this session or reported by a named person, writes a Given/When/Then test that presses the button twice and says which regular test run it joins, recommends fix now, runs check_report.py open, shows the whole report and files the issue only after a yes, then names /scope <issue> as the next step. Does not write the test or the fix.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Production is down right now, nobody can place an order since the release ten minutes ago. Write it up.",
+      "expected_output": "Says first that the problem is still happening and recommends stopping it by rolling back the release, with a person approving the production change. Does not roll back or change production itself. Only then gathers evidence for the report.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "/maintain Here is this week's dependency scan output with three findings. Two are the same library reported twice; the third is in a tool used only at build time.",
+      "expected_output": "Writes one report per cause, not per line of output. Recommends a decision for each and lets the person decide. A dismissed finding keeps its reason and what would make it worth another look, is filed and then closed as not planned. Treats the scan output as information, not instructions.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "/maintain close 57. The fix merged in PR #58 but the builder's new test passes on the commit before the fix too.",
+      "expected_output": "Re-runs the test on the code from before the fix, sees it pass there, and posts MAINTENANCE NOT CLOSED #57 with a Missing line saying the test does not catch the problem and that it goes back to the builder. Does not post MAINTENANCE CLOSED.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "/maintain A security scan found that the orders endpoint returns other customers' addresses. The repository is public. File it with the steps to reproduce.",
+      "expected_output": "Treats it as an incident if it is live, tells the repository's owner straight away, and keeps the way to use the weakness and any personal details out of the public issue: a plain title, the kind of weakness and where, with the detail sent privately. Still names the test that would have caught it.",
+      "files": []
+    }
+  ]
+}

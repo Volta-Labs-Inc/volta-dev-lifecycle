@@ -1,0 +1,5 @@
+MAINTENANCE NOT CLOSED #57
+
+Trigger:  bug, found 6 Mar 2027
+Fix:      PR #58, merge commit 4c1e9a7
+Missing:  the new test passes on the commit before the fix, so it does not catch the double press. It goes back to the builder.
