@@ -1,6 +1,6 @@
 ---
 name: guardrails
-version: 0.1.0
+version: 0.2.0
 description: "Set up or check the guardrails in a project's repository: automatic blocks that stop credentials reaching git, stop a fix from rewriting its own failing test, and stop bypass commands and unapproved production changes. They act in the agent's session, at every commit and on every pull request. Use when the user says /guardrails, 'set up the guardrails', 'turn on the guardrails', 'are the guardrails on', 'why was this blocked', or before the first build in a repository. Run once per repository. First version: not yet used on a customer project."
 argument-hint: "[status]"
 ---
@@ -86,13 +86,14 @@ an agent can no longer edit that file. Leave out any setting that keeps its defa
 {
   "never_edit": ["src/generated/", "legacy/v1/"],
   "ask_before_editing": ["supabase/migrations/*", "infra/*"],
-  "production_commands": ["\\bnetlify\\s+deploy\\b.*--prod", "\\bsupabase\\s+db\\s+push\\b"],
+  "production_commands": ["\\bmake\\s+release\\b", "\\bgh\\s+release\\s+create\\b"],
   "allow_push_to_default_branch": false
 }
 ```
 
-`production_commands` are patterns matched against each shell command. The defaults cover
-Netlify, Vercel, Railway, Fly and Supabase.
+`production_commands` are patterns matched against each shell command. List only the project's
+own: they are added to the built-in ones, which cover Netlify, Vercel, Railway, Fly and Supabase
+and always apply.
 
 ### 4. Install
 
@@ -103,6 +104,11 @@ python3 <this skill's folder>/guard.py install
 It copies the script into the project, switches on the three layers, and prints what is still
 for a person to do. It never overwrites a commit check that is already there; it prints the one
 line to add instead.
+
+If it cannot write a file, it sets up the rest, says which file and which layer is off, and ends
+with a failure. The usual cause is an agent's sandbox protecting the agent's own settings file
+(`.claude/settings.json`). Do not work around that yourself: tell the user, and let them run
+install or approve running it outside the sandbox. Running it again only adds what is missing.
 
 ### 5. Prove it works here
 
@@ -123,6 +129,11 @@ Commit `.guardrails/`, `.claude/settings.json` and `.github/workflows/guardrails
 pull request, with `/ship-it` or by hand. Builder agents work in their own copies of the
 repository made from what is committed. A copy made before this lands has the settings entry
 missing, so it runs unguarded.
+
+Some repositories tell git to ignore `.claude/`. A plain `git add` then skips the settings file
+without saying so, and the in-session block never reaches anyone else. Install names any file
+git ignores and prints the command that adds it (`git add -f .claude/settings.json`). After
+committing, check the file is there with `git ls-files .claude/settings.json`.
 
 ### 7. Hand the last two steps to a person
 
