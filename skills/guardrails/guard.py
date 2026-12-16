@@ -37,17 +37,21 @@ CONFIG_FILE = f"{GUARD_DIR}/config.json"
 WORKFLOW_FILE = ".github/workflows/guardrails.yml"
 SETTINGS_FILE = ".claude/settings.json"
 
+# Always asked about. A project's own production_commands are added to these, never
+# swapped for them: listing one command must not quietly drop the rest.
+BUILT_IN_PRODUCTION_COMMANDS = [
+    r"\bnetlify\s+deploy\b.*--prod",
+    r"\bvercel\b.*--prod",
+    r"\brailway\s+up\b",
+    r"\bfly\s+deploy\b",
+    r"\bsupabase\s+db\s+push\b",
+    r"\bsupabase\s+functions\s+deploy\b",
+]
+
 DEFAULT_CONFIG = {
     "never_edit": [],
     "ask_before_editing": [],
-    "production_commands": [
-        r"\bnetlify\s+deploy\b.*--prod",
-        r"\bvercel\b.*--prod",
-        r"\brailway\s+up\b",
-        r"\bfly\s+deploy\b",
-        r"\bsupabase\s+db\s+push\b",
-        r"\bsupabase\s+functions\s+deploy\b",
-    ],
+    "production_commands": [],
     "allow_push_to_default_branch": False,
     "env_files_allowed": [".env.example", ".env.sample", ".env.template"],
     "allowed_secrets": [],
@@ -486,7 +490,7 @@ def check_command(tool_input, cwd):
                 "they run unlock in their own terminal."
             )
 
-    for pattern in config["production_commands"]:
+    for pattern in BUILT_IN_PRODUCTION_COMMANDS + list(config["production_commands"]):
         if re.search(pattern, command, re.S):
             raise Ask(
                 "This command changes production directly. A person approves it here, "
@@ -701,37 +705,72 @@ def run_status():
     return 0 if all(ok for _, ok, _ in state) else 1
 
 
+def reason(err):
+    return err.strerror or str(err)
+
+
+def put_file(path, text, shown, lost, failed, executable=False):
+    """Write a file install owns. A refusal is reported in plain words, not as a crash:
+    an agent's sandbox often protects the settings file, and a traceback hides that."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        if executable:
+            path.chmod(0o755)
+    except OSError as err:
+        failed.append(f"{shown}: {reason(err)}. {lost}")
+        return False
+    return True
+
+
+def ignored_by_git(root, paths):
+    """Those of `paths` a plain 'git add' would skip. Files git already tracks are not listed."""
+    return [
+        path for path in paths
+        if subprocess.run(["git", "check-ignore", "-q", path], cwd=str(root), capture_output=True).returncode == 0
+    ]
+
+
 def run_install():
     root = repo_root(os.getcwd())
     if not root:
         print("guardrails: run install inside the project's git repository", file=sys.stderr)
         return 1
-    done, todo = [], []
+    done, todo, failed = [], [], []
 
     target = root / GUARD_FILE
-    target.parent.mkdir(parents=True, exist_ok=True)
     source = Path(__file__).resolve()
-    if source != target.resolve():
-        shutil.copyfile(source, target)
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if source != target.resolve():
+            shutil.copyfile(source, target)
+    except OSError as err:
+        raise RuntimeError(f"could not write {GUARD_FILE}: {reason(err)}. Nothing was set up.")
     done.append(GUARD_FILE)
 
     config = root / CONFIG_FILE
-    if not config.exists():
-        config.write_text(json.dumps(DEFAULT_CONFIG, indent=2) + "\n")
+    if not config.exists() and put_file(
+        config, json.dumps(DEFAULT_CONFIG, indent=2) + "\n", CONFIG_FILE,
+        "The built-in settings apply until it is there.", failed,
+    ):
         done.append(CONFIG_FILE)
 
     settings_path = root / SETTINGS_FILE
+    in_session_off = "The in-session block is not on."
     try:
         settings = json.loads(settings_path.read_text()) if settings_path.is_file() else {}
     except ValueError:
         settings = None
-    if not isinstance(settings, dict):
         todo.append(f"{SETTINGS_FILE} is not valid JSON, so the in-session block was not added. Fix the file and run install again.")
-    elif GUARD_FILE not in json.dumps(settings):
+    except OSError as err:
+        settings = None
+        failed.append(f"{SETTINGS_FILE}: {reason(err)}. {in_session_off}")
+    if settings is not None and not isinstance(settings, dict):
+        todo.append(f"{SETTINGS_FILE} is not valid JSON, so the in-session block was not added. Fix the file and run install again.")
+    elif settings is not None and GUARD_FILE not in json.dumps(settings):
         settings.setdefault("hooks", {}).setdefault("PreToolUse", []).append(HOOK_ENTRY)
-        settings_path.parent.mkdir(parents=True, exist_ok=True)
-        settings_path.write_text(json.dumps(settings, indent=2) + "\n")
-        done.append(SETTINGS_FILE)
+        if put_file(settings_path, json.dumps(settings, indent=2) + "\n", SETTINGS_FILE, in_session_off, failed):
+            done.append(SETTINGS_FILE)
 
     pre_commit, shared = pre_commit_path(root)
     add_line = f'python3 "$(git rev-parse --show-toplevel)/{GUARD_FILE}" check --staged || exit 1'
@@ -744,21 +783,35 @@ def run_install():
         )
     elif pre_commit.exists():
         todo.append(f"{pre_commit} already exists and was left alone. Add this line to it: {add_line}")
-    else:
-        pre_commit.parent.mkdir(parents=True, exist_ok=True)
-        pre_commit.write_text(PRE_COMMIT)
-        pre_commit.chmod(0o755)
+    elif put_file(pre_commit, PRE_COMMIT, str(pre_commit), "The commit check is not on.", failed, executable=True):
         done.append(f"{pre_commit} (this copy of the repository only)")
 
     workflow = root / WORKFLOW_FILE
-    if not workflow.exists():
-        workflow.parent.mkdir(parents=True, exist_ok=True)
-        workflow.write_text(WORKFLOW)
+    if not workflow.exists() and put_file(
+        workflow, WORKFLOW, WORKFLOW_FILE, "The pull request check is not on.", failed
+    ):
         done.append(WORKFLOW_FILE)
 
     print("Set up:")
     for item in done:
         print(f"  {item}")
+    if failed:
+        print("\nCould not set up:")
+        for item in failed:
+            print(f"  {item}")
+        print(
+            "\n  Nothing was removed. Once the file can be written, run install again: it only adds\n"
+            "  what is missing. An agent's sandbox often protects the agent's own settings file. If\n"
+            "  that is what stopped this, the person you work for runs install themselves, or\n"
+            "  approves running it outside the sandbox."
+        )
+    skipped = ignored_by_git(root, [GUARD_FILE, CONFIG_FILE, SETTINGS_FILE, WORKFLOW_FILE])
+    if skipped:
+        it = "it" if len(skipped) == 1 else "them"
+        todo.append(
+            f"git ignores {', '.join(skipped)} in this repository, so a plain 'git add' skips {it}. "
+            f"Add {it} with: git add -f {' '.join(skipped)}"
+        )
     todo += [
         f"Commit {GUARD_DIR}/, {SETTINGS_FILE} and {WORKFLOW_FILE} through a pull request before any build starts.",
         "Ask whoever administers the repository to make the 'guardrails' check required on the default branch.",
@@ -767,7 +820,7 @@ def run_install():
     print("\nStill for a person to do:")
     for item in todo:
         print(f"  {item}")
-    return 0
+    return 1 if failed else 0
 
 
 def main(argv):

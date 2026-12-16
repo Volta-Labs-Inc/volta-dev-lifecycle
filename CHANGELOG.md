@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.1.0 (16 Dec 2026)
+
+- `/guardrails` 0.2.0: three fixes from its first real use, on this repository. A project's own production commands are now added to the built-in ones; before, listing one quietly dropped the rest. When install cannot write a file, usually because an agent's sandbox protects the agent's settings, it sets up the other layers, says in plain words which file and which layer is off, and ends with a failure, where it used to crash. Install also names any file git ignores and prints the command that adds it, so the in-session block is not left out of the commit.
+
 ## v3.0.1 (15 Dec 2026)
 
 - `/solution-brief` 3.0.1: when someone else saved a newer version first, the skill shows what changed and waits for a fresh yes before saving on top of it. An earlier "save it" no longer carries through.
