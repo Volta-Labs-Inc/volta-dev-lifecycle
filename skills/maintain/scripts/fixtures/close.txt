@@ -1,0 +1,9 @@
+MAINTENANCE CLOSED #57
+
+Trigger:  bug, found 6 Mar 2027
+Fix:      PR #58, merge commit 4c1e9a7
+Test:     tests/orders/ready-email.test.js, "marking ready twice sends one email"; runs in npm test on every pull request
+Before:   FAILED on 9b02d4e, the commit before the fix, re-run in this session: two emails sent, one expected
+Now:      PASSES on 4c1e9a7
+Live:     marked a test order ready twice on the live site on 9 Mar 2027 and one email arrived
+Open:     none

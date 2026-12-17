@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.2.0 (16 Dec 2026)
+
+- New skill, `/maintain` 0.1.0: the lifecycle becomes a loop. A production incident, a reported bug or a scheduled scan's finding is written up as a Maintenance Report on a new GitHub issue, with the approved requirement it broke and the test that would have caught it, and that issue goes back to `/scope`. After the fix ships, `/maintain close` shows that the test failed on the code from before the fix, passes now and runs in the project's regular checks. A small check refuses a report with no test and a close record for a test nobody saw fail. A person starts it; nothing runs by itself. First version: not yet used on a customer project.
+
 ## v3.1.0 (16 Dec 2026)
 
 - `/guardrails` 0.2.0: three fixes from its first real use, on this repository. A project's own production commands are now added to the built-in ones; before, listing one quietly dropped the rest. When install cannot write a file, usually because an agent's sandbox protects the agent's settings, it sets up the other layers, says in plain words which file and which layer is off, and ends with a failure, where it used to crash. Install also names any file git ignores and prints the command that adds it, so the in-session block is not left out of the commit.

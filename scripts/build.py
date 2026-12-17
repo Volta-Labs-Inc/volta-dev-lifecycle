@@ -3,7 +3,7 @@
 
 Reads each skill's name, version and description from its SKILL.md, then writes:
   dist/<skill>-<version>.zip             one per skill, the skill folder at the top level
-  dist/volta-dev-lifecycle-<version>.zip all ten skill folders side by side
+  dist/volta-dev-lifecycle-<version>.zip all eleven skill folders side by side
   docs/index.html                        the guide, linking to the GitHub release downloads
 
 Standard library only. Zips are reproducible: same files in, same bytes out.
@@ -38,6 +38,7 @@ LIFECYCLE = [
     ("start-work", "5 · Build", "What each builder agent runs: builds against the two contracts, test-first, and reports proof for every requirement. You rarely call it yourself.", ["scope", "document"]),
     ("ship-it", "6 · Ship", "Runs the security checks, commits, opens and merges the pull request, cleans up the branch, then confirms the change works in production.", ["document"]),
     ("outcome-brief", "7 · Outcome", "Writes the Outcome Brief a customer confirms once the work has been in use: whether the problem was solved against the target in the Problem Brief, what that did for the business, how much the solution is used and what happens next. Every number is labelled as a reading, an estimate or a verbal report. Volta-run. First version: it has not yet been through a full engagement.", []),
+    ("maintain", "8 · Maintain", "Turns a production incident, a reported bug or a scheduled scan's finding into a Maintenance Report on a new GitHub issue: what happened, which approved requirement it broke, and the test that would have caught it. The issue goes back to /scope. After the fix ships, its close step shows that the test failed before the fix, passes now and stays in the project's checks. A person starts it; nothing runs by itself. First version: not yet used on a customer project.", ["scope"]),
     ("grill-me", "Optional", "Interviews you one question at a time about a plan you already have, recommends an answer for each open decision and pushes back on weak ones. Try it before /scope to test whether the solution brief's approach holds up, before /document to challenge a risky technical approach, or any time a decision feels shaky. It works in the Claude app too, with no install.", []),
 ]
 
@@ -184,7 +185,7 @@ def guide(metas: dict) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>AI Solution Development Lifecycle | Guide</title>
-  <meta name="description" content="Ten agent skills that take customer work from an agreed problem to a verified change in production and a measured result, with downloads.">
+  <meta name="description" content="Eleven agent skills that take customer work from an agreed problem to a verified change in production and a measured result, and bring what goes wrong afterwards back in as new work, with downloads.">
   <link rel="canonical" href="{GUIDE_URL}">
   <style>{STYLE}  </style>
 </head>
@@ -197,10 +198,10 @@ def guide(metas: dict) -> str:
     <main>
       <article aria-labelledby="doc-title">
         <h1 id="doc-title">AI Solution Development Lifecycle</h1>
-        <p class="subhead">Ten agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result. Version {e(RELEASE_VERSION)}.</p>
+        <p class="subhead">Eleven agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result, and bring what goes wrong afterwards back in as new work. Version {e(RELEASE_VERSION)}.</p>
         <div class="copy">
-          <p>Each skill hands its result to the next, so use them in order: problem brief, solution brief, scope, document, orchestrate (which runs start-work for you), then ship it. Once the work has been in use, the outcome brief reports what it did. Guardrails is set up once in each repository, before the first build. Grill me is optional: bring it in whenever you want a plan stress-tested.</p>
-          <p>{link(f"{RELEASE_URL}/{set_zip}", "Download all ten")} or browse the source on {link(REPO_URL, "GitHub")}.</p>
+          <p>Each skill hands its result to the next, so use them in order: problem brief, solution brief, scope, document, orchestrate (which runs start-work for you), then ship it. Once the work has been in use, the outcome brief reports what it did. When something goes wrong after go-live, maintain writes it up with the test that would have caught it and sends it back to scope. Guardrails is set up once in each repository, before the first build. Grill me is optional: bring it in whenever you want a plan stress-tested.</p>
+          <p>{link(f"{RELEASE_URL}/{set_zip}", "Download all eleven")} or browse the source on {link(REPO_URL, "GitHub")}.</p>
 
           <h2>The skills</h2>
           <div class="table-wrap">
@@ -223,12 +224,13 @@ def guide(metas: dict) -> str:
             <li><strong>Write the delivery contract.</strong> Run <code>/document</code> on that issue. It adds how you'll build it and how each requirement will be proved.</li>
             <li><strong>Build it.</strong> Run <code>/orchestrate</code>. It runs builder agents, checks their proof and comes back to you only for decisions.</li>
             <li><strong>Ship it.</strong> Run <code>/ship-it</code>. It commits, opens and merges the pull request, and confirms the change works in production.</li>
+            <li><strong>When something goes wrong after go-live,</strong> run <code>/maintain</code>. It writes up the incident, bug or scan finding on a new GitHub issue, with the test that would have caught it. Once Volta has agreed the hours for the fix, that issue goes back to step 5.</li>
           </ol>
           <p>To see what a finished issue looks like after steps 5 and 6, read the {link(f"{REPO_URL}/blob/main/examples/worked-example.md", "worked example")}.</p>
           <div class="notice"><strong>Good to know</strong><p><code>/ship-it</code> merges a routine pull request itself once its checks pass. A change that affects who can reach data, or that the repository's owner wants reviewed, waits for a second person's approval first. On a repository you don't administer, every change waits unless its owner has agreed that routine changes merge on green checks. Agree with the customer how changes get reviewed before you use it on their repository.</p></div>
 
           <h2>Install</h2>
-          <p>Download the full set and unzip it into your agent tool's skills folder, keeping the skill folders side by side. Several skills use files that ship with another one, so install all ten.</p>
+          <p>Download the full set and unzip it into your agent tool's skills folder, keeping the skill folders side by side. Several skills use files that ship with another one, so install all eleven.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th scope="col">Tool</th><th scope="col">Every project</th><th scope="col">One repository</th></tr></thead>
