@@ -1,5 +1,10 @@
 # Changelog: outcome-brief
 
+## 0.4.0 (20 Dec 2026)
+
+- Takes the discovery hours used from Volta Sync (`read_project`), where builders now log them, not from the Solution Brief. A Live brief that prints only the total no longer stops it for missing spend.
+- When Sync has no hours for the project, or they can't be read, the page shows the gap and the hand-back says so. It never works the figure out from posts or a brief.
+
 ## 0.3.0 (14 Dec 2026)
 
 - Reads the Solution Brief 3.0 from Volta Sync (`read_brief`), not from a separate page; the Problem Brief is read as before. It drafts only from a version above 1.0 with the status Live, which only Volta can save; a builder's 0.N page that claims Live stops it, with the reason.

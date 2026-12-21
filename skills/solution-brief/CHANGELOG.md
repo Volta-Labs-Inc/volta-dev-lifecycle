@@ -1,5 +1,14 @@
 # Changelog: solution-brief
 
+## 4.0.0 (20 Dec 2026)
+
+Discovery hours are logged in Volta Sync, not in posts or the brief. The brief no longer hands `/outcome-brief` the hours used, so this is a major version.
+
+- **Builders log their hours in Sync** as they work: in Budget on the project page, or from their AI tool with `list_hours`, `prepare_hours_change` and `confirm_hours_change`. Nothing is saved until the person says yes to the preview. Without the Sync connector, they use the website, or Volta logs the hours for them.
+- **No post states hours used.** The Result and Weekly update drafts no longer ask for them. An Experiment still gives the hours it needs.
+- **Volta sets and changes the total in Sync:** at Set up, after saving the first version, and in Review, when a builder makes the case for more.
+- **The brief prints only the total,** such as "30 hours", in the status line and in Budget and time box. The page check refuses hours used, totals that differ between the two places, and the old wording about hours in posts and weekly updates. A current brief that still prints hours used is corrected at its next save.
+
 ## 3.0.1 (15 Dec 2026)
 
 - **When someone else saved first, the skill now stops and asks.** It shows what changed in the newer version, says which of the person's changes still hold, and saves on top of it only after a fresh yes. Before, an earlier "save it" could carry through, so the next number was saved before the person had seen what changed.
