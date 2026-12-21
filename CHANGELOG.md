@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.0.0 (20 Dec 2026)
+
+- `/solution-brief` 4.0.0: builders log discovery hours in Volta Sync, on the project page or from their AI tool, and no post states hours used. Volta sets and changes the total in Sync. The brief prints only the total, and the page check refuses hours used.
+- `/outcome-brief` 0.4.0: takes the discovery hours used from Sync, and no longer stops when a Live Solution Brief prints only the total. If Sync has no hours, it says so.
+- Needs the Volta Sync release that logs discovery hours. Release this after it, on the same day.
+
 ## v3.2.0 (16 Dec 2026)
 
 - New skill, `/maintain` 0.1.0: the lifecycle becomes a loop. A production incident, a reported bug or a scheduled scan's finding is written up as a Maintenance Report on a new GitHub issue, with the approved requirement it broke and the test that would have caught it, and that issue goes back to `/scope`. After the fix ships, `/maintain close` shows that the test failed on the code from before the fix, passes now and runs in the project's regular checks. A small check refuses a report with no test and a close record for a test nobody saw fail. A person starts it; nothing runs by itself. First version: not yet used on a customer project.

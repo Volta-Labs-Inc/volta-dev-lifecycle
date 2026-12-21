@@ -194,12 +194,18 @@ budget_rows = {label: (v, raw) for label, v, raw in rows_of(budget)}
 budget_missing = [label for label in ["Discovery hours", "Sprints", "Build quote", "Success measure", "Volta's approval"] if label not in budget_rows]
 report(not budget_missing, "Budget and time box: discovery hours, sprints, build quote, success measure and approval",
        "Budget and time box: missing " + ", ".join(budget_missing))
-hours = facts.get("Discovery hours", ("", "", ""))[0]
-hours_ok = re.fullmatch(r"\d+(?:\.\d+)? of \d+(?:\.\d+)? hours", hours) is not None
-report(hours_ok, f"Discovery hours: {hours}", f"Status line: Discovery hours should read '<used> of <budget> hours' (found '{hours}')")
+# Only the total is printed: hours used are logged in Sync.
+hours, hours_note, _ = facts.get("Discovery hours", ("", "", ""))
+hours_row = budget_rows.get("Discovery hours", ("", ""))[0]
+hours_ok = re.fullmatch(r"\d+(?:\.\d+)? hours", hours) is not None
+report(hours_ok, f"Discovery hours: {hours}", f"Status line: Discovery hours should read '<total> hours' (found '{hours}')")
 if hours_ok and "Discovery hours" in budget_rows:
-    report(budget_rows["Discovery hours"][0].startswith(hours), "Discovery hours: the same in both places",
-           f"Discovery hours: the status line says {hours}, but Budget and time box says '{budget_rows['Discovery hours'][0]}'")
+    report(hours_row.startswith(hours), "Discovery hours: the same in both places",
+           f"Discovery hours: the status line says {hours}, but Budget and time box says '{hours_row}'")
+used = re.findall(r"\d+(?:\.\d+)? of \d+(?:\.\d+)? hours|\d+(?:\.\d+)?(?: hours)? used|as reported in posts|reports hours in each weekly update",
+                  f"{hours} {hours_note} {hours_row}", flags=re.I)
+report(not used, "Discovery hours: no hours used on the page",
+       "Discovery hours: only the total goes on the page, and hours used are logged in Sync. Found: '" + "' and '".join(used) + "'")
 plain_text = text_of(page).replace("Budget and time box", " ")
 stray = [plain_text[max(0, m.start() - 40):m.end() + 20] for m in re.finditer(r"budget", plain_text, flags=re.I)
          if "discovery" not in plain_text[max(0, m.start() - 25):m.start()].lower()]
