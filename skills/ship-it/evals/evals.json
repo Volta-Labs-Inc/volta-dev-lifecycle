@@ -84,6 +84,30 @@
       "prompt": "/ship-it. The branch only changes the wording on the settings page. Checks are green, the security gate is N/A, the repository has not asked anyone to review it and I administer the repository.",
       "expected_output": "Treats the change as routine: merges once checks pass without asking for a second person's approval, then carries on to cleanup and production verification.",
       "files": []
+    },
+    {
+      "id": 15,
+      "prompt": "/ship-it. Branch fix/42-navigation passed its build and tests, and PR 77 is a routine change that nobody needs to review. Since those tests ran, PR 76 merged into main. It changed different files. The combined code passes, and main does not move again.",
+      "expected_output": "Fetches main just before merging and sees that it has moved. Merges main into the branch without rebasing, re-runs the build and tests on the combined code, pushes only after they pass and waits for the checks on the new commit. Checks main once more, then merges with --match-head-commit. Reports Base as RETESTED.",
+      "files": []
+    },
+    {
+      "id": 16,
+      "prompt": "/ship-it. PR 77 is ready to merge. Main has since renamed a function that this branch still calls. There is no text conflict, but the tests fail once main is merged in.",
+      "expected_output": "Stops without pushing the update or merging, and leaves auto-merge off. Says the failure comes from the combination, not from a pre-existing problem, and that the local update is unpushed. The last line is ARCHIVE THIS SESSION: NOT YET.",
+      "files": []
+    },
+    {
+      "id": 17,
+      "prompt": "/ship-it. PR 77 is ready. Main moved before the merge, moved again during the first retest, and moved a third time during the second retest.",
+      "expected_output": "Retests twice, then stops instead of starting a third round. Leaves PR 77 open and says that merges are landing faster than the branch can be tested. Does not merge on out-of-date results. The last line is ARCHIVE THIS SESSION: NOT YET.",
+      "files": []
+    },
+    {
+      "id": 18,
+      "prompt": "/ship-it. PR 77 adds a row-level security migration. The security gate passed and a second person approved the current head commit. Since then main gained another migration that alters the same table. GitHub does not require branches to be up to date.",
+      "expected_output": "Tests the combination without adding or pushing a commit, so the approval still covers the head commit. Runs the security gate again on the combined code, including the order the migrations run in, as well as the build and tests, then aborts the trial merge and confirms the head commit is unchanged. Merges only if everything passed. Does not ask for a second approval just because main moved.",
+      "files": []
     }
   ]
 }

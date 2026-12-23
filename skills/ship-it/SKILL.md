@@ -1,6 +1,6 @@
 ---
 name: ship-it
-version: 1.3.0
+version: 1.4.0
 description: "Use when the user asks to ship completed local code changes: verify branch safety, run build/tests, select the commit file scope automatically, draft the commit message, update changelog when appropriate, push the branch, create a GitHub PR, review the PR and fix the defects the scope already decides, get its checks green, automatically merge conflict-free PRs without bypassing required checks, clean up the merged branch, record live production verification on the GitHub issue, and end with an explicit verdict on whether the session is safe to archive. Do not use for reviewing or editing this skill itself."
 ---
 
@@ -571,6 +571,74 @@ there is no waiver. Only its administrator can set that rule aside.
 
 If neither shows a required review or a required check (including when the calls fail), nothing on GitHub stops unreviewed changes going straight into the default branch. Unless the user already said to merge, or administers the repository (`gh repo view --json viewerPermission -q .viewerPermission` prints `ADMIN`, so the branch rules are theirs to set), tell them that and ask one question: merge now, or leave the PR open for review? If they choose to leave it open, set `MERGE_STATUS = BLOCKED` (reason: left open for review at the user's request) and continue; Step 12 defers cleanup as for any unmerged PR.
 
+#### Test against the latest default branch
+
+The build, tests and checks so far may not include work that has merged since. Two branches can
+each pass, merge without a text conflict, and still break the default branch together. Do this last,
+once nothing above holds the merge:
+
+```bash
+default_branch=$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name) &&
+git fetch origin "+refs/heads/$default_branch:refs/remotes/origin/$default_branch" &&
+git rev-parse "origin/$default_branch" &&
+{ git merge-base --is-ancestor "origin/$default_branch" HEAD; echo "is-ancestor exit: $?"; }
+```
+
+- **Exit 0:** the branch already contains the latest default branch. Record `BASE_STATUS = CURRENT`,
+  or keep `RETESTED` from earlier in this run, and go on to the merge.
+- **Exit 1:** the default branch has moved. If the commit printed is one this run already tested
+  without pushing (below), keep `RETESTED` and go on to the merge. Otherwise retest as follows.
+- **Anything else, including a failed fetch:** STOP. An unknown base is not a current one.
+
+**Bring the default branch in** with a merge, never a rebase, so nothing is force-pushed. Run one of
+these two, depending on whether a second person has already approved the current head commit.
+
+Not approved by a second person: update the branch.
+
+```bash
+default_branch=$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name) &&
+git merge --no-edit --no-autostash "origin/$default_branch"
+```
+
+Already approved: try the merge without committing it. A new commit would need a new approval.
+
+```bash
+default_branch=$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name) &&
+git merge --no-commit --no-ff --no-autostash "origin/$default_branch"
+```
+
+If the merge fails, run `git rev-parse -q --verify MERGE_HEAD`. If it prints a commit, the two
+conflict: list the files with `git diff --name-only --diff-filter=U`, then `git merge --abort`. If it
+prints nothing, git refused to start, usually because uncommitted files are in the way; leave them
+alone. STOP and report either case. Do not resolve the conflict, stash or discard anything here.
+
+Then test the combined code. If you STOP at any point below with an uncommitted merge in place, run
+`git merge --abort` first:
+
+1. Read what came in: `git diff HEAD^1 HEAD` after an update, `git diff --cached` when nothing was
+   committed. If it changes a dependency lockfile, install dependencies first.
+2. If `SECURITY_GATE` is not `N/A` and what came in touches anything on Step 5's trigger list, run
+   the gate again on the combined code. Include the order migrations will run in: two branches can
+   each add one that works only before the other. An earlier waiver does not cover the combination.
+3. Re-run Step 7's build and tests, under the same failure rules. A failure that appears only now
+   comes from the combination. It is not pre-existing, so STOP.
+4. Finish according to the merge you ran:
+   - **Updated branch:** push it as in Step 9, wait for the checks on the new head commit as in Step
+     10A part 4, and add the new results to the PR's Test Plan. A failed check is a STOP.
+   - **Nothing committed:** run `git merge --abort` and confirm that `git rev-parse HEAD` is still the
+     approved commit. Note the default-branch commit you tested.
+5. Record `BASE_STATUS = RETESTED` and run the check at the top of this section again, because the
+   default branch may have moved in the meantime.
+
+**Retest at most twice per run.** If the default branch has moved yet again, STOP and leave the PR
+open. Report that merges are landing faster than this branch can be tested.
+
+**On any STOP in this section,** record `BASE_STATUS = BLOCKED` and `MERGE_STATUS = BLOCKED`, leave
+auto-merge off, and continue to Step 12, which defers cleanup. If an update was merged locally but not
+pushed, say so and leave it on the branch for the fix.
+
+#### Merge
+
 Pick the merge method the repository allows, preferring merge, then squash, then rebase:
 
 ```bash
@@ -581,12 +649,15 @@ gh repo view --json mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed
 Enable GitHub auto-merge with that method:
 
 ```bash
-gh pr merge "$PR_URL" --auto "$MERGE_FLAG"
+gh pr merge "$PR_URL" --auto "$MERGE_FLAG" --match-head-commit "$(git rev-parse HEAD)"
 ```
+
+`--match-head-commit` makes GitHub refuse if the PR no longer points at the commit you tested. If it
+refuses, STOP and report the unexpected commit.
 
 This merges immediately when requirements are already satisfied, or waits for required checks and reviews. Never use `--admin`, bypass branch protection, or merge a conflicting PR.
 
-If auto-merge is unavailable, run `gh pr merge "$PR_URL" "$MERGE_FLAG"` only when the PR is conflict-free and every required check has passed. Otherwise STOP and report the unmet requirement.
+If auto-merge is unavailable, run the same command without `--auto` only when the PR is conflict-free and every required check has passed. Otherwise STOP and report the unmet requirement.
 
 **Wait for the merge to land before concluding.** When a repository has no required checks — the common case — the merge completes within seconds, but GitHub often still reports `OPEN` on an immediate read. Concluding from that first read would defer the cleanup that Step 12 exists to perform. Poll briefly instead:
 
@@ -596,14 +667,19 @@ for i in $(seq 1 10); do
   [ "$state" = "MERGED" ] && break
   sleep 3
 done
-gh pr view "$PR_URL" --json state,mergedAt,autoMergeRequest,url
+gh pr view "$PR_URL" --json state,mergedAt,autoMergeRequest,mergeStateStatus,url
 ```
+
+If the PR is still open and `mergeStateStatus` is `BEHIND`, GitHub requires an up-to-date branch and
+the default branch has moved again. Turn auto-merge off (`gh pr merge "$PR_URL" --disable-auto`) and
+return to "Test against the latest default branch", within the same limit of two. Update and push the
+branch this time even if it was approved, then check "Who approves the merge" again.
 
 Record `MERGE_STATUS`:
 
 - `MERGED` — `state` is `MERGED`. Continue to Step 12; the campsite phase runs.
 - `AUTO_MERGE_ENABLED` — still `OPEN` after polling, with an `autoMergeRequest` present. Real required checks are pending; cleanup is deferred.
-- `BLOCKED` — anything else (conflicts, unmet requirements, auto-merge unavailable, or waiting for a second person's approval).
+- `BLOCKED` — anything else (conflicts, unmet requirements, auto-merge unavailable, a stop while testing against the latest default branch, or waiting for a second person's approval).
 
 Roughly 30 seconds of polling separates "checks are genuinely running" from "GitHub hasn't caught up yet". Do not extend it into a long wait for a slow CI suite — that's what `AUTO_MERGE_ENABLED` and the cleanup-only re-entry in Step 1 are for.
 
@@ -734,6 +810,7 @@ PR:       #[pr-number]
 URL:      [pr-url]
 Branch:   [branch-name] → [default-branch]
 Merge:    [MERGED / AUTO_MERGE_ENABLED / BLOCKED]
+Base:     [CURRENT / RETESTED / BLOCKED, or "not run" with the reason]
 
 Status:
   Build:     [PASS/SKIPPED, or "not run (cleanup-only re-entry)"]
@@ -782,6 +859,7 @@ PR:       #[pr-number]
 URL:      [pr-url]
 Branch:   [branch-name] → [default-branch]
 Merge:    [MERGED / AUTO_MERGE_ENABLED / BLOCKED]
+Base:     [CURRENT / RETESTED / BLOCKED, or "not run" with the reason]
 
 Status:
   Build:     [PASS/SKIPPED, or "not run (cleanup-only re-entry)"]
@@ -907,6 +985,8 @@ Do not archive the session yourself. The line tells the user it is safe; archivi
 | Review finds a choice the scope does not make | Ask the user one question with a recommended answer; do not merge until answered (`REVIEW_STATUS = WAITING`) |
 | A defect or failing check survives two fix rounds | STOP before merging (`REVIEW_STATUS = BLOCKED`); report what fails and why |
 | Merge conflicts | STOP, report the conflicting PR, and do not merge |
+| Default branch moved since the tests ran | Test the combined code before merging, at most twice per run, then STOP (Step 11) |
+| Tests fail only once the default branch is merged in | STOP; do not push or merge, leave auto-merge off, and report the combination as the cause |
 | Required checks block merge | Leave auto-merge enabled when possible; otherwise report the unmet check |
 | The change needs a second person and nobody has approved | Do not merge. Request the review, set `MERGE_STATUS = BLOCKED` and name who is being waited on; merge without it only on the user's recorded waiver, and never on a repository they do not administer |
 | Guardrail check finds a credential or environment file in the branch | STOP - remove it, have it replaced at its provider if it was real, and rebuild the branch so it is gone from the history |
@@ -938,6 +1018,7 @@ Do not archive the session yourself. The line tells the user it is safe; archivi
 - Does not soften security wording anywhere except the public changelog
 - Does not pause for routine commit-scope approval when `/ship-it` was invoked — report the selected files and continue
 - Does not stage secrets, `.env.local`, or clearly unrelated dirty files without an explicit user decision when ownership is ambiguous
+- Does not start a merge on tests that ran against an older default branch, or rebase to catch up
 - Does not bypass merge conflicts, required checks, reviews, or branch protection
 - Does not approve its own pull request, or count its own review as the second person's approval
 - Does not decide behaviour the approved scope leaves open; review findings that need such a choice go to the user
@@ -956,7 +1037,8 @@ Do not archive the session yourself. The line tells the user it is safe; archivi
 [... do your work ...]
 [... verify it works ...]
 /ship-it               # End: commits, pushes, creates PR, reviews it and fixes what
-                        #      it finds until checks are green, merges if conflict-free,
+                        #      it finds until checks are green, retests if the default
+                        #      branch has moved, merges if conflict-free,
                         #      and — once merged — deletes the branch (local + origin),
                         #      removes the worktree if the work was done in one, and
                         #      returns to a fresh default branch (the campsite phase),
