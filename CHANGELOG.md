@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.1.0 (23 Dec 2026)
+
+- `/ship-it` 1.4.0: just before merging, it checks whether other work has reached the default branch since the tests ran. If so, it tests the two together first, and stops if the combination fails. This catches two changes that each pass and merge without a conflict but break the default branch together. An approval already given still stands.
+
 ## v4.0.0 (20 Dec 2026)
 
 - `/solution-brief` 4.0.0: builders log discovery hours in Volta Sync, on the project page or from their AI tool, and no post states hours used. Volta sets and changes the total in Sync. The brief prints only the total, and the page check refuses hours used.

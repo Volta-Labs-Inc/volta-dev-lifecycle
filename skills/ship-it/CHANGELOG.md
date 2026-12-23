@@ -1,5 +1,11 @@
 # Changelog: ship-it
 
+## 1.4.0 (23 Dec 2026)
+
+- Tests against the latest default branch just before merging (Step 11). If other work has merged since the tests ran, it brings that work in, re-runs the build and tests on the combined code, and repeats the security gate when both sides touch data access. It stops if the combination fails, or if the default branch keeps moving after two retests. When a second person has already approved the change, it tests the combination without adding a commit, so the approval still stands.
+- Merges only the commit it tested: GitHub refuses if the pull request has changed since.
+- The final report has a new `Base` line.
+
 ## 1.3.0 (12 Dec 2026)
 
 - A change that affects who can reach data, that the repository has asked someone to review, or that touches a path the project marks ask-first now waits for a second person's approval on the pull request before it merges (Step 11). The agent's own review never counts. The user can waive it, with a recorded reason, only on a repository they administer. Routine changes still merge on green checks. On a repository the user does not administer, every change waits for a second person unless its owner has agreed that routine changes merge on green checks.
