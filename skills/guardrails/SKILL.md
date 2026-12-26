@@ -1,7 +1,7 @@
 ---
 name: guardrails
-version: 0.2.0
-description: "Set up or check the guardrails in a project's repository: automatic blocks that stop credentials reaching git, stop a fix from rewriting its own failing test, and stop bypass commands and unapproved production changes. They act in the agent's session, at every commit and on every pull request. Use when the user says /guardrails, 'set up the guardrails', 'turn on the guardrails', 'are the guardrails on', 'why was this blocked', or before the first build in a repository. Run once per repository. First version: not yet used on a customer project."
+version: 0.3.0
+description: "Set up or check the guardrails in a project's repository: automatic blocks that stop credentials reaching git, stop a fix from rewriting its own failing test, and stop bypass commands, unapproved production changes and commands that throw away unsaved work. They act in the agent's session, at every commit and on every pull request. Use when the user says /guardrails, 'set up the guardrails', 'turn on the guardrails', 'are the guardrails on', 'why was this blocked', or before the first build in a repository. Run once per repository. First version: not yet used on a customer project."
 argument-hint: "[status]"
 ---
 
@@ -25,7 +25,8 @@ It is one script, `guard.py`, which sits beside this file. It needs Python 3 and
 | Approving a pull request | A person approves | | |
 | Rewriting or deleting the default branch | Blocked | | |
 | Pushing straight to the default branch | A person approves | | |
-| A command that changes production directly | A person approves | | |
+| A command that changes production directly, or wipes a linked or remote Supabase database | A person approves | | |
+| A git command that would throw away work git cannot get back | A person approves | | |
 | Editing the guardrails themselves | Blocked | | |
 | Editing a path the project lists as never-edit | Blocked | | |
 | Editing a path the project lists as ask-first, or the agent's own settings | A person approves | | |
@@ -38,6 +39,11 @@ The three layers back each other up:
   copy of the repository.
 - **On every pull request** runs on GitHub. Once the repository's administrator makes it a
   required check, it is the layer nobody on the project can skip.
+
+The lost-work rule asks only when there is something to lose: edits that were never committed,
+stashed work, files git has no copy of, or commits that exist on one branch and nowhere else.
+Resetting or restoring a clean copy goes straight through. It reads git commands only, so it does
+not see files removed another way, such as `rm`.
 
 ## Usage
 

@@ -301,6 +301,8 @@ allowed "force-pushing a work branch goes through"
 (cd "$repo" && git switch -q main)
 hook_cmd "$repo" 'git push'
 asks "a bare push while on the default branch asks a person"
+hook_cmd "$repo" 'git push 2>&1 | tail -5'
+asks "a bare push from the default branch asks even when its output is redirected"
 mkdir -p "$repo/.guardrails"
 printf '{"allow_push_to_default_branch": true}\n' >"$repo/.guardrails/config.json"
 hook_cmd "$repo" 'git push origin main'
@@ -324,6 +326,79 @@ hook_cmd "$repo" 'netlify deploy --prod --dir=dist'
 asks "a production deploy asks a person"
 hook_cmd "$repo" 'supabase db push'
 asks "changing the live database asks a person"
+
+hook_cmd "$repo" 'supabase db reset --linked'
+asks "wiping the linked database asks a person"
+hook_cmd "$repo" 'npx supabase@latest db reset --db-url "$DATABASE_URL"'
+asks "wiping a database by its address asks a person"
+hook_cmd "$repo" 'supabase db reset'
+allowed "wiping the local practice database goes through"
+
+work="$(new_repo unsaved-work)"
+(cd "$work" && git branch feature/other)
+for discard in 'git reset --hard' 'git reset --hard HEAD~1' 'git checkout -- .' 'git checkout .' 'git checkout src/app.py' \
+	'git checkout HEAD -- src/app.py' 'git checkout -f feature/other' 'git switch --discard-changes feature/other' \
+	'git switch -f feature/other' 'git restore .' 'git restore --staged --worktree src/app.py' 'git restore -SW src/app.py'; do
+	hook_cmd "$work" "$discard"
+	allowed "with nothing unsaved, '$discard' goes through"
+done
+printf 'print("unsaved")\n' >"$work/src/app.py"
+for discard in 'git reset --hard' 'git reset --hard HEAD~1' 'git checkout -- .' 'git checkout .' 'git checkout src/app.py' \
+	'git checkout HEAD -- src/app.py' 'git checkout -f feature/other' 'git switch --discard-changes feature/other' \
+	'git switch -f feature/other' 'git restore .' 'git restore --staged --worktree src/app.py' 'git restore -SW src/app.py' \
+	'npm test && git reset --hard' "git -C $work reset --hard" "cd $work/src && git restore app.py" \
+	'open https://example.com/#top && git reset --hard' 'cd "$SOMEWHERE" && git reset --hard' \
+	"echo it's broken; git reset --hard"; do
+	hook_cmd "$work" "$discard"
+	asks "with unsaved work, '$discard' asks a person"
+done
+says "the question says what would be lost" "cannot be recovered"
+hook_cmd "$work" 'git restore src/app.py 2>/dev/null'
+asks "hiding the output does not hide lost work"
+hook_cmd "$work" 'git reset --hard && git commit --no-verify -m x'
+blocked "a question about lost work never replaces a block"
+hook_cmd "$work" $'# it\'s ready\ngit commit -n -m x'
+blocked "a comment with an apostrophe does not hide the command after it"
+hook_cmd "$work" 'open https://example.com/#top && git commit --no-verify -m x'
+blocked "a # inside a web address does not hide the command after it"
+for keep in 'git reset' 'git reset --soft HEAD~1' 'git reset src/app.py' 'git restore --staged src/app.py' 'git restore tests/test_app.py' \
+	'git checkout -- tests/test_app.py' 'git checkout feature/other' 'git checkout -b feature/new' 'git switch feature/other' \
+	'git switch -c feature/new' 'git stash' 'git stash push -u -m later' 'git stash pop' 'git stash list' 'git merge --abort' \
+	'git clean -n' 'git clean -nfd' 'git commit -m "git reset --hard is risky"' $'git checkout feature/other\nls src' \
+	'git checkout feature/other >/dev/null 2>&1' 'git restore tests/test_app.py 2>/dev/null'; do
+	hook_cmd "$work" "$keep"
+	allowed "'$keep' goes through with unsaved work"
+done
+for gone in 'git clean -fd' 'git clean -xdf' 'git clean --force' 'git stash drop' 'git stash drop stash@{1}' 'git stash clear'; do
+	hook_cmd "$work" "$gone"
+	asks "'$gone' asks a person"
+done
+
+branches="$(new_repo branch-deletes)"
+git init -q --bare "$TMP_ROOT/branch-deletes.git"
+(
+	cd "$branches" || exit 1
+	git remote add origin "$TMP_ROOT/branch-deletes.git"
+	git switch -q -c feature/saved && git commit -q --allow-empty -m saved && git push -q origin feature/saved 2>/dev/null
+	git switch -q -c feature/only-here main && git commit -q --allow-empty -m "only here"
+	git switch -q main
+	git worktree add -q -b feature/tree "$TMP_ROOT/branch-tree" main
+)
+hook_cmd "$branches" 'git branch -D feature/saved'
+allowed "force-deleting a branch that is on the remote goes through"
+hook_cmd "$branches" 'git branch -D feature/saved feature/only-here'
+asks "force-deleting a branch whose commits are nowhere else asks a person"
+hook_cmd "$branches" 'git branch --delete --force feature/only-here'
+asks "the long form of force-deleting a branch asks a person"
+hook_cmd "$branches" 'git branch -d feature/only-here'
+allowed "a plain branch delete goes through, because git refuses it when work would be lost"
+hook_cmd "$branches" "git worktree remove --force $TMP_ROOT/branch-tree"
+allowed "force-removing a clean working copy goes through"
+printf 'draft\n' >"$TMP_ROOT/branch-tree/draft.md"
+hook_cmd "$branches" "git worktree remove --force $TMP_ROOT/branch-tree"
+asks "force-removing a working copy with unsaved work asks a person"
+hook_cmd "$branches" "git worktree remove $TMP_ROOT/branch-tree"
+allowed "a plain working copy removal goes through, because git refuses it when work would be lost"
 
 own="$(new_repo own-production-commands)"
 mkdir -p "$own/.guardrails"
