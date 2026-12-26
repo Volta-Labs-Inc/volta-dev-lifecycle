@@ -1,5 +1,13 @@
 # Changelog: guardrails
 
+## 0.3.0 (25 Dec 2026)
+
+- A person now approves any git command that would throw away work git cannot get back: a hard reset, a checkout, switch or restore over uncommitted edits, a forced clean, dropping a stash, and force-deleting a branch or working copy that holds the only copy of something. It asks only when there is something to lose.
+- A person approves wiping a linked or remote Supabase database (`supabase db reset --linked` or `--db-url`). Resetting the local one still goes through.
+- Two ways past the existing blocks are closed. A `#` inside a web address hid the rest of the line, so `--no-verify` after it was missed. Redirecting the output of a bare `git push` from the default branch hid the push.
+- A command that starts with `cd` is now checked in the folder it moves to.
+- Projects that already have the guardrails keep their own copy of the script, so they get these rules only when a person installs again.
+
 ## 0.2.0 (16 Dec 2026)
 
 Three fixes from the first real use, on the lifecycle's own repository.

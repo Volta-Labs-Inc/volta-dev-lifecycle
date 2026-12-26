@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.0 (25 Dec 2026)
+
+- `/guardrails` 0.3.0: a person now approves any git command that would throw away unsaved work, and any command that wipes a linked or remote Supabase database. It asks only when there is something to lose, so ordinary resets go straight through. Two ways past the existing blocks are also closed: a `#` in a web address earlier on the line, and a push from the default branch with its output redirected. Projects that already have the guardrails get this when a person installs again.
+
 ## v4.1.0 (23 Dec 2026)
 
 - `/ship-it` 1.4.0: just before merging, it checks whether other work has reached the default branch since the tests ran. If so, it tests the two together first, and stops if the combination fails. This catches two changes that each pass and merge without a conflict but break the default branch together. An approval already given still stands.
