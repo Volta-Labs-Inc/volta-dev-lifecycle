@@ -42,17 +42,17 @@ expect_status() {
 
 contains() {
 	local what="$1" needle="$2" haystack="$3"
-	if printf '%s' "$haystack" | grep -qF -- "$needle"; then
+	if [[ "$haystack" == *"$needle"* ]]; then
 		ok "$what"
 	else
 		no "$what" "missing: $needle
-        in: $(printf '%s' "$haystack" | head -c 600)"
+        in: ${haystack:0:600}"
 	fi
 }
 
 lacks() {
 	local what="$1" needle="$2" haystack="$3"
-	if printf '%s' "$haystack" | grep -qF -- "$needle"; then
+	if [[ "$haystack" == *"$needle"* ]]; then
 		no "$what" "unexpected: $needle"
 	else
 		ok "$what"

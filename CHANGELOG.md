@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.1.0 (31 Dec 2026)
+
+`/guardrails` 0.5.0 can set up and run [project verification](skills/guardrails/project-verification.md) for Standard, Enhanced and Formal work. Existing installations can opt in with a checked delivery plan and reviewed project checks. GitHub merge requirements remain an administrator decision.
+
 ## v5.0.0 (31 Dec 2026)
 
 - Breaking change for active work. Each requirement now carries Standard, Enhanced or Formal verification from scope through delivery, independent review, release and maintenance. Every deterministic financial calculation requires Formal proof.

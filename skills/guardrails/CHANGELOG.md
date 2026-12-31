@@ -1,5 +1,9 @@
 # Changelog: guardrails
 
+## 0.5.0 (31 Dec 2026)
+
+Use a checked delivery plan to install local checks and a GitHub workflow. Keep stronger requirements and refuse conflicting workflows. Check the full project before reporting proof for a single issue.
+
 ## 0.4.0 (31 Dec 2026)
 
 Identify missing project checks for Enhanced and Formal work, including required financial proofs and checks that the verified calculation reaches the build.

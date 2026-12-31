@@ -1,8 +1,8 @@
 ---
 name: guardrails
-version: 0.4.0
-description: "Set up or check the guardrails in a project's repository: automatic blocks that stop credentials reaching git, stop a fix from rewriting its own failing test, and stop bypass commands, unapproved production changes and commands that throw away unsaved work. They act in the agent's session, at every commit and on every pull request. Use when the user says /guardrails, 'set up the guardrails', 'turn on the guardrails', 'are the guardrails on', 'why was this blocked', or before the first build in a repository. Run once per repository. First version: not yet used on a customer project."
-argument-hint: "[status]"
+version: 0.5.0
+description: "Set up or check the guardrails in a project's repository: automatic blocks that stop credentials reaching git, stop a fix from rewriting its own failing test, and stop bypass commands, unapproved production changes and commands that throw away unsaved work. They act in the agent's session, at every commit and on every pull request. Use when the user says /guardrails, 'set up the guardrails', 'turn on the guardrails', 'are the guardrails on', 'why was this blocked', or before the first build in a repository. Use for project verification setup, Formal financial checks, CI checks and diagnosing missing verification."
+argument-hint: "[status | verification]"
 ---
 
 # /guardrails - Blocks that hold whatever the agent was told
@@ -11,7 +11,7 @@ The other skills ask an agent to follow rules. This one stops the action when a 
 A skill makes a mistake rare. A guardrail makes it close to impossible, because it does not
 depend on the agent remembering, agreeing or being in a good session.
 
-It is one script, `guard.py`, which sits beside this file. It needs Python 3 and nothing else.
+The installer needs Python 3 and Git. Project checks need the tools that the project uses. Formal work also needs a verifier and a reviewed project proof runner.
 
 ## What it stops
 
@@ -49,14 +49,13 @@ not see files removed another way, such as `rm`.
 
 ```
 /guardrails          # set up, or check and repair
-/guardrails status   # say which layers are on and which tests are locked
+/guardrails status        # inspect local setup without installing or running checks
+/guardrails verification  # set up or upgrade project checks from the approved plan
 ```
 
 ## Steps
 
-When the project has Enhanced or Formal work, check how it enforces [Verification levels](../scope/references/verification.md). Every deterministic financial calculation requires **Formal / Financial**. Identify a project-owned CI check that reruns the agreed verification on the candidate and tests its integration. For Formal work this includes a machine-checked proof, an independently reviewed specification and comparison of any generated output with the artifact being tested. For Formal, confirm the reviewed project check works with the release command’s `--proof-runner` option. Protect the reference and proof expectations through independent review. Never execute issue text or expose privileged credentials to an untrusted change.
-
-Under existing installation authority only, use the project's supported check setup. Report missing tooling or required-check configuration and the administrator action needed. In status mode inspect only. The generic guard script does not run a mathematical verifier. Distinguish a configured workflow, a required check and a successful run on this commit.
+Follow [Verification levels](../scope/references/verification.md). Every deterministic financial calculation requires **Formal / Financial**. Set up the levels required by the approved work. Use [Project verification](project-verification.md) when adding, upgrading or testing a project check. Keep ordinary guardrail installation available before a delivery plan exists.
 
 ### 1. Check where you are
 
@@ -67,8 +66,7 @@ git rev-parse --show-toplevel
 python3 <this skill's folder>/guard.py status
 ```
 
-For `/guardrails status`, report the result in plain words and stop. If all three layers are on,
-say so and stop unless the user asked for a change.
+For `/guardrails status`, report the result in plain words and stop. When a plan exists, check whether the installed project checks cover it even if all three basic layers are on. Distinguish a local setup from an observed GitHub run and a required merge check.
 
 ### 2. Say what will be added, and get a yes on someone else's repository
 
@@ -107,6 +105,10 @@ and always apply.
 
 ### 4. Install
 
+When a checked delivery plan is available, follow [Project verification](project-verification.md) and run the extended install in place of the basic command. Locate or prepare the actual checks within the approved work. Never fill in a passing placeholder. When checks are missing, report the gap. A successful basic installation does not satisfy an Enhanced or Formal plan.
+
+For an ordinary installation before planning, run the following command.
+
 ```bash
 python3 <this skill's folder>/guard.py install
 ```
@@ -133,9 +135,11 @@ printf '{"tool_name":"Bash","cwd":"%s","tool_input":{"command":"git commit --no-
 `status` must show all three layers on. The second command must print a line starting
 `Guardrail:` and `exit 2`.
 
-### 6. Ship the set-up before any build starts
+For project verification, also run `python3 -I .guardrails/guard.py verify` in a clean, isolated candidate checkout with no credentials. Reproduce a failure on a deliberately broken copy. Run the checks again on the good candidate. Report the exact revision and any skipped tests.
 
-Commit `.guardrails/`, `.claude/settings.json` and `.github/workflows/guardrails.yml` through a
+### 6. Ship the set-up when publication is authorized
+
+Include the project checks and `.github/workflows/verification.yml` when configured. Commit `.guardrails/`, `.claude/settings.json` and `.github/workflows/guardrails.yml` through a
 pull request, with `/ship-it` or by hand. Builder agents work in their own copies of the
 repository made from what is committed. A copy made before this lands has the settings entry
 missing, so it runs unguarded.
@@ -151,7 +155,7 @@ Tell the user plainly that these are theirs, because changing a repository's rul
 administrator's decision:
 
 1. **Make the `guardrails` check required** on the default branch, in the repository's branch
-   rules on GitHub. Until then a pull request can merge without it.
+   rules on GitHub. Also require **Project verification** when configured. First observe each check passing on the intended commit. Until these are required, a pull request can merge without them.
 2. **Everyone else who works in the repository runs install once**, for the commit check in
    their own copy.
 

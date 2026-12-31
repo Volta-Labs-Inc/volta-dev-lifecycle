@@ -18,6 +18,8 @@ Record the level and expected result in the product contract. Describe the check
 
 [Follow the worked examples and release checks](skills/scope/references/verification.md). The contract checker can reject inconsistent plans and incomplete or stale records. For Formal work the release check also reruns a trusted project check on the clean candidate. Require the verifier in project CI and reproduce the checks independently. Install the full set together. Older contracts remain readable. Revisit active work with `/scope` and `/document` to record the levels before building. Technical work without a product contract starts with `/document`.
 
+Use [project verification setup](skills/guardrails/project-verification.md) to turn the checked delivery plan into a local command and a GitHub pull request check. The installer preserves stronger levels. Repository administrators decide which checks are required before merge.
+
 ## Quick start for builders
 
 If Volta has asked you to build part of a customer project:

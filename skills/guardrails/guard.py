@@ -11,6 +11,8 @@ broken. One file, Python 3 standard library only, used in three places:
 Other commands:
 
   install            set the three layers up in the current repository
+  install --help     add project verification using reviewed project checks
+  verify [--base SHA] [--plan FILE]  run project checks on the clean candidate
   status             say which layers are in place and which tests are locked
   lock <file>...     lock a failing test so the fix cannot rewrite it
   unlock <file>...   release a lock (a person runs this in their own terminal)
@@ -19,6 +21,7 @@ Other commands:
 Exit codes: 0 allowed, 1 a check found a problem, 2 a hook blocked the action.
 """
 
+import argparse
 import base64
 import fnmatch
 import hashlib
@@ -295,7 +298,7 @@ def check_file_edit(tool_input, cwd):
         return
     config = load_config(root)
 
-    if rel.startswith(GUARD_DIR + "/") or rel == WORKFLOW_FILE:
+    if rel.startswith(GUARD_DIR + "/") or rel in (WORKFLOW_FILE, VERIFY_WORKFLOW):
         raise Block(
             f"{rel} is part of the guardrails, and an agent may not change them. "
             "If a rule is wrong, tell the person you are working for; they edit it themselves."
@@ -800,6 +803,241 @@ def layers(root):
     ]
 
 
+
+# ---------------------------------------------------------------- project verification
+
+VERIFY_FILE = ".guardrails/verification.json"
+VERIFY_WORKFLOW = ".github/workflows/verification.yml"
+LEVELS = ("Standard", "Enhanced", "Formal")
+VERIFY_JOB = """name: Project verification
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  verification:
+    name: Project verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the proposed merge
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: python3 -I .guardrails/guard.py verify --base "$BASE_SHA"
+"""
+
+
+def local_path(root, name):
+    """Do not follow links into another checkout, even through a parent directory."""
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", name):
+        raise RuntimeError("use a repository-relative path without spaces")
+    path = root
+    for part in name.split("/"):
+        path = path / part
+        if part in {".", "..", ".git"} or path.is_symlink():
+            raise RuntimeError(f"unsafe path {name}")
+    return path
+
+
+def check_policy(policy):
+    if not isinstance(policy, dict) or set(policy) != {"level", "financial", "test", "challenge", "proof_runner", "targets"}:
+        raise RuntimeError(f"invalid project settings in {VERIFY_FILE}")
+    level = policy["level"]
+    if level not in LEVELS or type(policy["financial"]) is not bool:
+        raise RuntimeError("choose Standard, Enhanced or Formal")
+    if policy["financial"] and level != "Formal":
+        raise RuntimeError("deterministic financial calculations require Formal")
+    if not policy["test"] or (level != "Standard" and not policy["challenge"]):
+        raise RuntimeError("provide --test for all levels and --challenge for Enhanced and Formal")
+    targets = policy["targets"]
+    if not isinstance(targets, list) or any(not isinstance(t, str) or len(t.split()) < 2 for t in targets):
+        raise RuntimeError("each proof target must name the verifier and its input")
+    if level == "Formal" and (not policy["proof_runner"] or not targets):
+        raise RuntimeError("Formal requires --proof-runner and at least one --target or a Formal plan")
+    if level != "Formal" and (policy["proof_runner"] is not None or targets):
+        raise RuntimeError("proof targets require Formal")
+    if level == "Standard" and policy["challenge"] is not None:
+        raise RuntimeError("use Enhanced or Formal for a challenge")
+    paths = [policy[k] for k in ("test", "challenge", "proof_runner") if policy[k] is not None]
+    if any(not isinstance(s, str) or not s for s in paths) or len(set(paths)) != len(paths):
+        raise RuntimeError("each check needs its own executable path")
+    return paths
+
+
+def plan_requirements(filename):
+    data = json.loads(Path(filename).read_text())
+    if not isinstance(data, dict) or data.get("status") not in ("IN_SYNC", "NO_PRODUCT"):
+        raise RuntimeError("resolve contract drift before project setup")
+    if (data.get("code_drift") or {}).get("changed"):
+        raise RuntimeError("resolve code drift before project setup")
+    rows = data["verification"]["rows"]
+    if not isinstance(rows, list) or not rows:
+        raise RuntimeError("a checked delivery plan needs verification rows")
+    level, financial, targets = "Standard", False, set()
+    for row in rows:
+        value = row["level"]
+        if value not in LEVELS or not (row["verification"] == value + " / Other" or
+                                       (row["verification"] == "Formal / Financial" and value == "Formal")):
+            raise RuntimeError("invalid verification row")
+        financial |= row["verification"] == "Formal / Financial"
+        if LEVELS.index(value) > LEVELS.index(level):
+            level = value
+        if value == "Formal":
+            target = row["proof"]["Verifier"]
+            if not isinstance(target, str) or len(target.split()) < 2:
+                raise RuntimeError("incomplete Formal target")
+            targets.add(target)
+    if financial and level != "Formal":
+        raise RuntimeError("financial work requires Formal")
+    return level, financial, targets
+
+
+def validate_checks(root, policy, tracked=False):
+    paths = check_policy(policy)
+    for name in paths:
+        path = local_path(root, name)
+        if not path.is_file() or not os.access(path, os.X_OK):
+            raise RuntimeError(f"missing executable project check {name}")
+    files = [GUARD_FILE, VERIFY_FILE, VERIFY_WORKFLOW, *paths]
+    for name in files:
+        local_path(root, name)
+    if tracked:
+        for name in files:
+            mode = git(["ls-tree", "HEAD", "--", name], root, check=True)
+            if not mode or (name in paths and not mode.startswith("100755 ")):
+                raise RuntimeError(f"candidate must include {name} with its required permissions")
+    return files
+
+
+def setup_verification(root, args):
+    parser = argparse.ArgumentParser(prog="guard.py install")
+    parser.add_argument("--plan", help="local output of contract.py check --json")
+    parser.add_argument("--level", choices=LEVELS)
+    parser.add_argument("--financial", action="store_true")
+    parser.add_argument("--test", help="executable for behavior and runtime checks")
+    parser.add_argument("--challenge", help="executable for generated or adversarial cases")
+    parser.add_argument("--proof-runner", help="reviewed executable following the Formal release protocol")
+    parser.add_argument("--target", action="append", default=[], help="proof identifier, never executed")
+    opts = parser.parse_args(args)
+    if not (opts.plan or opts.level):
+        parser.error("supply --plan or --level")
+    level, financial, targets = plan_requirements(opts.plan) if opts.plan else ("Standard", False, set())
+    desired = opts.level or level
+    if LEVELS.index(desired) < LEVELS.index(level):
+        raise RuntimeError("cannot lower the approved verification level")
+    config = local_path(root, VERIFY_FILE)
+    workflow = local_path(root, VERIFY_WORKFLOW)
+    if workflow.exists() and workflow.read_text() != VERIFY_JOB:
+        raise RuntimeError(f"existing {VERIFY_WORKFLOW} differs, left untouched")
+    if local_path(root, VERIFY_WORKFLOW[:-3] + "yaml").exists():
+        raise RuntimeError("existing verification.yaml needs review")
+    old = json.loads(config.read_text()) if config.exists() else None
+    if config.exists():
+        check_policy(old)
+        if LEVELS.index(desired) < LEVELS.index(old["level"]):
+            raise RuntimeError("keep the stronger installed level")
+        targets.update(old["targets"])
+        financial |= old["financial"]
+    policy = dict(level=desired, financial=opts.financial or financial,
+                  targets=sorted(targets.union(opts.target)))
+    for key in ("test", "challenge", "proof_runner"):
+        prior = (old or {}).get(key)
+        path = getattr(opts, key) or prior
+        if prior and path != prior:
+            raise RuntimeError(f"review changes to the existing {key} before replacing it")
+        policy[key] = path
+    files = validate_checks(root, policy)
+    ignored = ignored_by_git(root, files)
+    if ignored:
+        raise RuntimeError(f"git ignores required verification files: {', '.join(ignored)}")
+    return policy, old
+
+
+def installed_verification(root):
+    if not local_path(root, GUARD_FILE).is_file():
+        raise RuntimeError("missing installed guard")
+    policy = json.loads(local_path(root, VERIFY_FILE).read_text())
+    validate_checks(root, policy)
+    if local_path(root, VERIFY_WORKFLOW).read_text() != VERIFY_JOB:
+        raise RuntimeError("project verification workflow is missing or changed")
+    return policy
+
+
+def clean_head(root):
+    sha = git(["rev-parse", "HEAD"], root, check=True)
+    if git(["status", "--porcelain", "--untracked-files=normal"], root, check=True):
+        raise RuntimeError("verification requires a clean candidate checkout")
+    return sha
+
+
+def run_verification(args):
+    parser = argparse.ArgumentParser(prog="guard.py verify")
+    parser.add_argument("--plan", help="report an issue after verifying the whole project")
+    parser.add_argument("--base", help="full approved base commit to check for downgrades")
+    opts = parser.parse_args(args)
+    root = repo_root(os.getcwd())
+    if not root:
+        raise RuntimeError("run verify in the candidate repository")
+    head = clean_head(root)
+    policy = installed_verification(root)
+    validate_checks(root, policy, tracked=True)
+    if opts.plan:
+        level, financial, targets = plan_requirements(opts.plan)
+        if (LEVELS.index(policy["level"]) < LEVELS.index(level) or
+                (financial and not policy["financial"]) or not targets.issubset(policy["targets"])):
+            raise RuntimeError("installed checks do not cover the issue plan")
+    if opts.base is not None:
+        if not re.fullmatch(r"[0-9a-f]{40}", opts.base):
+            raise RuntimeError("missing or invalid base revision")
+        git(["merge-base", "--is-ancestor", opts.base, head], root, check=True)
+        if git(["ls-tree", opts.base, "--", VERIFY_FILE], root, check=True):
+            base = json.loads(git(["show", opts.base + ":" + VERIFY_FILE], root, check=True))
+            check_policy(base)
+            if (LEVELS.index(policy["level"]) < LEVELS.index(base["level"]) or
+                    (base["financial"] and not policy["financial"]) or
+                    not set(base["targets"]).issubset(policy["targets"])):
+                raise RuntimeError("candidate weakens the base verification policy")
+            for key in ("test", "challenge", "proof_runner"):
+                if base[key] and base[key] != policy[key]:
+                    raise RuntimeError(f"candidate redirects the approved {key}")
+    result = {"revision": head, "level": policy["level"], "financial": policy["financial"]}
+    for key in ("test", "challenge", "proof_runner"):
+        name = policy[key]
+        if name is None:
+            continue
+        proof = key == "proof_runner"
+        proc = subprocess.run([str(local_path(root, name))], cwd=root, stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE if proof else sys.stderr,
+                              env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+                              text=True, timeout=900)
+        if proc.returncode:
+            raise RuntimeError(f"{key} failed (exit {proc.returncode})")
+        if clean_head(root) != head or installed_verification(root) != policy:
+            raise RuntimeError("the candidate changed during verification")
+        if proof:
+            report = json.loads(proc.stdout)
+            if (not isinstance(report, dict) or report.get("verified") != policy["targets"] or
+                    report.get("binding") != "passed" or report.get("negative_control") != "rejected"):
+                raise RuntimeError("proof must cover planned targets, match the application and reject a bad case")
+            result.update({k: report[k] for k in ("verified", "binding", "negative_control")})
+        result[key] = "passed"
+    # Project proof must match the entire policy above. An individual release needs
+    # the exact subset it planned, even if another issue added unrelated targets.
+    if opts.plan:
+        result["project_targets"] = policy["targets"]
+        result["verified"] = sorted(targets)
+    print(json.dumps(result, sort_keys=True))
+    return 0
+
+
 def run_status():
     root = repo_root(os.getcwd())
     if not root:
@@ -810,6 +1048,11 @@ def run_status():
         print(f"  {'on ' if ok else 'OFF'}  {name}: {detail}")
     locks = read_locks(root)
     print(f"  locked tests on {current_branch(root)}: {', '.join(sorted(locks)) or 'none'}")
+    if os.path.lexists(root / VERIFY_FILE) or (root / VERIFY_WORKFLOW).is_file() and (root / VERIFY_WORKFLOW).read_text() == VERIFY_JOB:
+        policy = installed_verification(root)
+        print(f"  Project verification: {policy['level']} configured locally. Hosted status and merge rules not checked.")
+    else:
+        print("  Project verification: not configured")
     return 0 if all(ok for _, ok, _ in state) else 1
 
 
@@ -839,12 +1082,19 @@ def ignored_by_git(root, paths):
     ]
 
 
-def run_install():
+def run_install(args):
     root = repo_root(os.getcwd())
     if not root:
         print("guardrails: run install inside the project's git repository", file=sys.stderr)
         return 1
     done, todo, failed = [], [], []
+    for name in (GUARD_FILE, CONFIG_FILE, WORKFLOW_FILE, SETTINGS_FILE):
+        local_path(root, name)
+    if not args and os.path.lexists(root / VERIFY_FILE):
+        old = json.loads(local_path(root, VERIFY_FILE).read_text())
+        check_policy(old)
+        args = ["--level", old["level"]]
+    setup = setup_verification(root, args) if args else None
 
     target = root / GUARD_FILE
     source = Path(__file__).resolve()
@@ -900,6 +1150,17 @@ def run_install():
     ):
         done.append(WORKFLOW_FILE)
 
+    if setup and not failed:
+        policy, old = setup
+        if not (root / VERIFY_WORKFLOW).exists():
+            with (root / VERIFY_WORKFLOW).open("x") as out:
+                out.write(VERIFY_JOB)
+        if old != policy:
+            (root / VERIFY_FILE).write_text(json.dumps(policy, indent=2) + "\n")
+        installed_verification(root)
+        done.append(f"{policy['level']} project verification in {VERIFY_FILE} and {VERIFY_WORKFLOW}")
+        todo.append("Commit the verification files and reviewed checks. Run python3 -I .guardrails/guard.py verify on a clean candidate.")
+        todo.append("Confirm Project verification passes on GitHub and require it on the default branch.")
     print("Set up:")
     for item in done:
         print(f"  {item}")
@@ -948,8 +1209,10 @@ def main(argv):
         if command == "status":
             return run_status()
         if command == "install":
-            return run_install()
-    except RuntimeError as err:
+            return run_install(rest)
+        if command == "verify":
+            return run_verification(rest)
+    except (RuntimeError, OSError, ValueError, AttributeError, KeyError, TypeError, subprocess.TimeoutExpired) as err:
         print(f"guardrails: {err}", file=sys.stderr)
         return 1
     print(f"guardrails: unknown command '{command}'. Run guard.py --help.", file=sys.stderr)
