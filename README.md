@@ -4,6 +4,20 @@ Eleven agent skills that take a piece of customer work from an agreed problem to
 
 The guide, with a plain-English description, version and download link for each skill, is at https://docs.voltaeffect.com/builders/ai-development-lifecycle (built from `docs/index.html`).
 
+## Verification levels
+
+Choose a level for each requirement during scoping. **Every deterministic financial calculation requires Formal verification**, even a one-line fix. If the same inputs and rules always produce the same monetary result, the rule applies.
+
+| Level | Example | What to verify |
+|---|---|---|
+| Standard | Show a saved invoice amount | Test the behavior and compare the amount in the running application with the saved record. |
+| Enhanced | Import each invoice once | Add duplicate rows, reordered inputs and interrupted retries to the Standard checks. Confirm that each invoice still appears once. |
+| Formal | Calculate the outstanding balance | Add a machine-checked proof to the Enhanced checks. Show that the verifier rejects a deliberately broken calculation and that the application uses the verified calculation. |
+
+Record the level and expected result in the product contract. Describe the checks in the delivery contract. For Formal work, define units, rounding, credits and how to handle missing inputs. Have an independent reviewer repeat the checks on the exact release candidate. Stop the release if required proof is missing, fails or covers a different calculation.
+
+**Using v4.2.0** — Record the level and results in the issue and run the checks in your project. This release does not enforce the three levels automatically. See the [worked invoice example](https://docs.voltaeffect.com/builders/ai-development-lifecycle#verification).
+
 ## Quick start for builders
 
 If Volta has asked you to build part of a customer project:
@@ -58,6 +72,7 @@ There is one version of each skill. Steps that need Volta's own systems (its ope
 - **git**, and the project in a **GitHub** repository.
 - The **GitHub CLI (`gh`)**, signed in to an account that can read and write issues and pull requests on that repository.
 - **Python 3** (standard library only) for the contract script and the guardrails.
+- **For Formal work**, a verifier such as Dafny and a reviewed project check.
 - The project's own **test runner** and build commands, documented in the repository so agents can find them.
 - Credentials the project needs, provided the way the project documents (a `.env` setup or a secret manager). The skills never ask you to paste a secret into the chat.
 

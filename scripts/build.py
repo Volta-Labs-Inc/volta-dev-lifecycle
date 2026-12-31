@@ -163,6 +163,20 @@ def link(href: str, text: str) -> str:
     return f'<a href="{html.escape(href)}" target="_blank" rel="noopener noreferrer">{text}</a>'
 
 
+def verification_guidance() -> str:
+    return """<h2 id="verification">Which verification level does a change need?</h2>
+          <p>Choose a level for each requirement during scoping. <strong>Every deterministic financial calculation requires Formal verification.</strong> If the same inputs and rules always produce the same monetary result, this applies even to a one-line fix.</p>
+          <h3>Standard · Show a saved value</h3>
+          <p>For an invoice screen that displays a stored amount, test that the right amount appears. Open the invoice in the application and compare it with the saved record.</p>
+          <h3>Enhanced · Test what can go wrong</h3>
+          <p>For an import that must create one record per invoice, add challenging cases to the Standard checks. Try duplicate rows, change their order and retry after an interruption. Confirm that each invoice still appears exactly once.</p>
+          <h3>Formal · Prove the calculation</h3>
+          <p>For a balance, allocation, fee or reconciliation, add a machine-checked mathematical proof to the Enhanced checks. Define the units, rounding, credits and treatment of missing inputs. Prove the rule for all inputs that meet those conditions using a verifier such as Dafny.</p>
+          <p>For example, a $100 invoice with a $30 payment and a $5 reversal leaves $75 due. The rule to prove is that the balance plus net payments equals the invoice amount. In a test copy, treat the reversal as another payment and confirm the proof fails. Then check that the application uses the verified calculation.</p>
+          <h3>What to record before release</h3>
+          <p>In <code>/scope</code>, record the level and expected result. In <code>/document</code>, name the tests and any rule to prove. Have an independent reviewer repeat the checks on the exact version going out. If a required proof is missing, fails or covers a different calculation, stop the release. After deployment, check the result in the live application.</p>"""
+
+
 def guide(metas: dict) -> str:
     e = html.escape
     rows = []
@@ -198,12 +212,15 @@ def guide(metas: dict) -> str:
     <main>
       <article aria-labelledby="doc-title">
         <h1 id="doc-title">AI Solution Development Lifecycle</h1>
-        <p class="subhead">Eleven agent skills that take a piece of customer work from an agreed problem to a verified change in production and a measured result, and bring what goes wrong afterwards back in as new work. Version {e(RELEASE_VERSION)}.</p>
+        <p class="subhead">Eleven skills guide builders from an agreed customer problem to a working change and a measured result.</p>
         <div class="copy">
-          <p>Each skill hands its result to the next, so use them in order: problem brief, solution brief, scope, document, orchestrate (which runs start-work for you), then ship it. Once the work has been in use, the outcome brief reports what it did. When something goes wrong after go-live, maintain writes it up with the test that would have caught it and sends it back to scope. Guardrails is set up once in each repository, before the first build. Grill me is optional: bring it in whenever you want a plan stress-tested.</p>
-          <p>{link(f"{RELEASE_URL}/{set_zip}", "Download all eleven")} or browse the source on {link(REPO_URL, "GitHub")}.</p>
+          <p>{link(f"{RELEASE_URL}/{set_zip}", f"Download all eleven skills (v{RELEASE_VERSION})")} or browse the source on {link(REPO_URL, "GitHub")}.</p>
+          <p><a href="#verification">Verification levels</a> · <a href="#skills">Skills and downloads</a> · <a href="#quick-start">Quick start</a> · <a href="#install">Install</a></p>
 
-          <h2>The skills</h2>
+          {verification_guidance()}
+          <div class="notice"><strong>Using the v{e(RELEASE_VERSION)} downloads</strong><p>Record the verification level and results in the issue. These skills do not enforce the three levels automatically. For financial calculations, run the proof in your project and have a reviewer check the result before release.</p></div>
+
+          <h2 id="skills">The skills</h2>
           <div class="table-wrap">
             <table>
               <thead><tr><th scope="col">Stage</th><th scope="col">Skill</th><th scope="col">What it does</th><th scope="col">Version</th><th scope="col">Get it</th></tr></thead>
@@ -213,7 +230,7 @@ def guide(metas: dict) -> str:
             </table>
           </div>
 
-          <h2>Quick start for builders</h2>
+          <h2 id="quick-start">Quick start for builders</h2>
           <p>If Volta has asked you to build part of a customer project:</p>
           <ol>
             <li><strong>Install the skills</strong> (below) and open your agent tool in the project's repository.</li>
@@ -229,7 +246,7 @@ def guide(metas: dict) -> str:
           <p>To see what a finished issue looks like after steps 5 and 6, read the {link(f"{REPO_URL}/blob/main/examples/worked-example.md", "worked example")}.</p>
           <div class="notice"><strong>Good to know</strong><p><code>/ship-it</code> merges a routine pull request itself once its checks pass. A change that affects who can reach data, or that the repository's owner wants reviewed, waits for a second person's approval first. On a repository you don't administer, every change waits unless its owner has agreed that routine changes merge on green checks. Agree with the customer how changes get reviewed before you use it on their repository.</p></div>
 
-          <h2>Install</h2>
+          <h2 id="install">Install</h2>
           <p>Download the full set and unzip it into your agent tool's skills folder, keeping the skill folders side by side. Several skills use files that ship with another one, so install all eleven.</p>
           <div class="table-wrap">
             <table>
@@ -249,7 +266,7 @@ def guide(metas: dict) -> str:
           <ul>
             <li>Claude Code, Codex or another agent tool that loads skills from a folder and can run sub-agents. Grill me works anywhere, including the Claude app.</li>
             <li>git, and the project in a GitHub repository, with the GitHub command line tool (<code>gh</code>) signed in to an account that can read and write its issues and pull requests.</li>
-            <li>Python 3 for the contract script and the guardrails. Nothing else to install.</li>
+            <li>Python 3 for the contract script and the guardrails. Formal work also needs a verifier such as Dafny and a reviewed project check.</li>
             <li>The project's own test and build commands, written down in the repository so agents can find them.</li>
             <li>Any credentials the project needs, provided the way the project documents. The skills never ask you to paste a secret into the chat.</li>
           </ul>
