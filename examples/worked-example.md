@@ -7,10 +7,10 @@ The body below was produced by `skills/scope/scripts/contract.py` itself (`creat
 ## The issue body
 
 ````markdown
-<!-- contract:product v=1 fp=5f8d38b7 at=3ef57f66 date=2026-11-20 -->
+<!-- contract:product v=1 fp=2b5727dd at=3ef57f66 date=2026-11-20 -->
 # Product contract
 
-_Product contract v1 · fingerprint `5f8d38b7` · scoped at default-branch commit `3ef57f66` · 2026-11-20 · written by /scope_
+_Product contract v1 · fingerprint `2b5727dd` · scoped at default-branch commit `3ef57f66` · 2026-11-20 · written by /scope_
 
 <!-- contract:product:body -->
 ## Outcome
@@ -64,19 +64,19 @@ No experiment: the bakery will add the option either way, and the call count is 
 
 ## Product requirements
 
-- **SR-01** - When a customer places an order, the form must offer an unticked "Email me when it's ready" checkbox.
-- **SR-02** - When staff mark an order ready and the customer ticked the box, the product must send one email naming the order number.
-- **SR-03** - When the customer did not tick the box, the product must send no ready email.
+- **SR-01** [Standard / Other] - When a customer places an order, the form must offer an unticked "Email me when it's ready" checkbox.
+- **SR-02** [Standard / Other] - When staff mark an order ready and the customer ticked the box, the product must send one email naming the order number.
+- **SR-03** [Standard / Other] - When the customer did not tick the box, the product must send no ready email.
 
 ## Acceptance examples
 
-### AC-01 - Customer asked to be told
+### AC-01 (SR-02) - Customer asked to be told
 
 - **Given** an order placed with the box ticked
 - **When** staff press "Mark ready"
 - **Then** the customer receives one email that names the order number
 
-### AC-02 - Customer did not ask
+### AC-02 (SR-03) - Customer did not ask
 
 - **Given** an order placed with the box unticked
 - **When** staff press "Mark ready"
@@ -97,16 +97,16 @@ No experiment: the bakery will add the option either way, and the call count is 
 No material decisions beyond the requirements.
 <!-- /contract:product -->
 
-<!-- contract:delivery v=1 fp=5f8d38b7 at=3ef57f66 date=2026-11-20 -->
+<!-- contract:delivery v=1 fp=2b5727dd at=3ef57f66 date=2026-11-20 -->
 # Delivery contract
 
-_Delivery contract · planned against product contract v1 `5f8d38b7` at default-branch commit `3ef57f66` · 2026-11-20 · written by /document_
+_Delivery contract · planned against product contract v1 `2b5727dd` at default-branch commit `3ef57f66` · 2026-11-20 · written by /document_
 
 <!-- contract:delivery:body -->
 ## Scope authority
 
 - **Scope basis:** product contract
-- **Product contract:** #1 v1 `5f8d38b7`, scoped at `3ef57f66`
+- **Product contract:** #1 v1 `2b5727dd`, scoped at `3ef57f66`
 - **Delivery tier:** light
 - **Named milestone:** Ready-to-collect email
 - **Completes original outcome:** Yes
@@ -142,12 +142,12 @@ The order form saves the order and sends a confirmation email through the shop's
 
 ## Requirement-to-proof matrix
 
-| Scope ID | Required behavior | Surface | Automated proof | Runtime proof | Readback or evidence |
-|---|---|---|---|---|---|
-| SR-01 | Unticked checkbox under the email field | frontend | order-form test: box present and unticked | load the form at desktop and phone width | screenshot against the wireframe |
-| SR-02 / AC-01 | One ready email naming the order number | backend | status-change test: one send when opted in | place an opted-in order, press "Mark ready" | test inbox shows one email with the order number |
-| SR-03 / AC-02 | No email when not opted in | backend | status-change test: zero sends when not opted in | place an order without the box, press "Mark ready" | test inbox shows nothing |
-| Regression | Ordering and "Mark ready" work as before | full-stack | existing checkout and orders tests | order without the box, mark ready | order status reads ready |
+| Scope ID | Required behavior | Surface | Automated proof | Runtime proof | Readback or evidence | Verification | Challenge | Formal proof |
+|---|---|---|---|---|---|---|---|---|
+| SR-01 | Unticked checkbox under the email field | frontend | order-form test: box present and unticked | load the form at desktop and phone width | screenshot against the wireframe | Standard / Other | — | — |
+| SR-02 / AC-01 | One ready email naming the order number | backend | status-change test: one send when opted in | place an opted-in order, press "Mark ready" | test inbox shows one email with the order number | Standard / Other | — | — |
+| SR-03 / AC-02 | No email when not opted in | backend | status-change test: zero sends when not opted in | place an order without the box, press "Mark ready" | test inbox shows nothing | Standard / Other | — | — |
+| Regression | Ordering and "Mark ready" work as before | full-stack | existing checkout and orders tests | order without the box, mark ready | order status reads ready | Standard / Other | — | — |
 
 ## Completion contract
 
@@ -161,6 +161,6 @@ The order form saves the order and sends a confirmation email through the shop's
 
 ## What happens next
 
-- **`/orchestrate`** picks up the issue and runs `/start-work` workers against it, after confirming the product contract still has fingerprint `5f8d38b7`.
+- **`/orchestrate`** picks up the issue and runs `/start-work` workers against it, after confirming the product contract still has fingerprint `2b5727dd`.
 - **`/start-work`** builds the change test-first and reports proof for each row of the requirement-to-proof matrix (SR-01, SR-02 / AC-01, SR-03 / AC-02, and the regression row); `/orchestrate` re-checks that proof independently.
 - **`/ship-it`** merges the work, then confirms in production that an opted-in order gets its email and records that on the issue.

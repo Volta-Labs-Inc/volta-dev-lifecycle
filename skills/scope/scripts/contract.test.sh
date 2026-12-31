@@ -232,12 +232,12 @@ Agents plan from one issue.
 
 ## Product requirements
 
-- **SR-01** - When /scope writes, the product section carries a fingerprint.
-- **SR-02** - When the fingerprint moves, building stops.
+- **SR-01** [Standard / Other] - When /scope writes, the product section carries a fingerprint.
+- **SR-02** [Standard / Other] - When the fingerprint moves, building stops.
 
 ## Acceptance examples
 
-### AC-01 - Drift is caught
+### AC-01 (SR-01) - Drift is caught
 
 - **Given** a delivery contract planned against v1
 - **When** the product contract becomes v2
@@ -264,9 +264,9 @@ cat >"$DELIVERY_A" <<'EOF'
 
 ## Requirement-to-proof matrix
 
-| Scope ID | Required behavior | Surface | Automated proof | Runtime proof | Readback or evidence |
-|---|---|---|---|---|---|
-| SR-01 / AC-01 | fingerprint stamped | backend | contract.test.sh | write then read | stamp line |
+| Scope ID | Required behavior | Surface | Automated proof | Runtime proof | Readback or evidence | Verification | Challenge | Formal proof |
+|---|---|---|---|---|---|---|---|---|
+| SR-01 / AC-01 | fingerprint stamped | backend | contract.test.sh | write then read | stamp line | Standard / Other | — | — |
 
 ## Completion contract
 
@@ -420,8 +420,9 @@ contains "NO_DELIVERY points at /document" "run /document" "$OUTPUT"
 
 # --- 12. technical scope: a delivery contract with no product contract ---------
 printf 'Plain description.\n' >"$TMP_ROOT/plain.md"
+sed 's/SR-01 \/ AC-01/TR-01/' "$DELIVERY_A" >"$TMP_ROOT/technical.md"
 seed_issue 3 "Technical chore" "$TMP_ROOT/plain.md"
-run_contract "$repo" write 3 --section delivery --file "$DELIVERY_A" --json
+run_contract "$repo" write 3 --section delivery --file "$TMP_ROOT/technical.md" --json
 expect_status 0 $? "a delivery contract can be written without a product contract"
 [ "$(printf '%s' "$OUTPUT" | jget stamp.fp)" = "none" ] && ok "it is stamped fp=none" || no "it is stamped fp=none" "$OUTPUT"
 body="$(issue_body 3)"
@@ -436,7 +437,7 @@ run_contract "$repo" check 3
 expect_status 30 $? "code drift on a technical-scope issue keeps exit 30"
 contains "but the drift is reported for the paragraph" "CODE_DRIFT" "$OUTPUT"
 contains "and names the changed file" "skills/scope/SKILL.md" "$OUTPUT"
-run_contract "$repo" write 3 --section delivery --file "$DELIVERY_A"
+run_contract "$repo" write 3 --section delivery --file "$TMP_ROOT/technical.md"
 expect_status 0 $? "re-plan the technical issue at the new tip"
 
 # --- 13. legacy Linear scope is surfaced for the read-only compatibility path ---
@@ -579,7 +580,7 @@ expect_status 12 $? "--no-fetch still compares against the last known tip"
 
 # --- 24. a wrapped Paths watched bullet keeps every path ------------------------
 DELIVERY_WRAPPED="$TMP_ROOT/delivery-wrapped.md"
-printf '## Drift report\n\n- **Paths watched:** `skills/scope/`,\n  `other/notes.md`\n- **What changed:** nothing.\n\n## Requirement-to-proof matrix\n\n| Scope ID | Required behavior |\n|---|---|\n| SR-01 / AC-1 | wrapped |\n' >"$DELIVERY_WRAPPED"
+printf '## Drift report\n\n- **Paths watched:** `skills/scope/`,\n  `other/notes.md`\n- **What changed:** nothing.\n\n## Requirement-to-proof matrix\n\n| Scope ID | Required behavior | Surface | Automated proof | Runtime proof | Readback or evidence | Verification | Challenge | Formal proof |\n|---|---|---|---|---|---|---|---|---|\n| SR-01 / AC-1 | wrapped | backend | rerun script | view issue | stamp line | Standard / Other | — | — |\n' >"$DELIVERY_WRAPPED"
 run_contract "$repo2" write "$n2" --section delivery --file "$DELIVERY_WRAPPED" --product-fingerprint "$fp_a"
 expect_status 0 $? "delivery with a wrapped Paths watched bullet is written"
 run_contract "$repo2" read "$n2" --json
@@ -772,7 +773,7 @@ Standard: Assistant cards standard v1.0
 
 ## Product requirements
 
-- **SR-01** - When asked, the product shows the order card.
+- **SR-01** [Standard / Other] - When asked, the product shows the order card.
 EOF
 
 card_variant() { # name python-replace-old python-replace-new
@@ -844,7 +845,7 @@ Standard: Assistant cards standard v1.0
 
 ## Product requirements
 
-- **SR-01** - y
+- **SR-01** [Standard / Other] - y
 EOF
 run_contract "$repo2" create -R test/repo --title "x" --file "$TMP_ROOT/card-emptysection.md" --commit abcdef1 --dry-run
 expect_status 1 $? "a card section with no card and no deferral is refused"
@@ -860,7 +861,7 @@ Assistant cards are out of scope; the website keeps its cards.
 
 ## Product requirements
 
-- **SR-01** - The website shows order cards.
+- **SR-01** [Standard / Other] - The website shows order cards.
 EOF
 run_contract "$repo2" create -R test/repo --title "Prose about cards" --file "$TMP_ROOT/card-prose.md" --commit abcdef1
 expect_status 0 $? "AC-04: prose and a fenced example mentioning cards are not a card section"
@@ -869,6 +870,7 @@ expect_status 0 $? "AC-04: prose and a fenced example mentioning cards are not a
 seed_issue 120 "Old card issue" "$TMP_ROOT/plain.md"
 python3 - "$STORE/120.json" "$TMP_ROOT/card-three.md" "$CONTRACT" <<'EOF'
 import importlib.util, json, sys
+sys.path.insert(0, __import__("os").path.dirname(sys.argv[3]))
 spec = importlib.util.spec_from_file_location("c", sys.argv[3]); c = importlib.util.module_from_spec(spec); spec.loader.exec_module(c)
 content = c.prepare_content("product", open(sys.argv[2]).read())
 attrs = {"v": "1", "fp": c.fingerprint(content), "at": "abcdef1", "date": "2026-11-01"}
@@ -906,9 +908,9 @@ Compared with: Assistant cards standard v1.0
 
 ## Requirement-to-proof matrix
 
-| Scope ID | Required behavior | Surface | Automated proof | Runtime proof | Readback or evidence |
-|---|---|---|---|---|---|
-| SR-01 | card | backend | card-check | live | screenshot |
+| Scope ID | Required behavior | Surface | Automated proof | Runtime proof | Readback or evidence | Verification | Challenge | Formal proof |
+|---|---|---|---|---|---|---|---|---|
+| SR-01 | card | backend | card-check | live | screenshot | Standard / Other | — | — |
 EOF
 run_contract "$repo2" write "$card_issue" -R test/repo --section delivery --file "$CARD_DELIVERY" --commit abcdef1
 expect_status 0 $? "a complete card delivery contract is written"
@@ -977,11 +979,13 @@ open(sys.argv[3], "w").write(("## Outcome\n\nx\n\n" + body) if m else "")
 EOF
 }
 extract_block "$SKILLS_DIR/scope/references/product-contract.md" "## Assistant cards" "$TMP_ROOT/tpl-product.md"
+printf '\n## Product requirements\n\n- **SR-01** [Standard / Other] - Show the order card.\n' >>"$TMP_ROOT/tpl-product.md"
 contains "the product template has an Assistant cards sample" "## Assistant cards" "$(cat "$TMP_ROOT/tpl-product.md")"
 run_contract "$repo2" create -R test/repo --title "Template sample" --file "$TMP_ROOT/tpl-product.md" --commit abcdef1
 expect_status 0 $? "the product template's card sample passes the product check"
 tpl_issue="$(ls -t "$STORE"/*.json | head -1 | xargs basename | sed 's/.json//')"
 extract_block "$SKILLS_DIR/document/references/delivery-contract.md" "## Assistant cards" "$TMP_ROOT/tpl-delivery.md"
+sed -n '/^## Requirement-to-proof matrix/,$p' "$CARD_DELIVERY" >>"$TMP_ROOT/tpl-delivery.md"
 contains "the delivery template has an Assistant cards sample" "## Assistant cards" "$(cat "$TMP_ROOT/tpl-delivery.md")"
 run_contract "$repo2" write "$tpl_issue" -R test/repo --section delivery --file "$TMP_ROOT/tpl-delivery.md" --commit abcdef1 --dry-run
 expect_status 0 $? "the delivery template's card sample passes the delivery check"
@@ -1003,6 +1007,110 @@ contains "the standard copy carries its version" "**Version: 1.0**" "$(cat "$STA
 for banned in "claude.ai/" "Matt" "Volta Sign" "Founder OS" "Founder CRM"; do
 	lacks "the public standard copy has no \"$banned\"" "$banned" "$(cat "$STANDARD" 2>/dev/null || echo MISSING-$banned)"
 done
+
+# Exercise the published examples through the same commands builders run.
+if python3 "$SCRIPT_DIR/verification_test.py"; then
+    ok "verification levels, examples, financial minimum and evidence"
+else
+    no "verification levels and evidence"
+fi
+PYTHONPATH="$SCRIPT_DIR" python3 - "$TMP_ROOT" <<'PYTEST'
+import pathlib, sys
+from verification_test import PRODUCT, DELIVERY
+root = pathlib.Path(sys.argv[1])
+(root / "levels.md").write_text(PRODUCT)
+(root / "plan.md").write_text(DELIVERY)
+(root / "weak.md").write_text(PRODUCT.replace("Formal / Financial", "Enhanced / Financial"))
+(root / "downgrade.md").write_text(DELIVERY.replace("Formal / Financial", "Standard / Other").replace("Calculate balance", "Show result"))
+(root / "tech.md").write_text(DELIVERY.replace("SR-", "TR-").replace(" / AC-01", "").replace(" / AC-02", ""))
+PYTEST
+seed_issue 180 "Mixed work" "$TMP_ROOT/plain.md"
+run_contract "$repo2" create -R test/repo --title "Too weak" --file "$TMP_ROOT/weak.md" --dry-run
+expect_status 1 $? "creation rejects financial work below Formal"
+run_contract "$repo2" write 180 -R test/repo --section product --file "$TMP_ROOT/levels.md" --commit abcdef1
+expect_status 0 $? "scope records all three verification levels"
+run_contract "$repo2" write 180 -R test/repo --section delivery --file "$TMP_ROOT/downgrade.md" --commit abcdef1
+expect_status 1 $? "delivery cannot downgrade a product requirement"
+seed_issue 181 "Inherited work" "$TMP_ROOT/plain.md" 180
+run_contract "$repo2" write 181 -R test/repo --section delivery --file "$TMP_ROOT/downgrade.md" --commit abcdef1
+expect_status 1 $? "child delivery cannot downgrade the parent"
+run_contract "$repo2" write 180 -R test/repo --section delivery --file "$TMP_ROOT/plan.md" --commit abcdef1
+expect_status 0 $? "delivery records all three verification levels"
+run_contract "$repo2" check 180 -R test/repo --no-code --json
+expect_status 0 $? "planning requires no results yet"
+printf '%s' "$OUTPUT" > "$TMP_ROOT/checked.json"
+candidate=$(git -C "$repo2" rev-parse HEAD)
+PYTHONPATH="$SCRIPT_DIR" python3 - "$TMP_ROOT" "$candidate" <<'PYTEST'
+import pathlib, sys, json
+from verification_test import RESULT
+root = pathlib.Path(sys.argv[1])
+verification = json.loads((root / "checked.json").read_text())["verification"]
+assert verification["evidence"] == "not checked"
+(root / "results.json").write_text(json.dumps(dict(RESULT, revision=sys.argv[2], plan=verification["plan"])))
+PYTEST
+run_contract "$repo2" check 180 -R test/repo --no-code --release
+expect_status 1 $? "release requires evidence even when code drift is skipped"
+run_contract "$repo2" check 180 -R test/repo --no-code --release --evidence "$TMP_ROOT/results.json" --revision bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+expect_status 1 $? "a different commit needs fresh evidence"
+release_check() {
+    run_contract "$repo2" check 180 -R test/repo --no-code --release --evidence "$TMP_ROOT/results.json" --revision "$candidate" --json "$@"
+}
+release_check
+expect_status 1 $? "a passing record alone cannot release a Formal calculation"
+contains "the release requires an independent runner" "--proof-runner" "$OUTPUT"
+release_check --proof-runner /usr/bin/false
+expect_status 1 $? "a failed proof runner blocks release"
+release_check --proof-runner /usr/bin/true
+expect_status 1 $? "an empty successful runner cannot clear the gate"
+cat >"$TMP_ROOT/runner" <<'RUNNER'
+#!/bin/sh
+echo '{"verified":["dafny verify Balance.dfy"],"binding":"passed","negative_control":"rejected"}'
+RUNNER
+chmod +x "$TMP_ROOT/runner"
+release_check --proof-runner "$TMP_ROOT/runner"
+expect_status 0 $? "matching reviewed evidence and runner report pass"
+contains "the check reports exactly what it validated" "record checked" "$OUTPUT"
+contains "the rerun result is visible separately" '"rerun"' "$OUTPUT"
+for change in 's/rejected/accepted/' 's/passed/failed/' 's/Balance/Other/'; do
+    sed "$change" "$TMP_ROOT/runner" > "$TMP_ROOT/wrong"
+    chmod +x "$TMP_ROOT/wrong"
+    release_check --proof-runner "$TMP_ROOT/wrong"
+    expect_status 1 $? "reject mismatched formal rerun ($change)"
+done
+touch "$repo2/unreviewed"
+release_check --proof-runner "$TMP_ROOT/runner"
+expect_status 1 $? "a modified checkout cannot pass"
+rm "$repo2/unreviewed"
+# A child limited to Standard or Enhanced work does not need a formal verifier.
+seed_issue 183 "Stored value" "$TMP_ROOT/plain.md" 180
+grep -v -e SR-02 -e SR-03 "$TMP_ROOT/plan.md" >"$TMP_ROOT/stored.md"
+run_contract "$repo2" write 183 -R test/repo --section delivery --file "$TMP_ROOT/stored.md" --commit abcdef1
+expect_status 0 $? "the stored value child has its own Standard plan"
+run_contract "$repo2" check 183 -R test/repo --no-code --release
+expect_status 0 $? "Standard work retains the ordinary release workflow"
+seed_issue 184 "Import" "$TMP_ROOT/plain.md" 180
+grep -v SR-03 "$TMP_ROOT/plan.md" >"$TMP_ROOT/import.md"
+run_contract "$repo2" write 184 -R test/repo --section delivery --file "$TMP_ROOT/import.md" --commit abcdef1
+expect_status 0 $? "a child with Enhanced work has its own plan"
+run_contract "$repo2" check 184 -R test/repo --no-code --release
+expect_status 1 $? "Enhanced release needs recorded challenge results"
+run_contract "$repo2" check 184 -R test/repo --no-code --json
+printf '%s' "$OUTPUT" >"$TMP_ROOT/import.json"
+python3 - "$TMP_ROOT" <<'PYTEST'
+import json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+results = json.loads((root / "results.json").read_text())
+results["rows"].pop()
+results["plan"] = json.loads((root / "import.json").read_text())["verification"]["plan"]
+(root / "challenge.json").write_text(json.dumps(results))
+PYTEST
+run_contract "$repo2" check 184 -R test/repo --no-code --release --evidence "$TMP_ROOT/challenge.json" --revision "$candidate"
+expect_status 0 $? "Enhanced release accepts matching evidence without a formal verifier"
+seed_issue 182 "Technical" "$TMP_ROOT/plain.md"
+run_contract "$repo2" write 182 -R test/repo --section delivery --file "$TMP_ROOT/tech.md" --commit abcdef1
+expect_status 0 $? "technical work records a plan"
+run_contract "$repo2" check 182 -R test/repo --no-code --release
+expect_status 1 $? "technical work also requires proof records"
 
 printf '\n%d passed, %d failed\n\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

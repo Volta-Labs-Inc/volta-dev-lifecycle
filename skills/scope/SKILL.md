@@ -1,6 +1,6 @@
 ---
 name: scope
-version: 1.3.0
+version: 2.0.0
 description: "Define or refine product scope before technical planning. Use whenever the user wants to shape a feature, write a PRD or product brief, turn feedback into a product contract on a GitHub issue, decide whether work is light or full, pressure-test a product change, or invokes /scope. Separately locks the original outcome, named milestone, user experience, adjacent behavior, and proportionate risk posture; requires an approved low- or high-fidelity artifact for material experience changes; and blocks technical planning while those decisions remain open. Use the `grill` modifier when the user asks to be challenged, invokes /feature-forge (if installed), or the work has material ambiguity or risk. Does not choose implementation details or write the delivery contract."
 ---
 
@@ -328,6 +328,8 @@ A bare confirmation after a tangent does not approve a milestone unless this res
 preceded it.
 
 ### 4. Draft and check the contract
+
+Read [Verification levels](references/verification.md). Tag **every** SR in the product template and link each AC to its SR. Standard requires behavior and runtime checks. Enhanced adds generated, adversarial or boundary checks. Formal adds a machine-checked proof of the rule and evidence the application uses it. Every deterministic financial calculation requires **Formal / Financial**, even for a light request, technical change, correction or refactor. Separate stored amounts from derived amounts. Resolve units, precision, rounding, credits and missing inputs with the product owner where material. Review the actual work and examples for missed calculations before approval. Show each level and the reason for it in the approval preview. Never lower a level to fit a deadline or because the verifier is unavailable.
 
 Check whether the outcome depends on a consequential, untested assumption. If a result could
 change a decision, recommend `/experiment` using [`../experiment/SKILL.md`](../experiment/SKILL.md)

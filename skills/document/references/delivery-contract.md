@@ -7,6 +7,11 @@ version, fingerprint, and default-branch commit it was planned against; supply o
 below the heading. Use the smallest set of sections that completely transfers the delivery
 decision and proof plan. Cite `SR-*`, `AC-*`, and `D-*`; never restate the product contract.
 
+Follow [Verification levels](../../scope/references/verification.md) for exact rows and worked examples.
+Use one uninterrupted table. Copy the product tag without brackets. Supply a concrete Challenge
+for Enhanced and Formal. Formal also needs `Property=…; Assumptions=…; Verifier=…; Binding=…`.
+Deterministic financial calculations always require Formal / Financial, including technical TR rows.
+
 Keep the top-level subsections at `## `, including `## Requirement-to-proof matrix`, and never
 add another `## ` heading between that heading and its table: the orchestrate progress bar
 (where installed) collects identifiers from the matrix heading to the next `## ` heading.
@@ -110,9 +115,9 @@ When the project uses Supabase, follow [`supabase-database-security.md`](supabas
 Omit this subsection when no experiment is warranted. Its result does not substitute for delivery
 proof, and a successful delivery does not establish the experiment's hypothesis.
 
-| Scope ID | Required behavior | Surface | Automated proof | Runtime proof | Readback or evidence |
-|---|---|---|---|---|---|
-| SR-01 / AC-01 | [behavior] | [frontend/backend/data/integration/operations] | [existing or new test that can fail, or justified direct check] | [path to exercise] | [capture or query] |
+| Scope ID | Required behavior | Surface | Automated proof | Runtime proof | Readback or evidence | Verification | Challenge | Formal proof |
+|---|---|---|---|---|---|---|---|---|
+| SR-01 / AC-01 | [behavior] | [frontend/backend/data/integration/operations] | [existing or new test that can fail, or justified direct check] | [path to exercise] | [capture or query] | Standard / Other | — | — |
 
 Reuse meaningful existing tests. A new test is needed only for a coverage gap, not for each
 identifier. For a small reversible, settled copy correction, state the exact direct check and why

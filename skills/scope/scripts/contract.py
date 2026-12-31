@@ -37,7 +37,7 @@ Usage:
                      [-R owner/repo] [--expect-fingerprint FP] [--product-fingerprint FP]
                      [--approved-fingerprint FP] [--product-issue [owner/repo]#N]
                      [--commit SHA | --repo-path DIR] [--no-fetch] [--dry-run] [--json]
-  contract.py check <issue> [-R owner/repo] [--repo-path DIR] [--no-code] [--no-fetch] [--json]
+  contract.py check <issue> [-R owner/repo] [--release [--proof-runner PATH]] [--evidence FILE --revision SHA] [--repo-path DIR] [--no-code] [--no-fetch] [--json]
   contract.py drift --since SHA [--until SHA] [--repo-path DIR] [--no-fetch] [--json] [--] [path ...]
 
 --repo-path may be any directory inside the checkout; git questions are asked at its root.
@@ -57,7 +57,7 @@ Exit codes:
   20  the issue has no delivery contract
   30  no product contract is reachable from the issue (a technical-scope issue
       still gets its code-drift lines)
-  1   error: gh or git failure, unknown commit, malformed section
+  1   error: gh or git failure, unknown commit, malformed section or blocked verification
   2   usage error (argparse)
 
 Testing: set GH_BIN to a stub executable to avoid live GitHub calls.
@@ -75,6 +75,8 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
+
+import verification
 
 GH_BIN = os.environ.get("GH_BIN", "gh")
 FINGERPRINT_LENGTH = 8
@@ -979,6 +981,71 @@ def build_product(args: argparse.Namespace, repo: str, content: str, current: Op
     return {"v": str(version), "fp": new_fp, "at": commit, "date": today()}, notes
 
 
+def verification_plan(product: Optional[Section], content: str, child: bool) -> List[Dict[str, Any]]:
+    rules = verification.product_rules(unfenced(product.content)) if product else None
+    plain = unfenced(content)
+    if len(MATRIX_HEADING_RE.findall(plain)) != 1:
+        raise verification.InvalidVerification("use one ## Requirement-to-proof matrix")
+    return verification.delivery_rules(matrix_slice(plain), rules, child)
+
+
+def check_candidate(root, revision):
+    if git(["rev-parse", "HEAD"], root).stdout.strip() != revision:
+        raise ContractError("release blocked: check out the exact candidate revision")
+    if git(["status", "--porcelain", "--untracked-files=normal"], root).stdout.strip():
+        raise ContractError("release blocked: run in a clean checkout, keeping evidence outside it")
+
+
+def rerun_formal(runner, root, rows):
+    """Only an explicit, independently trusted executable. Never run text from a contract."""
+    if not runner or not os.path.isabs(runner):
+        raise ContractError("Formal release requires --proof-runner PATH to a reviewed executable (absolute path)")
+    try:
+        result = subprocess.run([runner], cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                text=True, encoding="utf-8", timeout=900, check=False)
+    except (OSError, UnicodeError, subprocess.TimeoutExpired) as exc:
+        raise ContractError(f"formal proof runner unavailable or timed out: {exc}") from exc
+    if result.returncode:
+        raise ContractError(f"formal proof runner failed (exit {result.returncode})")
+    try:
+        report = json.loads(result.stdout)
+    except ValueError as exc:
+        raise ContractError("formal proof runner must report its results as JSON") from exc
+    targets = sorted({row["proof"]["Verifier"] for row in rows if row["level"] == "Formal"})
+    if (not isinstance(report, dict) or report.get("verified") != targets or
+            report.get("binding") != "passed" or report.get("negative_control") != "rejected"):
+        raise ContractError("formal runner must verify the planned targets, confirm the build and reject the bad case")
+    return report
+
+
+def check_verification(args, repo, issue, product, product_ref, delivery, payload, lines):
+    child = not same_ref(product_ref, (repo, issue["number"]))
+    rows = verification_plan(product, delivery.content, child)
+    plan = verification.evidence_plan(repo, issue["number"], normalize(product.content) if product else None,
+                                      normalize(delivery.content), rows)
+    if args.release and not args.evidence and any(row["level"] != "Standard" for row in rows):
+        raise ContractError("release blocked: Enhanced and Formal work requires --evidence FILE --revision SHA")
+    if args.evidence:
+        try:
+            raw = read_file(args.evidence)
+        except (OSError, UnicodeError) as exc:
+            raise ContractError(f"cannot read verification evidence: {exc}") from exc
+        verification.validate_evidence(plan, args.revision, raw)
+    formal = any(row["level"] == "Formal" for row in rows)
+    if args.proof_runner and not (args.release and formal):
+        raise ContractError("--proof-runner applies only to a Formal release")
+    if args.release and args.evidence:
+        root = ensure_checkout_of(repo, args.repo_path)
+        check_candidate(root, args.revision)
+        if formal:
+            plan["rerun"] = rerun_formal(args.proof_runner, root, rows)
+            check_candidate(root, args.revision)
+            lines.append("formal rerun passed: " + ", ".join(plan["rerun"]["verified"]))
+    payload["verification"] = plan
+    lines.append("verification: " + ", ".join(row["scope"] + " " + row["verification"] for row in rows))
+    lines.append(f"evidence: {plan['evidence']} (plan {plan['plan']})")
+
+
 def build_delivery(args: argparse.Namespace, repo: str, issue: Dict[str, Any], sections: Dict[str, Section], content: str = "") -> Tuple[Dict[str, str], List[str]]:
     product, product_ref, notes = product_for(repo, issue, sections, args.product_issue)
     if product is None:
@@ -997,6 +1064,7 @@ def build_delivery(args: argparse.Namespace, repo: str, issue: Dict[str, Any], s
             )
         version, fp = product.attrs.get("v", "?"), product.fingerprint
         refuse_cards(card_problems_delivery(content, product.content))
+    verification_plan(product, content, not same_ref(product_ref, (repo, int(issue["number"]))))
     commit, commit_notes = planning_commit(args, repo)
     notes += commit_notes
     attrs: Dict[str, str] = {}
@@ -1014,6 +1082,7 @@ def cmd_write(args: argparse.Namespace) -> int:
     sections = parse_sections(issue["body"])
     notes: List[str] = []
     if args.section == "product":
+        verification.product_rules(unfenced(content))
         current = sections.get("product")
         if current is not None and args.expect_fingerprint and args.expect_fingerprint != current.fingerprint:
             raise ContractError(
@@ -1077,6 +1146,7 @@ def cmd_create(args: argparse.Namespace) -> int:
     notes: List[str] = []
     if args.section == "product":
         refuse_cards(card_problems_product(content))
+        verification.product_rules(unfenced(content))
         commit, notes = planning_commit(args, repo)
         attrs = {"v": "1", "fp": fingerprint(content), "at": commit, "date": today()}
     else:
@@ -1118,6 +1188,10 @@ def cmd_check(args: argparse.Namespace) -> int:
     issue = fetch_issue(repo, args.issue)
     sections = parse_sections(issue["body"])
     delivery = sections.get("delivery")
+    if bool(args.evidence) != bool(args.revision):
+        raise ContractError("--evidence and --revision must be supplied together")
+    if (args.release or args.evidence) and not delivery:
+        raise ContractError("cannot check evidence without a delivery contract")
     planned_product = None
     if delivery is not None and delivery.attrs.get("product"):
         planned_product = stamp_ref(delivery.attrs["product"], "delivery product-issue")
@@ -1141,6 +1215,9 @@ def cmd_check(args: argparse.Namespace) -> int:
         else:
             lines.append("  no Linear reference either: technical scope, or /scope has not written the product contract")
         if delivery is not None:
+            if planned_product or delivery.attrs.get("fp") != "none":
+                raise ContractError("the planned product is missing. Reconcile with /document", EXIT_STALE)
+            check_verification(args, repo, issue, None, product_ref, delivery, payload, lines)
             # A technical-scope issue still planned against a commit; what moved since then matters just as much.
             drift_lines, changed = code_drift_lines(args, repo, delivery, payload)
             lines += drift_lines
@@ -1177,6 +1254,7 @@ def cmd_check(args: argparse.Namespace) -> int:
             lines.append("  product identifiers with no row in the requirement-to-proof matrix: " + ", ".join(missing))
         emit(args, payload, "\n".join(lines + [f"note: {n}" for n in notes]))
         return EXIT_STALE
+    check_verification(args, repo, issue, product, product_ref, delivery, payload, lines)
     lines.append(f"contract: IN_SYNC (product contract v{product.attrs.get('v')} {product.fingerprint}; delivery planned against it at {delivery.attrs.get('at')})")
     if missing:
         lines.append("  product identifiers with no row in the requirement-to-proof matrix: " + ", ".join(missing) + " (deferred, or missing proof?)")
@@ -1258,6 +1336,10 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     p_check = sub.add_parser("check", help="contract drift and code drift for an issue")
     p_check.add_argument("issue", type=int)
+    p_check.add_argument("--release", action="store_true", help="require a revision-bound record for Enhanced and Formal work")
+    p_check.add_argument("--proof-runner", help="absolute path to a trusted project check for Formal releases")
+    p_check.add_argument("--evidence", help="validate a reviewed JSON evidence record for the delivery plan")
+    p_check.add_argument("--revision", help="full candidate commit SHA for --evidence")
     p_check.add_argument("--no-code", action="store_true", help="skip the code drift comparison")
     add_common(p_check)
     p_check.set_defaults(func=cmd_check)
@@ -1272,6 +1354,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
+    except verification.InvalidVerification as exc:
+        print(f"contract: verification: {exc}", file=sys.stderr)
+        return EXIT_ERROR
     except ContractError as exc:
         print(f"contract: {exc}", file=sys.stderr)
         return exc.exit_code

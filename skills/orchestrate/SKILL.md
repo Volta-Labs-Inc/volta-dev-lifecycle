@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-version: 1.1.0
+version: 2.0.0
 description: "Orchestrate /start-work agents on a GitHub issue or epic, adversarially review their work, and be the user's single point of contact until it is verified. This is the default route for implementing an approved delivery contract. Use whenever the user invokes /orchestrate, asks to implement or build an approved issue, asks to orchestrate, delegate, fan out, or supervise implementation of an issue or epic, wants agents to do /start-work while someone checks their work, or says things like 'run this epic', 'have agents build #214 and check them', 'you manage the build, I only want to talk to you'. Sets a /goal from the issue's scope, spawns /start-work implementers, independently re-checks their proof for correctness and completeness, sends them back until the work is right, and stops at ready for /ship-it. Does not write product scope, write the delivery contract, or publish."
 ---
 
@@ -56,6 +56,7 @@ Decide whether this is an epic: sub-issues (`subIssues` in the fetch), a task li
 
 Stop before spawning anyone when the contract cannot be built against:
 
+- **Verification is missing or too weak.** Stop on a rejected plan or a deterministic financial calculation without **Formal / Financial**. Route the correction through the skill that owns the affected requirement. Check each child before assigning it.
 - **No acceptance criteria or proof matrix** → recommend `/document` for that issue. Implementers without a contract produce work that cannot be reviewed.
 - **`CONTRACT_DRIFT`: the product contract changed since the delivery contract was planned** → recommend `/document` reconciliation. **`CODE_DRIFT`** whose changed files affect a requirement, decision, proof row, or the experience artifact is the same stop; code drift that affects nothing is a note for the sign-off.
 - **A product decision is open** → recommend `/scope`. The orchestrator never decides product scope, and neither do its implementers.
@@ -103,6 +104,10 @@ One implementer per issue: a sub-agent running in the background with the brief 
 Keep a live status line per track — **preparing, implementing, under review, sent back (round n), verified, blocked, ready to ship** — and show it whenever it changes in a way the user would care about. Do not poll. You are notified when an implementer finishes.
 
 ## Step 4: Review adversarially
+
+Use [Verification levels](../scope/references/verification.md). Reconcile the union of child plans against the parent, including closed children and cross-repository work. Do not sign off an uncovered requirement. Check the changed behavior for deterministic financial calculations even when labelled Other. They must be **Formal / Financial**. Send classification or scope changes back through the owning workflow.
+
+Independently rerun the behavior and runtime checks for Standard, and the named challenge for Enhanced and Formal. For Formal inspect the assumptions and proof domain, run the verifier against the reviewed reference, reproduce rejection of the bad case and confirm the built application uses the verified behavior. Do not accept builder statements, test counts, a passing record check or a waived test in place of this proof. Include each level and actual observations in sign-off. Record what must be repeated on the final commit. A blocked proof prevents sign-off even when review rounds are exhausted.
 
 When an implementer reports back, its report is a claim. Review it the way a skeptical senior engineer reviews a pull request from someone they have never worked with. Keep the review proportionate: a two-file copy fix does not need the treatment a row-level security change does.
 
