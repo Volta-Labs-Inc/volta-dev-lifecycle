@@ -1,6 +1,6 @@
 ---
 name: start-work
-version: 1.2.0
+version: 2.0.0
 description: "Start and complete work on a GitHub delivery issue end to end. Use when the user invokes /start-work or when an /orchestrate worker runs it; route a general request to implement an approved issue to /orchestrate. It will: preserve existing work, load the issue's product contract (or the legacy Linear scope it links), confirm the delivery contract is current against it, prepare or resume the issue branch, implement each requirement test-first where behavior changes, run the defined frontend, backend, data, and runtime proof, and confirm the result locally."
 ---
 
@@ -289,7 +289,9 @@ It recomputes the product contract's fingerprint (following an epic child's stam
 - `12` CODE_DRIFT: the contract is current, but files under the watched paths changed since planning. Read the listed files and write one short paragraph: what changed, and whether any requirement, decision, proof row, or the experience artifact is affected. Carry it into the Step 10 report. If something is affected, stop for `/document` reconciliation; otherwise continue.
 - `20` NO_DELIVERY: there is no delivery contract to build from; recommend `/document`.
 - `30` NO_PRODUCT: a technical-scope issue (`Scope basis: technical`, `TR-*` identifiers) continues from its delivery contract; the check still prints the code-drift lines for the watched paths, and when they say `CHANGED` the paragraph above is owed just the same. An issue that links a Linear identifier instead is a legacy issue: if the `linear` CLI is installed and signed in, run `linear issue --help`, read the scope with the `linear` CLI, read-only, compare its current `updatedAt` with the one the delivery contract recorded (older issues call it `Scope version`), and stop for `/document` reconciliation when product behavior, boundaries, constraints, or identifiers changed; otherwise report the linked Linear scope as unreadable and stop for `/document`. Never write to Linear.
-- `1`: the check could not run (a commit the checkout has not fetched, a gh failure, a malformed section). Fix the cause and rerun; never continue on a check that did not run.
+- `1`: the verification plan was rejected or the check could not run. Fix the cause and rerun; never continue on a check that did not run.
+
+Follow [Verification levels](../scope/references/verification.md). Before implementation, stop on a missing tag, level mismatch or newly discovered deterministic financial calculation without **Formal / Financial**. Request reconciliation through the owning skill.
 
 Identifiers the check lists as missing from the matrix are unfinished planning unless the delivery contract explicitly defers them or, for an epic child, a sibling issue owns them (confirm against the epic's dependency list). If a product-facing issue has neither a product contract nor an explicit technical basis, pause only when the missing product decision would materially change delivery.
 
@@ -447,6 +449,10 @@ post-change advisor run is not a baseline.
 Progress updates should explain what is being learned or changed. They are not completion points and must not end with instructions for the user to tell the agent to continue.
 
 ### Step 9: Verify the Result
+
+For every row run Standard behavior and runtime checks. For Enhanced and Formal run the planned challenge. For Formal independently exercise a bad change in isolation, confirm the verifier rejects the intended property, restore the good candidate and prove it, and test the application path against the exact verified output. Record tool versions, assumptions, results and artifact locations. Keep approved proof expectations separate from implementation edits. A timeout, unsupported assumption, stale generated file or unavailable proof leaves work blocked regardless of a test waiver.
+
+Include the level and results per row in the handoff. For Enhanced or Formal work return the evidence fields from the reference. For Formal also exercise the project proof runner described there and hand it off for independent review. An uncommitted build can have provisional results. Only bind a release record to the actual candidate revision once one exists. Never commit just to obtain a revision.
 
 Verification produces a proof table, not a narrative. Derive the obligations below from the final diff, then answer every one of them in one of three ways:
 

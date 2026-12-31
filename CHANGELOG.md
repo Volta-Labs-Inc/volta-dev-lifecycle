@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.0.0 (31 Dec 2026)
+
+- Breaking change for active work. Each requirement now carries Standard, Enhanced or Formal verification from scope through delivery, independent review, release and maintenance. Every deterministic financial calculation requires Formal proof.
+- Existing issues remain readable. Update active contracts through the owning skills before building. Install the skills together so every stage uses the same rules.
+- The release check validates recorded results for the exact plan and candidate. For Formal work it also runs a trusted project check on the clean candidate and requires passing proof, application integration and rejection of a broken calculation. See [verification levels](skills/scope/references/verification.md).
+
 ## v4.2.0 (25 Dec 2026)
 
 - `/guardrails` 0.3.0: a person now approves any git command that would throw away unsaved work, and any command that wipes a linked or remote Supabase database. It asks only when there is something to lose, so ordinary resets go straight through. Two ways past the existing blocks are also closed: a `#` in a web address earlier on the line, and a push from the default branch with its output redirected. Projects that already have the guardrails get this when a person installs again.

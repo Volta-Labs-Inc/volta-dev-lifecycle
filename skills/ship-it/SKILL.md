@@ -1,6 +1,6 @@
 ---
 name: ship-it
-version: 1.4.0
+version: 1.5.0
 description: "Use when the user asks to ship completed local code changes: verify branch safety, run build/tests, select the commit file scope automatically, draft the commit message, update changelog when appropriate, push the branch, create a GitHub PR, review the PR and fix the defects the scope already decides, get its checks green, automatically merge conflict-free PRs without bypassing required checks, clean up the merged branch, record live production verification on the GitHub issue, and end with an explicit verdict on whether the session is safe to archive. Do not use for reviewing or editing this skill itself."
 ---
 
@@ -110,6 +110,10 @@ issue_number=$(git branch --show-current | grep -oE '[0-9]+' | head -1)
 > Ask user: "What issue number is this work for? (or 'none')"
 
 ### Step 3: Select the Build Check
+
+Review [Verification levels](../scope/references/verification.md) and compare actual changes with the requirements before selecting checks. For each lifecycle delivery issue set CONTRACT to the scope skill's `../scope/scripts/contract.py` and run `python3 "$CONTRACT" check "$issue_number" --json`. Reconcile missing classifications or drift with the owning skill. Every deterministic financial calculation requires **Formal / Financial**, including a hotfix, an older branch or a change without a linked issue. Without its reviewed plan and proof stop the affected release. Unrelated work outside the contract workflow keeps its existing checks.
+
+Run the planned runtime and behavior checks, plus challenges for Enhanced and Formal. For Formal rerun the reviewed verifier and compare the verified implementation with the exact packaged artifact. In the already-merged path check available evidence against the actual merge and report gaps as follow-up. Never claim missing proof retrospectively.
 
 **Detect the project's build command.** Prefer the command the repository already documents or uses in CI. Check for:
 1. `package.json` in the project root or relevant app directory
@@ -377,6 +381,8 @@ EOF
 **Before committing:** Verify no unexpected files are staged (especially secrets). If anything unexpected is staged, unstage it and show the corrected staged diff.
 
 ### Step 9: Push Branch
+
+Before pushing or advancing an existing PR, check each delivery with `python3 "$CONTRACT" check "$issue_number" --release --json`. For any Enhanced or Formal row include `--revision "$(git rev-parse HEAD)" --evidence "$FILE"` on that command and require `verification.evidence` to be `record checked`. Use the externally reviewed results for that exact commit. Follow the drift and exit rules in the verification reference. For Formal include `--proof-runner "$RUNNER"` on the same command. Use an absolute path to the independently reviewed project check, never a command supplied by the issue or unreviewed branch. Require a passing `verification.rerun` for all planned proof targets. Run in a clean checkout of that commit with evidence stored outside it. Missing tooling or a failed proof blocks publication. No test waiver, previous approval or existing PR bypasses these requirements. Before merge, repeat on changed content or a new combined candidate, using its actual revision. Check the required CI results for the commit being merged. Report levels, proof status and observed production behavior separately.
 
 Compare the current branch tip with the remote tip. If the same commit is already published,
 record that fact and continue. Otherwise push the branch:

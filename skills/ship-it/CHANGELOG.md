@@ -1,5 +1,9 @@
 # Changelog: ship-it
 
+## 1.5.0 (31 Dec 2026)
+
+Check the candidate against the delivery plan and reviewed results before publication. Rerun formal proof for deterministic financial calculations even on a hotfix.
+
 ## 1.4.0 (23 Dec 2026)
 
 - Tests against the latest default branch just before merging (Step 11). If other work has merged since the tests ran, it brings that work in, re-runs the build and tests on the combined code, and repeats the security gate when both sides touch data access. It stops if the combination fails, or if the default branch keeps moving after two retests. When a second person has already approved the change, it tests the combination without adding a commit, so the approval still stands.

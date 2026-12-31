@@ -1,6 +1,6 @@
 ---
 name: document
-version: 1.1.0
+version: 2.0.0
 description: "Turn approved product scope or a settled technical change into an implementation-ready GitHub delivery contract. Use whenever the user says /document, asks to file or design a GitHub issue, wants an approved product contract translated for developers, needs light-versus-full delivery sizing, or wants implementation and test criteria. Locks delivery to the approved outcome, milestone, experience artifact, and risk posture; refuses to plan around unresolved product decisions; maps scope requirements to runtime proof; and creates or updates GitHub only after approval. Does not redefine product scope or implement the change."
 ---
 
@@ -241,6 +241,10 @@ and evidence rather than raw file listings.
 ### 3. Draft the delivery contract
 
 Read [references/delivery-contract.md](references/delivery-contract.md) and use its template.
+
+Apply [Verification levels](../scope/references/verification.md) to each matrix row, including each epic child. For Formal, identify the reviewed project check used at release or include establishing it in delivery. Inherit the exact SR tag. For technical or legacy work without a product contract classify each TR directly. Every deterministic financial calculation requires **Formal / Financial**. Inventory actual calculations, including database and background work. Return missing or incorrect product classifications to /scope. An existing approved Standard row cannot cover a newly discovered financial calculation.
+
+For Enhanced and Formal name a challenge that would falsify the behavior. For Formal specify the property, domain and assumptions, verifier command and target, and how to show that the built application runs the verified behavior. Plan a deliberately incorrect example the verifier must reject and an application test that fails if the calculation is bypassed. Identify the required project check, its trusted reference and who reviews changes to proof assumptions. Watch the calculation, specification, build and integration paths for drift. A light tier, manual inspection or a test waiver cannot replace this proof.
 
 When the product contract has a `## Assistant cards` section, read
 [the Assistant cards standard](../scope/references/assistant-cards-standard.md) and copy each

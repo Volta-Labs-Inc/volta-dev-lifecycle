@@ -1,5 +1,9 @@
 # Changelog: guardrails
 
+## 0.4.0 (31 Dec 2026)
+
+Identify missing project checks for Enhanced and Formal work, including required financial proofs and checks that the verified calculation reaches the build.
+
 ## 0.3.0 (25 Dec 2026)
 
 - A person now approves any git command that would throw away work git cannot get back: a hard reset, a checkout, switch or restore over uncommitted edits, a forced clean, dropping a stash, and force-deleting a branch or working copy that holds the only copy of something. It asks only when there is something to lose.

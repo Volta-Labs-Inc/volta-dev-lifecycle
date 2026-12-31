@@ -1,5 +1,9 @@
 # Changelog: scope
 
+## 2.0.0 (31 Dec 2026)
+
+Classify each requirement as Standard, Enhanced or Formal. Deterministic financial calculations require Formal. The contract checker catches missing tags, conflicting classifications and incomplete proof plans, checks release evidence against the delivery and candidate commit, and reruns a trusted project check for Formal releases.
+
 ## 1.3.0 (14 Dec 2026)
 
 - Reads the Solution Brief 3.0 from Volta Sync (`read_brief`), not from a separate page. It proceeds only from a version at 1.0 or above with the status Approved to build, Building or Live, which only Volta can save; a builder's 0.N page that claims approval stops it, with the reason. It scopes one 30-day sprint at a time from the brief's sections 2 and 4, instead of a ledger row. It also stops, naming what is missing, when the brief is in the old layout, when section 2 or 4 is incomplete, or when every sprint already has a `/scope` issue.

@@ -4,6 +4,13 @@ Use this protocol when `/scope` will create or update the product contract on a 
 issue, when the work is full or grill depth, or when compaction or handoff could otherwise
 lose decisions. A bounded light draft that stays conversational needs none of it.
 
+## Verification
+
+Use [Verification levels](verification.md) on every requirement and matrix row. Creation, changes,
+dry runs and pre-build checks validate the levels. A plan alone never establishes a passed proof.
+Use `check --release` on the candidate as described in the reference. Older issues remain readable.
+Return unclassified active work to the owning skill for an approved update.
+
 ## Where the contract lives
 
 One GitHub issue per outcome carries two fixed sections:

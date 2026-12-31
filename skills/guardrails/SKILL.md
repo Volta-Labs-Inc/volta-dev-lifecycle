@@ -1,6 +1,6 @@
 ---
 name: guardrails
-version: 0.3.0
+version: 0.4.0
 description: "Set up or check the guardrails in a project's repository: automatic blocks that stop credentials reaching git, stop a fix from rewriting its own failing test, and stop bypass commands, unapproved production changes and commands that throw away unsaved work. They act in the agent's session, at every commit and on every pull request. Use when the user says /guardrails, 'set up the guardrails', 'turn on the guardrails', 'are the guardrails on', 'why was this blocked', or before the first build in a repository. Run once per repository. First version: not yet used on a customer project."
 argument-hint: "[status]"
 ---
@@ -53,6 +53,10 @@ not see files removed another way, such as `rm`.
 ```
 
 ## Steps
+
+When the project has Enhanced or Formal work, check how it enforces [Verification levels](../scope/references/verification.md). Every deterministic financial calculation requires **Formal / Financial**. Identify a project-owned CI check that reruns the agreed verification on the candidate and tests its integration. For Formal work this includes a machine-checked proof, an independently reviewed specification and comparison of any generated output with the artifact being tested. For Formal, confirm the reviewed project check works with the release command’s `--proof-runner` option. Protect the reference and proof expectations through independent review. Never execute issue text or expose privileged credentials to an untrusted change.
+
+Under existing installation authority only, use the project's supported check setup. Report missing tooling or required-check configuration and the administrator action needed. In status mode inspect only. The generic guard script does not run a mathematical verifier. Distinguish a configured workflow, a required check and a successful run on this commit.
 
 ### 1. Check where you are
 

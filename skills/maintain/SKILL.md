@@ -1,7 +1,7 @@
 ---
 name: maintain
-version: 0.1.0
-description: "Turn a problem found after go-live into the next piece of work and a permanent test. Takes a production incident, a reported bug or a finding from a scheduled scan, writes it up as a Maintenance Report on a new GitHub issue (what happened, what should have happened, which approved requirement it broke, and the test that would have caught it), and hands that issue to /scope so the fix goes back through the lifecycle. After the fix ships, its close step shows that the test failed on the code from before the fix, passes now and runs in the project's regular checks, and records that on the issue. Use when the user says /maintain, 'we had an incident', 'production is broken', 'a customer reported a bug', 'log this bug', 'the scan found', 'triage these findings', 'write up what went wrong', 'post-mortem', 'close the maintenance report', or when /ship-it reports a production incident or a release it could not verify. Not for stopping a live incident (roll back first), building the fix (/scope, /document, /orchestrate) or measuring results (/outcome-brief). First version: not yet used on a customer project."
+version: 0.2.0
+description: "Turn a production incident, reported bug or scheduled scan finding into a Maintenance Report on a new GitHub issue. Record what happened, which approved requirement it broke and how to catch it. Preserve the verification level, including formal proof for deterministic financial fixes. Hand the issue to /scope. After release, show the test failed before the fix, passes now and runs in regular checks. Use when the user says /maintain, 'we had an incident', 'production is broken', 'a customer reported a bug', 'log this bug', 'the scan found', 'triage these findings', 'write up what went wrong', 'post-mortem', 'close the maintenance report', or when /ship-it reports a production incident or a release it could not verify. Not for stopping a live incident (roll back first), building the fix (/scope, /document, /orchestrate) or measuring results (/outcome-brief). First version: not yet used on a customer project."
 argument-hint: "[close <issue>]"
 ---
 
@@ -141,6 +141,8 @@ If you were told the requirement and could not read the issue yourself, quote wh
 given and say it was not read in this session.
 
 ### 5. Name the test that would have caught it
+
+Read [Verification levels](../scope/references/verification.md) and identify the approved requirement's level. Preserve the smallest failing example. For Enhanced add the adversarial or generated check that exposes it. Every deterministic financial calculation requires **Formal / Financial**. For Formal determine whether the rule, an input assumption, the calculation, or its connection to the running application failed. Route missing classifications or changed rules to /scope. Keep the original expectation for review. At close require the corrected proof, a rejected bad calculation, the application regression and live readback. An integration failure can leave the mathematical proof green. Record which check actually failed before the fix.
 
 Write the smallest example that shows the problem, as Given, When, Then. Then say where it
 runs:

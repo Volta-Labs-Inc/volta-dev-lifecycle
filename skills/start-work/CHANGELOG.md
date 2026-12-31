@@ -1,5 +1,9 @@
 # Changelog: start-work
 
+## 2.0.0 (31 Dec 2026)
+
+Run the required checks for each level. Demonstrate that a broken calculation fails verification and that the application uses the verified result. Return evidence for independent review.
+
 ## 1.2.0 (12 Dec 2026)
 
 - Locks each failing test once it has failed for the right reason, where the repository has the guardrails, so the change that follows has to fix the code and cannot rewrite the test.

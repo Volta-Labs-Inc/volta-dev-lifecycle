@@ -16,7 +16,7 @@ Choose a level for each requirement during scoping. **Every deterministic financ
 
 Record the level and expected result in the product contract. Describe the checks in the delivery contract. For Formal work, define units, rounding, credits and how to handle missing inputs. Have an independent reviewer repeat the checks on the exact release candidate. Stop the release if required proof is missing, fails or covers a different calculation.
 
-**Using v4.2.0** — Record the level and results in the issue and run the checks in your project. This release does not enforce the three levels automatically. See the [worked invoice example](https://docs.voltaeffect.com/builders/ai-development-lifecycle#verification).
+[Follow the worked examples and release checks](skills/scope/references/verification.md). The contract checker can reject inconsistent plans and incomplete or stale records. For Formal work the release check also reruns a trusted project check on the clean candidate. Require the verifier in project CI and reproduce the checks independently. Install the full set together. Older contracts remain readable. Revisit active work with `/scope` and `/document` to record the levels before building. Technical work without a product contract starts with `/document`.
 
 ## Quick start for builders
 
@@ -72,7 +72,7 @@ There is one version of each skill. Steps that need Volta's own systems (its ope
 - **git**, and the project in a **GitHub** repository.
 - The **GitHub CLI (`gh`)**, signed in to an account that can read and write issues and pull requests on that repository.
 - **Python 3** (standard library only) for the contract script and the guardrails.
-- **For Formal work**, a verifier such as Dafny and a reviewed project check.
+- **For Formal work**, install a verifier such as Dafny and supply a reviewed project check that reruns the proof, confirms the application uses it and rejects a deliberately broken calculation.
 - The project's own **test runner** and build commands, documented in the repository so agents can find them.
 - Credentials the project needs, provided the way the project documents (a `.env` setup or a secret manager). The skills never ask you to paste a secret into the chat.
 

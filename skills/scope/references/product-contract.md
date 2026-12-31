@@ -9,6 +9,11 @@ examples, and three decisions are ceilings that trigger reduction, not targets t
 duplication and split pre-existing risk or optional hardening into follow-up work before
 promoting depth.
 
+Read [Verification levels](verification.md). Replace each sample tag with the correct one. Use
+`[Standard / Other]`, `[Enhanced / Other]`, `[Formal / Other]` or `[Formal / Financial]`.
+Deterministic financial calculations always require the last tag. Link each example to
+its SR in the heading. The same rules apply at every depth.
+
 ## Light contract
 
 ```markdown
@@ -71,7 +76,7 @@ drift between scoping and planning; `/start-work` watches them again before buil
 
 ## Product requirements
 
-- **SR-01** - When [condition], the product must [one observable behavior].
+- **SR-01** [Standard / Other] - When [condition], the product must [one observable behavior].
 
 ## Access and visibility
 
@@ -86,7 +91,7 @@ that briefly in Scope instead and delete this section.]
 
 ## Acceptance examples
 
-### AC-01 - [Observable scenario]
+### AC-01 (SR-01) - [Observable scenario]
 
 - **Given** [relevant state]
 - **When** [one user or external-system event]
