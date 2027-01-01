@@ -1,5 +1,9 @@
 # Changelog: scope
 
+## 2.0.1 (31 Dec 2026)
+
+The offline contract tests now check long skill instructions without occasionally reporting a missing phrase that is present.
+
 ## 2.0.0 (31 Dec 2026)
 
 Classify each requirement as Standard, Enhanced or Formal. Deterministic financial calculations require Formal. The contract checker catches missing tags, conflicting classifications and incomplete proof plans, checks release evidence against the delivery and candidate commit, and reruns a trusted project check for Formal releases.

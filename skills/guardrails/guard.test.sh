@@ -612,5 +612,11 @@ guard_in "$repo" install
 grep -qF -- "git add -f" <<<"$OUTPUT" && no "install gives no such hint where git ignores nothing it adds" "$OUTPUT" ||
 	ok "install gives no such hint where git ignores nothing it adds"
 
+if python3 "$SCRIPT_DIR/project_verification_test.py"; then
+    ok "project verification setup and candidate checks"
+else
+    no "project verification setup and candidate checks"
+fi
+
 printf '\n%d passed, %d failed\n\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

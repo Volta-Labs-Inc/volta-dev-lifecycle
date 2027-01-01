@@ -33,7 +33,7 @@ LIFECYCLE = [
     ("solution-brief", "2 · Solution", "Keeps the short Solution Brief in Volta Sync: the problem and target, what we'll build and how people use it, the risks worst first, and the budget and time box. Its guide helps any builder test their idea against the discovery material, post gaps and experiments to the project, and save discovery versions; set-up, review and the build gate (1.0) are Volta-run.", []),
     ("scope", "3 · Scope", "Writes the product contract on the work's GitHub issue: the outcome, who it is for, the boundaries and the verification level of each requirement.", []),
     ("document", "4 · Plan", "Writes the delivery contract under it: how the change will be built, and the checks each requirement needs at its approved level.", ["scope"]),
-    ("guardrails", "Before building", "Sets up automatic blocks in the project's repository, once. They stop credentials reaching git, stop a fix from rewriting its own failing test, and stop commands that skip checks or change production without a person's approval. They act in the agent's session, at every commit and on every pull request. First version: not yet used on a customer project.", ["scope"]),
+    ("guardrails", "Before building", "Protects credentials and failing tests. Uses the delivery plan to set up checks and install missing dependencies locally and on pull requests. An administrator must make those checks required before merge.", ["scope"]),
     ("orchestrate", "5 · Build", "Runs one or more builder agents on an approved issue, re-checks their proof independently, and is your single point of contact until the work is verified.", ["scope", "document", "start-work"]),
     ("start-work", "5 · Build", "What each builder agent runs: builds against the two contracts, test-first, and reports proof for every requirement. You rarely call it yourself.", ["scope", "document"]),
     ("ship-it", "6 · Ship", "Checks the reviewed results against the exact release candidate, runs security checks, opens and merges the pull request, then confirms the change works in production.", ["scope", "document"]),
@@ -266,7 +266,7 @@ def guide(metas: dict) -> str:
           <ul>
             <li>Claude Code, Codex or another agent tool that loads skills from a folder and can run sub-agents. Grill me works anywhere, including the Claude app.</li>
             <li>git, and the project in a GitHub repository, with the GitHub command line tool (<code>gh</code>) signed in to an account that can read and write its issues and pull requests.</li>
-            <li>Python 3 for the contract script and the guardrails. Formal work also needs a verifier such as Dafny and a reviewed project check.</li>
+            <li>Git and Python 3.9+ start the checks. Run <code>/guardrails deps</code> to repair missing tools. Verification prepares declared tools and project packages locally and in CI. Formal work needs a verifier such as Dafny and a reviewed project check.</li>
             <li>The project's own test and build commands, written down in the repository so agents can find them.</li>
             <li>Any credentials the project needs, provided the way the project documents. The skills never ask you to paste a secret into the chat.</li>
           </ul>

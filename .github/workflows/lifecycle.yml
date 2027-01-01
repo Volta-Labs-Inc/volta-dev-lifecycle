@@ -1,0 +1,35 @@
+name: Lifecycle release validation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lifecycle:
+    name: Lifecycle tests and packaged verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - name: Check contracts and lifecycle behavior
+        run: |
+          bash skills/scope/scripts/contract.test.sh
+          bash skills/ship-it/campsite.test.sh
+          bash skills/guardrails/guard.test.sh
+          bash skills/solution-brief/scripts/check_brief.test.sh
+          bash skills/maintain/scripts/check_report.test.sh
+          node --test skills/scope/scripts/card-check.test.mjs
+      - name: Build the archives and confirm the guide matches
+        run: |
+          python3 scripts/build.py --check
+          python3 scripts/build.py
+          git diff --exit-code
+          sha256sum dist/*.zip
+      - name: Exercise the packaged installer and proof checks on a clean project
+        run: bash scripts/test-release.sh
