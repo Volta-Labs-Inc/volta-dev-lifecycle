@@ -6,6 +6,8 @@ The guide, with a plain-English description, version and download link for each 
 
 ## Verification levels
 
+For an existing project, run [`/guardrails assess`](skills/guardrails/assessment.md) to find gaps before making changes. Add a feature name to narrow the review. The agent checks the latest published verification guide, traces behavior through the code and recommends a first experiment. An offline review uses the installed guide and flags unconfirmed freshness. The assessment makes no changes.
+
 Choose a level for each requirement during scoping. **Every deterministic financial calculation requires Formal verification**, even a one-line fix. If the same inputs and rules always produce the same monetary result, the rule applies.
 
 | Level | Example | What to verify |

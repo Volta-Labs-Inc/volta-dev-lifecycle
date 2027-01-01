@@ -1,8 +1,8 @@
 ---
 name: guardrails
-version: 0.6.0
-description: "Set up or check the guardrails in a project's repository: automatic blocks that stop credentials reaching git, stop a fix from rewriting its own failing test, and stop bypass commands, unapproved production changes and commands that throw away unsaved work. They act in the agent's session, at every commit and on every pull request. Use when the user says /guardrails, 'set up the guardrails', 'turn on the guardrails', 'are the guardrails on', 'why was this blocked', or before the first build in a repository. Use for project verification setup, Formal financial checks, CI checks, installing missing dependencies and diagnosing missing verification tools."
-argument-hint: "[status | deps | verification]"
+version: 0.7.0
+description: "Set up or check the guardrails in a project's repository: automatic blocks that stop credentials reaching git, stop a fix from rewriting its own failing test, and stop bypass commands, unapproved production changes and commands that throw away unsaved work. They act in the agent's session, at every commit and on every pull request. Use when the user says /guardrails, 'set up the guardrails', 'turn on the guardrails', 'are the guardrails on', 'why was this blocked', or before the first build in a repository. Use for /guardrails assess, read-only reviews of where formal verification would help, verification gap analysis, project verification setup, Formal financial checks, CI checks, installing missing dependencies and diagnosing missing verification tools."
+argument-hint: "[status | assess | deps | verification]"
 ---
 
 # /guardrails - Blocks that hold whatever the agent was told
@@ -49,10 +49,17 @@ not see files removed another way, such as `rm`.
 
 ```
 /guardrails          # set up, or check and repair
+/guardrails assess        # review proof needs and coverage without making changes
 /guardrails status        # inspect local setup without installing or running checks
 /guardrails deps          # resolve and install missing verification tools
 /guardrails verification  # set up or upgrade project checks from the approved plan
 ```
+
+## Assess before setup
+
+For `/guardrails assess` or a request to investigate whether a project would benefit from formal verification, follow [the assessment workflow](assessment.md) and **stop after the report**. Read the latest published criteria at run time. Do not start the setup steps below, even if checks are missing. A status-only request remains a quick inspection.
+
+For an existing project adopting verification for the first time, use the same review to identify gaps before selecting checks. Reuse a current assessment when available. Only proceed with setup that the user already requested. Keep the ordinary before-build status check lightweight.
 
 ## Steps
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.3.0 (1 Jan 2027)
+
+Use [`/guardrails assess`](skills/guardrails/assessment.md) to review an existing project for mandatory and optional proofs. The assessment reads the latest published verification guide at run time and flags when only local guidance is available.
+
 ## v5.2.0 (31 Dec 2026)
 
 `/guardrails` 0.6.0 installs missing verification tools locally and in CI. Projects can use their own reviewed package installer before checks run. [Dependency setup](skills/guardrails/project-verification.md#install-missing-dependencies) covers adoption and repair.
