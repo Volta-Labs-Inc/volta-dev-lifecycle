@@ -1,8 +1,8 @@
 ---
 name: guardrails
-version: 0.5.0
-description: "Set up or check the guardrails in a project's repository: automatic blocks that stop credentials reaching git, stop a fix from rewriting its own failing test, and stop bypass commands, unapproved production changes and commands that throw away unsaved work. They act in the agent's session, at every commit and on every pull request. Use when the user says /guardrails, 'set up the guardrails', 'turn on the guardrails', 'are the guardrails on', 'why was this blocked', or before the first build in a repository. Use for project verification setup, Formal financial checks, CI checks and diagnosing missing verification."
-argument-hint: "[status | verification]"
+version: 0.6.0
+description: "Set up or check the guardrails in a project's repository: automatic blocks that stop credentials reaching git, stop a fix from rewriting its own failing test, and stop bypass commands, unapproved production changes and commands that throw away unsaved work. They act in the agent's session, at every commit and on every pull request. Use when the user says /guardrails, 'set up the guardrails', 'turn on the guardrails', 'are the guardrails on', 'why was this blocked', or before the first build in a repository. Use for project verification setup, Formal financial checks, CI checks, installing missing dependencies and diagnosing missing verification tools."
+argument-hint: "[status | deps | verification]"
 ---
 
 # /guardrails - Blocks that hold whatever the agent was told
@@ -11,7 +11,7 @@ The other skills ask an agent to follow rules. This one stops the action when a 
 A skill makes a mistake rare. A guardrail makes it close to impossible, because it does not
 depend on the agent remembering, agreeing or being in a good session.
 
-The installer needs Python 3 and Git. Project checks need the tools that the project uses. Formal work also needs a verifier and a reviewed project proof runner.
+The installer needs Python 3.9+ and Git. It provisions missing verification tools locally and in CI. Project checks need the tools that the project uses. Formal work also needs a verifier and a reviewed project proof runner.
 
 ## What it stops
 
@@ -50,6 +50,7 @@ not see files removed another way, such as `rm`.
 ```
 /guardrails          # set up, or check and repair
 /guardrails status        # inspect local setup without installing or running checks
+/guardrails deps          # resolve and install missing verification tools
 /guardrails verification  # set up or upgrade project checks from the approved plan
 ```
 
@@ -59,7 +60,9 @@ Follow [Verification levels](../scope/references/verification.md). Every determi
 
 ### 1. Check where you are
 
-Run from the top folder of the project's git repository, in a session started there.
+Run from the top folder of the project's git repository, in a session started there. For setup and repair on a trusted machine, run `sh <this skill's folder>/bootstrap.sh` first. Skip installation on status or audit requests.
+
+For `/guardrails deps`, follow [Install missing dependencies](project-verification.md#install-missing-dependencies). Inspect the checked plan and reviewed project requirements. Run `python3 -I <this skill's folder>/guard.py deps --install-missing --probe`, adding `--plan FILE` or `--require TOOL` as needed. For a check-only request omit `--install-missing`. Report versions, failures and any missing project setup. Never claim application checks passed based on tool availability alone. Stop after this step for a tools-only request.
 
 ```bash
 git rev-parse --show-toplevel
@@ -105,7 +108,7 @@ and always apply.
 
 ### 4. Install
 
-When a checked delivery plan is available, follow [Project verification](project-verification.md) and run the extended install in place of the basic command. Locate or prepare the actual checks within the approved work. Never fill in a passing placeholder. When checks are missing, report the gap. A successful basic installation does not satisfy an Enhanced or Formal plan.
+When a checked delivery plan is available, follow [Project verification](project-verification.md) and run the extended install in place of the basic command. Locate or prepare the actual checks within the approved work. Read the project's dependency manifests, version files, lockfiles and existing CI steps. Declare every needed tool with `--require`. For all remaining dependencies, include a reviewed, repeatable `--prepare` step using the project's own installer. Exercise both cold setup and repeat verification. Never copy commands from an issue or run an unreviewed installer. Never fill in a passing placeholder. When checks are missing, report the gap. A successful basic installation does not satisfy an Enhanced or Formal plan.
 
 For an ordinary installation before planning, run the following command.
 

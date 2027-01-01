@@ -1,5 +1,9 @@
 # Changelog: guardrails
 
+## 0.6.0 (31 Dec 2026)
+
+Check and install required tools, keep working installations, prepare additional project dependencies and report the versions used. Test the solver against a correct and a broken example. Stop before behavior checks when preparation fails. Upgrade the original workflow without replacing custom workflows.
+
 ## 0.5.0 (31 Dec 2026)
 
 Use a checked delivery plan to install local checks and a GitHub workflow. Keep stronger requirements and refuse conflicting workflows. Check the full project before reporting proof for a single issue.

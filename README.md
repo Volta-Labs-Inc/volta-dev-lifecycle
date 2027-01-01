@@ -48,7 +48,7 @@ Use them in this order. Each one hands its result to the next.
 | 2 | `/solution-brief` | Keeps the short Solution Brief in Volta Sync: the problem and target, what we'll build and how people use it, the risks worst first, and the budget and time box. Its guide helps any builder test their idea against the discovery material, post gaps and experiments to the project, and save discovery versions; set-up, review and the build gate (1.0) are Volta-run. |
 | 3 | `/scope` | Writes the **product contract** on the work's GitHub issue: outcome, who it is for, boundaries and numbered requirements. It says what, never how. One run per sprint. |
 | 4 | `/document` | Writes the **delivery contract** under it: how the change will be built, and the tests and checks that prove each requirement. |
-| Before building | `/guardrails` | Sets up automatic blocks in the project's repository, once: they stop credentials reaching git, stop a fix from rewriting its own failing test, and stop commands that skip checks or change production without a person's approval. They act in the agent's session, at every commit and on every pull request. First version. |
+| Before building | `/guardrails` | Sets up automatic blocks in the project's repository, once: they stop credentials reaching git, stop a fix from rewriting its own failing test, and stop commands that skip checks or change production without a person's approval. They act in the agent's session, at every commit and on every pull request. It installs missing verification tools and prepares project packages locally and in CI. |
 | 5 | `/orchestrate` | Runs one or more `/start-work` builder agents, re-checks their proof independently, and is your single point of contact until the work is verified. |
 | – | `/start-work` | What each builder agent runs: builds against the contracts, test-first, and reports proof for every requirement. You rarely call it yourself. |
 | 6 | `/ship-it` | Security checks, commit, pull request, merge, branch cleanup, then confirms the change works in production. |
@@ -73,8 +73,8 @@ There is one version of each skill. Steps that need Volta's own systems (its ope
 - **Claude Code or Codex**, or another agent tool that loads skills from a folder and can run sub-agents. `/grill-me` works anywhere, including the Claude app. The others need a terminal, git and GitHub.
 - **git**, and the project in a **GitHub** repository.
 - The **GitHub CLI (`gh`)**, signed in to an account that can read and write issues and pull requests on that repository.
-- **Python 3** (standard library only) for the contract script and the guardrails.
-- **For Formal work**, install a verifier such as Dafny and supply a reviewed project check that reruns the proof, confirms the application uses it and rejects a deliberately broken calculation.
+- **Git and Python 3.9+** to start verification. The [dependency guide](skills/guardrails/project-verification.md#install-missing-dependencies) covers first use and private tool installations. Run `/guardrails deps` to repair missing tools. Project verification prepares dependencies automatically both locally and in CI.
+- **For Formal work**, declare a verifier such as Dafny and supply a reviewed project check that reruns the proof, confirms the application uses it and rejects a deliberately broken calculation.
 - The project's own **test runner** and build commands, documented in the repository so agents can find them.
 - Credentials the project needs, provided the way the project documents (a `.env` setup or a secret manager). The skills never ask you to paste a secret into the chat.
 
