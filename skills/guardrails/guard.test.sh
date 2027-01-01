@@ -612,6 +612,12 @@ guard_in "$repo" install
 grep -qF -- "git add -f" <<<"$OUTPUT" && no "install gives no such hint where git ignores nothing it adds" "$OUTPUT" ||
 	ok "install gives no such hint where git ignores nothing it adds"
 
+if python3 -B "$SCRIPT_DIR/assessment_test.py"; then
+    ok "assessment follows the latest stable policy and reports offline fallback"
+else
+    no "assessment policy resolution"
+fi
+
 if python3 "$SCRIPT_DIR/project_verification_test.py"; then
     ok "project verification setup and candidate checks"
 else

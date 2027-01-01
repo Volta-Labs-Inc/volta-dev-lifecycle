@@ -1,5 +1,9 @@
 # Changelog: guardrails
 
+## 0.7.0 (1 Jan 2027)
+
+Add a read-only assessment of existing behavior, tests and formal proof coverage. Resolve the verification guide from the latest stable release, verify its archive and disclose offline fallback. Use the assessment during first-time verification planning.
+
 ## 0.6.0 (31 Dec 2026)
 
 Check and install required tools, keep working installations, prepare additional project dependencies and report the versions used. Test the solver against a correct and a broken example. Stop before behavior checks when preparation fails. Upgrade the original workflow without replacing custom workflows.

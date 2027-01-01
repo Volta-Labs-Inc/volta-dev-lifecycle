@@ -173,6 +173,8 @@ def verification_guidance() -> str:
           <h3>Formal · Prove the calculation</h3>
           <p>For a balance, allocation, fee or reconciliation, add a machine-checked mathematical proof to the Enhanced checks. Define the units, rounding, credits and treatment of missing inputs. Prove the rule for all inputs that meet those conditions using a verifier such as Dafny.</p>
           <p>For example, a $100 invoice with a $30 payment and a $5 reversal leaves $75 due. The rule to prove is that the balance plus net payments equals the invoice amount. In a test copy, treat the reversal as another payment and confirm the proof fails. Then check that the application uses the verified calculation.</p>
+          <h3>Review an existing project</h3>
+          <p>Run <code>/guardrails assess</code> to find missing financial proofs, identify rules that need stronger tests and choose a first experiment. Add a feature name to narrow the review. The assessment uses the latest published guide when available and makes no project changes.</p>
           <h3>What to record before release</h3>
           <p>In <code>/scope</code>, record the level and expected result. In <code>/document</code>, name the tests and any rule to prove. Have an independent reviewer repeat the checks on the exact version going out. If a required proof is missing, fails or covers a different calculation, stop the release. After deployment, check the result in the live application.</p>"""
 
